@@ -62,7 +62,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
     <div className="pb-20">
       <a
         href="#catalogo-tramites"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0F294A] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         Saltar al catálogo de trámites
       </a>
@@ -78,20 +78,20 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
       <main
         id="catalogo-tramites"
         className="animate-fade-up mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8"
-        style={{ animationDelay: "160ms" }}
+        style={{ animationDelay: "140ms" }}
       >
-        <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-[#0F294A] sm:text-2xl">
               Trámites disponibles
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Selecciona el trámite para conocer tus recaudos, subir tu documentación y seguir cada estado en tu cuenta.
+              Selecciona tu trámite para consultar requisitos, subir tus documentos y seguir cada estado.
             </p>
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-1.5"
             role="group"
             aria-label="Filtrar por institución"
           >
@@ -101,10 +101,10 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 type="button"
                 aria-pressed={enteActivo === ente}
                 onClick={() => setEnteActivo(ente)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   enteActivo === ente
-                    ? "border-[#2563EB] bg-blue-50 text-[#2563EB]"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-[#0F294A]"
+                    ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
+                    : "border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:text-[#0F294A]"
                 }`}
               >
                 {ente}
@@ -125,10 +125,10 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 type="button"
                 aria-pressed={categoriaActiva === cat}
                 onClick={() => setCategoriaActiva(cat)}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   categoriaActiva === cat
-                    ? "bg-[#0F294A] text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-[#0F294A]"
+                    ? "bg-[#2563EB] text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]"
+                    : "text-slate-600 hover:bg-white hover:text-[#0F294A]"
                 }`}
               >
                 {cat}
@@ -136,15 +136,15 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
             ))}
           </div>
 
-          <span className="text-xs font-medium text-slate-500" aria-live="polite">
+          <span className="text-xs font-medium text-slate-400" aria-live="polite">
             {tramitesFiltrados.length}{" "}
             {tramitesFiltrados.length === 1 ? "trámite disponible" : "trámites disponibles"}
           </span>
         </div>
 
         {tramitesFiltrados.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
-            <p className="text-sm font-semibold text-slate-700">
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-14 text-center">
+            <p className="text-sm font-semibold text-[#0F294A]">
               No encontramos trámites para «{busqueda || enteActivo}»
             </p>
             <p className="mt-1 text-xs text-slate-500">
