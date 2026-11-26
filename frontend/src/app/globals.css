@@ -67,6 +67,13 @@ button,
   }
 }
 
+/* Evita el halo rojo nativo de Firefox (:-moz-ui-invalid) al navegar con Tab por campos vacíos */
+input:invalid,
+input:-moz-ui-invalid,
+textarea:-moz-ui-invalid {
+  box-shadow: none;
+}
+
 /* Aura radial azul luminosa: atrae la mirada al punto de acción sin ruido visual */
 .focus-blue-aura {
   background: radial-gradient(

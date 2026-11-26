@@ -151,11 +151,8 @@ export function UbicacionPerfilForm({
 
       <div className="grid gap-3.5 sm:grid-cols-3">
         <div>
-          <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700">
-            <span>1. Estado</span>
-            {pasoActual === "estado" && (
-              <span className="text-[11px] font-semibold text-[#2563EB]">Elige aquí</span>
-            )}
+          <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            Estado
           </label>
           <CustomSelect
             searchable
@@ -169,14 +166,8 @@ export function UbicacionPerfilForm({
         </div>
 
         <div>
-          <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700">
-            <span className={!estadoId ? "text-slate-400" : ""}>2. Municipio</span>
-            {pasoActual === "municipio" && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
-                Habilitado
-              </span>
-            )}
+          <label className={`mb-1.5 block text-xs font-semibold ${!estadoId ? "text-slate-400" : "text-slate-700"}`}>
+            Municipio
           </label>
           <CustomSelect
             searchable
@@ -191,14 +182,8 @@ export function UbicacionPerfilForm({
         </div>
 
         <div>
-          <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700">
-            <span className={!municipioId ? "text-slate-400" : ""}>3. Parroquia</span>
-            {pasoActual === "parroquia" && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
-                Habilitado
-              </span>
-            )}
+          <label className={`mb-1.5 block text-xs font-semibold ${!municipioId ? "text-slate-400" : "text-slate-700"}`}>
+            Parroquia
           </label>
           <CustomSelect
             searchable
@@ -215,14 +200,11 @@ export function UbicacionPerfilForm({
 
       <div className="grid gap-3.5 sm:grid-cols-2">
         <div>
-          <label htmlFor="ubic-detalle" className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700">
-            <span className={!parroquiaId ? "text-slate-400" : ""}>4. Dirección exacta</span>
-            {pasoActual === "detalle" && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
-                Siguiente paso
-              </span>
-            )}
+          <label
+            htmlFor="ubic-detalle"
+            className={`mb-1.5 block text-xs font-semibold ${!parroquiaId ? "text-slate-400" : "text-slate-700"}`}
+          >
+            Dirección exacta
           </label>
           <input
             ref={detalleInputRef}
