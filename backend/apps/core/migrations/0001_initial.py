@@ -11,6 +11,7 @@ ESQUEMAS_POSTGRESQL = (
     "institucional",
     "catalogo",
     "expedientes",
+    "verificaciones",
 )
 
 

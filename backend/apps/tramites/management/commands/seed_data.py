@@ -5,6 +5,7 @@ from django.db import transaction
 
 from apps.instituciones.models import Institucion, Sede, TipoEntidad
 from apps.tramites.models import (
+    CampoRecaudo,
     CategoriaTramite,
     ConceptoPago,
     EstadoDocumento,
@@ -264,6 +265,28 @@ class Command(BaseCommand):
                 defaults={"nombre": nom, "vigencia_dias": vig, "requiere_vencimiento": req_v},
             )
             tipos_rec[cod] = obj
+
+        # Campos dinámicos normalizados por tipo de recaudo (evita crear tablas por institución)
+        campos_def = [
+            ("DOCUMENTO_LEGAL", "institucion_emisora_doc", "Universidad / Ente Emisor", CampoRecaudo.TipoDato.TEXTO, False, 1),
+            ("DOCUMENTO_LEGAL", "tomo", "Número de Tomo", CampoRecaudo.TipoDato.CODIGO, False, 2),
+            ("DOCUMENTO_LEGAL", "folio", "Número de Folio", CampoRecaudo.TipoDato.CODIGO, False, 3),
+            ("REGISTRO_MERCANTIL", "registro_mercantil", "Registro Mercantil", CampoRecaudo.TipoDato.TEXTO, False, 1),
+            ("REGISTRO_MERCANTIL", "numero_expediente_mercantil", "Número de Expediente Mercantil", CampoRecaudo.TipoDato.CODIGO, False, 2),
+            ("SOLVENCIA_FISCAL", "ejercicio_fiscal", "Ejercicio Fiscal (Año)", CampoRecaudo.TipoDato.NUMERO, False, 1),
+            ("SOLVENCIA_FISCAL", "numero_planilla", "Número de Planilla SENIAT", CampoRecaudo.TipoDato.CODIGO, False, 2),
+        ]
+        for tipo_cod, clave, etiq, tdato, req_campo, orden in campos_def:
+            CampoRecaudo.objects.update_or_create(
+                tipo_recaudo=tipos_rec[tipo_cod],
+                clave=clave,
+                defaults={
+                    "etiqueta": etiq,
+                    "tipo_dato": tdato,
+                    "requerido": req_campo,
+                    "orden": orden,
+                },
+            )
 
         reqs_def = [
             ("CEDULA_SAIME", "Verificación de Cédula de Identidad", "Validación directa de identidad y biometría ante SAIME.", "IDENTIDAD", "SAIME", "PDF,JPG,PNG", 5),

@@ -1,6 +1,8 @@
 import hashlib
+import hmac
 import os
 import re
+from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 from rest_framework.exceptions import ValidationError
 
@@ -17,6 +19,24 @@ PATRONES_PDF_PELIGROSOS: tuple[bytes, ...] = (
     b"/EmbeddedFile",
 )
 MAX_TAMANO_MB_DEFAULT = 5
+
+
+def _clave_firma_documental() -> bytes:
+    clave = os.getenv("DOCUMENT_HMAC_KEY") or f"tramitesve-doc-hmac::{settings.SECRET_KEY}"
+    return clave.encode("utf-8")
+
+
+def calcular_sello_hmac_sha3(contexto: str, digest_hex: str) -> str:
+    """Genera un sello autenticado HMAC-SHA3-256 (64 chars hex) no falsificable sin la clave del servidor."""
+    mensaje = f"{contexto}:{digest_hex}".encode("utf-8")
+    return hmac.new(_clave_firma_documental(), mensaje, hashlib.sha3_256).hexdigest()
+
+
+def verificar_sello_hmac_sha3(contexto: str, digest_hex: str, sello_esperado: str) -> bool:
+    if not sello_esperado:
+        return False
+    calculado = calcular_sello_hmac_sha3(contexto, digest_hex)
+    return hmac.compare_digest(calculado, sello_esperado)
 
 
 def sanitizar_nombre_archivo(nombre: str) -> str:
@@ -49,7 +69,9 @@ def validar_y_hashear_archivo(
     *,
     formatos_permitidos: str | None = None,
     tamano_max_mb: int = MAX_TAMANO_MB_DEFAULT,
-) -> str:
+    contexto_firma: str | None = None,
+) -> tuple[str, str]:
+    """Valida firma binaria, bloquea payloads activos en PDF y devuelve (blake2b_256_hex, sello_hmac_sha3)."""
     if archivo.size <= 0:
         raise ValidationError({"detail": "El archivo está vacío."})
 
@@ -71,7 +93,8 @@ def validar_y_hashear_archivo(
     if not cabecera.startswith(firma_esperada):
         raise ValidationError({"detail": "La firma binaria del archivo no coincide con su extensión."})
 
-    hasher = hashlib.sha256()
+    # BLAKE2b-256 (32 bytes = 64 hex): más rápido que SHA-256, inmune a length-extension y ultra compacto.
+    hasher = hashlib.blake2b(digest_size=32, person=b"TramitesVE-Doc")
     contenido_muestra = bytearray()
     for chunk in archivo.chunks():
         hasher.update(chunk)
@@ -90,14 +113,31 @@ def validar_y_hashear_archivo(
                     }
                 )
 
-    return hasher.hexdigest()
+    digest_hex = hasher.hexdigest()
+    sello_hmac = calcular_sello_hmac_sha3(contexto_firma or "doc", digest_hex)
+    return digest_hex, sello_hmac
 
 
-def verificar_integridad_archivo_disco(file_field, sha256_esperado: str) -> bool:
-    if not file_field or not sha256_esperado:
+def verificar_integridad_archivo_disco(
+    file_field,
+    digest_esperado: str,
+    *,
+    contexto_firma: str | None = None,
+    sello_hmac_esperado: str | None = None,
+) -> bool:
+    if not file_field or not digest_esperado:
         return False
-    hasher = hashlib.sha256()
+
+    hasher = hashlib.blake2b(digest_size=32, person=b"TramitesVE-Doc")
     with file_field.open("rb") as fh:
         for chunk in iter(lambda: fh.read(8192), b""):
             hasher.update(chunk)
-    return hasher.hexdigest() == sha256_esperado
+
+    digest_real = hasher.hexdigest()
+    if not hmac.compare_digest(digest_real, digest_esperado):
+        return False
+
+    if sello_hmac_esperado and contexto_firma:
+        return verificar_sello_hmac_sha3(contexto_firma, digest_real, sello_hmac_esperado)
+
+    return True

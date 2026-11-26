@@ -3,7 +3,12 @@ from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.instituciones.models import Institucion
-from apps.tramites.models import CitaTaquilla, DocumentoSolicitud, SolicitudTramite
+from apps.tramites.models import (
+    CitaTaquilla,
+    DocumentoSolicitud,
+    SolicitudTramite,
+    VerificacionRegistro,
+)
 from apps.tramites.selectors.expediente_selectors import (
     es_admin_global,
     obtener_asignaciones_funcionario,
@@ -13,6 +18,7 @@ from apps.tramites.services.expedientes import (
     obtener_estado_documento,
 )
 from apps.tramites.services.maquina_estados import transicionar_estado_solicitud
+from apps.tramites.services.verificaciones import registrar_verificacion
 from apps.users.models import Perfil
 
 
@@ -55,6 +61,27 @@ def revisar_documento_backoffice(
         update_fields=["estado", "observacion_revision", "revisado_por_perfil", "actualizado_en"]
     )
 
+    mapa_resultado = {
+        "APROBADO": VerificacionRegistro.ResultadoVerificacion.VALIDA,
+        "EN_REVISION": VerificacionRegistro.ResultadoVerificacion.OBSERVADA,
+        "RECHAZADO": VerificacionRegistro.ResultadoVerificacion.RECHAZADA,
+        "VENCIDO": VerificacionRegistro.ResultadoVerificacion.EXPIRADA,
+    }
+    registrar_verificacion(
+        solicitud=solicitud,
+        documento=documento,
+        tipo_verificacion=VerificacionRegistro.TipoVerificacion.AUDITORIA_DOCUMENTAL,
+        resultado=mapa_resultado.get(estado_codigo, VerificacionRegistro.ResultadoVerificacion.OBSERVADA),
+        institucion_verificadora=solicitud.tipo_tramite.institucion,
+        verificado_por_perfil=actor_perfil,
+        observacion=observacion.strip() or f"Revisión documental: {estado_codigo}",
+        evidencia={
+            "requisito": documento.requisito.nombre,
+            "algoritmo_hash": documento.algoritmo_hash,
+            "digest": documento.sha256_hash,
+        },
+    )
+
     if estado_codigo in ("RECHAZADO", "VENCIDO"):
         if solicitud.estado_actual.codigo in ("EN_REVISION_DOCS", "PREVALIDADA_QR", "EN_TAQUILLA"):
             transicionar_estado_solicitud(
@@ -93,5 +120,15 @@ def cambiar_estado_expediente_backoffice(
             cita.estado_cita = CitaTaquilla.EstadoCita.ATENDIDA
             cita.atendido_por_perfil = actor_perfil
             cita.save(update_fields=["estado_cita", "atendido_por_perfil", "actualizado_en"])
+
+        registrar_verificacion(
+            solicitud=solicitud,
+            tipo_verificacion=VerificacionRegistro.TipoVerificacion.VERIFICACION_QR_TAQUILLA,
+            resultado=VerificacionRegistro.ResultadoVerificacion.VALIDA,
+            institucion_verificadora=solicitud.tipo_tramite.institucion,
+            verificado_por_perfil=actor_perfil,
+            observacion=observacion.strip() or "Expediente recibido y validado mediante QR en taquilla.",
+            evidencia={"qr_token_hash": solicitud.qr_token_hash[:24]},
+        )
 
     return solicitud
