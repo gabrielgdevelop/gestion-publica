@@ -1,0 +1,209 @@
+"use client";
+
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { CustomSelect } from "@/core/ui/CustomSelect";
+import type { TipoDocumento, TipoPersona } from "../types/auth.types";
+import { AUTH_INPUT_CLASS, AUTH_LABEL_CLASS } from "./authFormStyles";
+
+interface RegistroPasoIdentidadProps {
+  tipoPersona: TipoPersona;
+  tiposDocAplicables: TipoDocumento[];
+  tipoDocId: string;
+  numeroDoc: string;
+  nombres: string;
+  apellidos: string;
+  nombreOrganizacion: string;
+  firmaPersonal: string;
+  enviando: boolean;
+  valido: boolean;
+  onTipoPersonaChange: (value: TipoPersona) => void;
+  onTipoDocChange: (value: string) => void;
+  onNumeroDocChange: (value: string) => void;
+  onNombresChange: (value: string) => void;
+  onApellidosChange: (value: string) => void;
+  onNombreOrganizacionChange: (value: string) => void;
+  onFirmaPersonalChange: (value: string) => void;
+  onVolver: () => void;
+  onSubmit: (e: React.FormEvent) => void;
+}
+
+export function RegistroPasoIdentidad({
+  tipoPersona,
+  tiposDocAplicables,
+  tipoDocId,
+  numeroDoc,
+  nombres,
+  apellidos,
+  nombreOrganizacion,
+  firmaPersonal,
+  enviando,
+  valido,
+  onTipoPersonaChange,
+  onTipoDocChange,
+  onNumeroDocChange,
+  onNombresChange,
+  onApellidosChange,
+  onNombreOrganizacionChange,
+  onFirmaPersonalChange,
+  onVolver,
+  onSubmit,
+}: RegistroPasoIdentidadProps) {
+  const tipoDocActual = tiposDocAplicables.find((t) => t.id === tipoDocId);
+  const esPasaporte = tipoDocActual?.codigo === "P";
+
+  return (
+    <form onSubmit={onSubmit} className="animate-step-enter space-y-4">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight text-[#0F294A]">
+          Identidad y documento
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Podrás completar tu ubicación más adelante desde tu perfil.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+        <button
+          type="button"
+          onClick={() => onTipoPersonaChange("NATURAL")}
+          className={`rounded-lg py-2.5 text-sm font-semibold transition ${
+            tipoPersona === "NATURAL"
+              ? "bg-white text-[#0F294A] shadow-xs"
+              : "text-slate-500 hover:text-slate-700"
+          }`}
+        >
+          Persona Natural
+        </button>
+        <button
+          type="button"
+          onClick={() => onTipoPersonaChange("ORGANIZACION")}
+          className={`rounded-lg py-2.5 text-sm font-semibold transition ${
+            tipoPersona === "ORGANIZACION"
+              ? "bg-white text-[#0F294A] shadow-xs"
+              : "text-slate-500 hover:text-slate-700"
+          }`}
+        >
+          Organización
+        </button>
+      </div>
+
+      <div>
+        <label htmlFor="reg-doc" className={AUTH_LABEL_CLASS}>
+          Documento de identidad
+        </label>
+        <div className="flex gap-2.5">
+          <CustomSelect
+            className="w-24 shrink-0"
+            ariaLabel="Tipo de documento"
+            value={tipoDocId}
+            onChange={onTipoDocChange}
+            placeholder="Tipo"
+            options={tiposDocAplicables.map((t) => ({
+              value: t.id,
+              label: t.codigo,
+              sublabel: t.nombre,
+            }))}
+          />
+          <input
+            id="reg-doc"
+            type="text"
+            required
+            inputMode={esPasaporte ? "text" : "numeric"}
+            value={numeroDoc}
+            onChange={(e) =>
+              onNumeroDocChange(
+                esPasaporte
+                  ? e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase()
+                  : e.target.value.replace(/\D/g, "")
+              )
+            }
+            placeholder={`Ej. ${tipoDocActual?.codigo === "J" ? "401234567" : "25481920"}`}
+            className={`${AUTH_INPUT_CLASS} font-mono`}
+          />
+        </div>
+      </div>
+
+      {tipoPersona === "NATURAL" ? (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="reg-nombres" className={AUTH_LABEL_CLASS}>
+              Nombres
+            </label>
+            <input
+              id="reg-nombres"
+              type="text"
+              required
+              value={nombres}
+              onChange={(e) => onNombresChange(e.target.value)}
+              placeholder="Tus nombres"
+              className={AUTH_INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="reg-apellidos" className={AUTH_LABEL_CLASS}>
+              Apellidos
+            </label>
+            <input
+              id="reg-apellidos"
+              type="text"
+              required
+              value={apellidos}
+              onChange={(e) => onApellidosChange(e.target.value)}
+              placeholder="Tus apellidos"
+              className={AUTH_INPUT_CLASS}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div>
+            <label htmlFor="reg-org" className={AUTH_LABEL_CLASS}>
+              Nombre de la organización
+            </label>
+            <input
+              id="reg-org"
+              type="text"
+              required
+              value={nombreOrganizacion}
+              onChange={(e) => onNombreOrganizacionChange(e.target.value)}
+              placeholder="Razón social"
+              className={AUTH_INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="reg-firma" className={AUTH_LABEL_CLASS}>
+              Firma personal o comercial
+            </label>
+            <input
+              id="reg-firma"
+              type="text"
+              required
+              value={firmaPersonal}
+              onChange={(e) => onFirmaPersonalChange(e.target.value)}
+              placeholder="Nombre comercial"
+              className={AUTH_INPUT_CLASS}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="flex gap-2.5 pt-2">
+        <button
+          type="button"
+          onClick={onVolver}
+          aria-label="Volver al paso anterior"
+          className="rounded-xl border border-slate-200 px-4 py-3 text-slate-600 transition hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+        <button
+          type="submit"
+          disabled={enviando || !valido}
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] py-3.5 text-[15px] font-semibold text-white transition hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400"
+        >
+          {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enviar código"}
+        </button>
+      </div>
+    </form>
+  );
+}
