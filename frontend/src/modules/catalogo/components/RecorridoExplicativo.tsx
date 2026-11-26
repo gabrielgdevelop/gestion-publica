@@ -174,18 +174,18 @@ function TarjetaPaso({ paso }: { paso: PasoRecorrido }) {
           {paso.preview.items.map((item) => (
             <li
               key={item.texto}
-              className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-xs sm:flex-nowrap"
             >
-              <span className="flex items-center gap-2 font-medium text-slate-700">
+              <span className="flex min-w-0 items-center gap-2 font-medium text-slate-700">
                 <CheckCircle2
                   className={`h-3.5 w-3.5 shrink-0 ${
                     item.ok ? "text-emerald-600" : "text-slate-300"
                   }`}
                 />
-                {item.texto}
+                <span className="truncate">{item.texto}</span>
               </span>
               <span
-                className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                   item.ok
                     ? "bg-blue-50 text-[#2563EB]"
                     : "bg-slate-100 text-slate-500"

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -22,7 +22,16 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Portal Digital de Trámites | Gestión Ciudadana",
-  description: "Solicita, rastrea y verifica tus trámites públicos en línea de forma segura y transparente.",
+  description:
+    "Solicita, rastrea y verifica tus trámites públicos en línea de forma segura y transparente.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
@@ -35,7 +44,7 @@ export default function RootLayout({
       lang="es"
       className={`${jakarta.variable} ${inter.variable} ${mono.variable}`}
     >
-      <body className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased">
+      <body className="min-h-dvh bg-[#F8FAFC] font-sans text-[#0F294A] antialiased">
         {children}
       </body>
     </html>
