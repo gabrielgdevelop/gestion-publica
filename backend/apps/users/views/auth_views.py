@@ -44,9 +44,20 @@ def post_iniciar_registro(request: Request) -> Response:
     serializer = IniciarRegistroSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    email = iniciar_registro_otp(serializer.validated_data)
-    registrar_auditoria(request, "REGISTRO_OTP_INICIADO", "Perfil", detalle={"email": email})
-    return Response({"detail": "Código enviado.", "email": email})
+    resultado = iniciar_registro_otp(serializer.validated_data)
+    registrar_auditoria(request, "REGISTRO_OTP_INICIADO", "Perfil", detalle={"email": resultado["email"]})
+    payload = {
+        "detail": (
+            "Código enviado a tu correo electrónico."
+            if resultado["enviado_por_correo"]
+            else "Código generado en modo local (sin servidor SMTP configurado)."
+        ),
+        "email": resultado["email"],
+        "enviado_por_correo": resultado["enviado_por_correo"],
+    }
+    if "codigo_verificacion_local" in resultado:
+        payload["codigo_verificacion_local"] = resultado["codigo_verificacion_local"]
+    return Response(payload)
 
 
 @api_view(["POST"])

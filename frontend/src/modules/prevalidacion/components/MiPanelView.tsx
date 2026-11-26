@@ -15,6 +15,7 @@ import {
   Plus,
 } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
+import { CustomSelect } from "@/core/ui/CustomSelect";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
@@ -306,36 +307,35 @@ export function MiPanelView() {
                   {["PREVALIDADA_QR", "CITA_AGENDADA"].includes(activa.estado_actual.codigo) &&
                     sedes.length > 0 && (
                       <form onSubmit={handleAgendarCita} className="mt-4 grid gap-2.5 sm:grid-cols-4">
-                        <select
-                          required
+                        <CustomSelect
+                          compact
+                          searchable
+                          className="sm:col-span-2"
+                          ariaLabel="Seleccionar sede"
                           value={sedeId}
-                          onChange={(e) => setSedeId(e.target.value)}
-                          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 sm:col-span-2"
-                        >
-                          {sedes.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.nombre} ({s.direccion.municipio})
-                            </option>
-                          ))}
-                        </select>
+                          onChange={setSedeId}
+                          placeholder="Selecciona una sede"
+                          options={sedes.map((s) => ({
+                            value: s.id,
+                            label: s.nombre,
+                            sublabel: `${s.direccion.municipio}, ${s.direccion.estado}`,
+                          }))}
+                        />
                         <input
                           type="date"
                           required
                           value={fechaCita}
                           onChange={(e) => setFechaCita(e.target.value)}
-                          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900"
+                          className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs text-slate-900 outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                         />
-                        <select
+                        <CustomSelect
+                          compact
+                          ariaLabel="Bloque horario"
                           value={bloqueHorario}
-                          onChange={(e) => setBloqueHorario(e.target.value)}
-                          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900"
-                        >
-                          {BLOQUES_HORARIOS.map((b) => (
-                            <option key={b} value={b}>
-                              {b}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={setBloqueHorario}
+                          placeholder="Horario"
+                          options={BLOQUES_HORARIOS.map((b) => ({ value: b, label: b }))}
+                        />
                         <button
                           type="submit"
                           disabled={agendando}

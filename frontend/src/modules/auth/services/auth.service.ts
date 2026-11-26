@@ -25,10 +25,17 @@ export function obtenerParroquias(municipioId: string): Promise<UbicacionItem[]>
   return apiFetch<UbicacionItem[]>(`/auth/ubicaciones/municipios/${municipioId}/parroquias/`);
 }
 
+export interface IniciarRegistroResponse {
+  detail: string;
+  email: string;
+  enviado_por_correo?: boolean;
+  codigo_verificacion_local?: string;
+}
+
 export function iniciarRegistroCiudadano(
   payload: IniciarRegistroPayload
-): Promise<{ detail: string; email: string }> {
-  return apiFetch<{ detail: string; email: string }>("/auth/registro/iniciar/", {
+): Promise<IniciarRegistroResponse> {
+  return apiFetch<IniciarRegistroResponse>("/auth/registro/iniciar/", {
     method: "POST",
     body: JSON.stringify(payload),
   });

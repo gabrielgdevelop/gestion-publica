@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { X, ArrowRight, ArrowLeft, Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  X,
+  ArrowRight,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  Loader2,
+  MailCheck,
+  RefreshCw,
+} from "lucide-react";
 import { guardarSesion } from "@/core/api/apiClient";
+import { CustomSelect } from "@/core/ui/CustomSelect";
 import {
   obtenerTiposDocumento,
   obtenerEstados,
@@ -50,6 +61,8 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
 
   // Step 3: Código OTP
   const [digitos, setDigitos] = useState<string[]>(["", "", "", "", "", ""]);
+  const [codigoLocalDemo, setCodigoLocalDemo] = useState<string | null>(null);
+  const [enviadoPorCorreo, setEnviadoPorCorreo] = useState(false);
   const inputsOtpRef = useRef<(HTMLInputElement | null)[]>([]);
 
   // Login
@@ -63,10 +76,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
     if (!abierto) return;
     if (tiposDoc.length === 0) {
       obtenerTiposDocumento()
-        .then((lista) => {
-          setTiposDoc(lista);
-          if (lista.length > 0) setTipoDocId(lista[0].id);
-        })
+        .then((lista) => setTiposDoc(lista))
         .catch((err) => setError(err.message));
     }
     if (estados.length === 0) {
@@ -75,6 +85,20 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
         .catch((err) => setError(err.message));
     }
   }, [abierto, tiposDoc.length, estados.length]);
+
+  const tiposDocAplicables = useMemo(() => {
+    return tiposDoc.filter(
+      (t) => !t.aplica_a || t.aplica_a === "AMBOS" || t.aplica_a === tipoPersona
+    );
+  }, [tiposDoc, tipoPersona]);
+
+  useEffect(() => {
+    if (tiposDocAplicables.length === 0) return;
+    const existeActual = tiposDocAplicables.some((t) => t.id === tipoDocId);
+    if (!existeActual) {
+      setTipoDocId(tiposDocAplicables[0].id);
+    }
+  }, [tiposDocAplicables, tipoDocId]);
 
   const handleSeleccionarEstado = async (nuevoEstadoId: string) => {
     setEstadoId(nuevoEstadoId);
@@ -106,7 +130,8 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
 
   if (!abierto) return null;
 
-  const tipoDocActual = tiposDoc.find((t) => t.id === tipoDocId);
+  const tipoDocActual = tiposDocAplicables.find((t) => t.id === tipoDocId);
+  const esPasaporte = tipoDocActual?.codigo === "P";
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordValida = password.length >= 8;
 
@@ -119,20 +144,11 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
       ? nombres.trim().length > 0 && apellidos.trim().length > 0
       : nombreOrganizacion.trim().length > 0 && firmaPersonal.trim().length > 0);
 
-  const handlePaso1 = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailValido || !passwordValida) return;
-    setError(null);
-    setPaso(2);
-  };
-
-  const handlePaso2 = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!paso2Valido) return;
+  const enviarCodigoRegistro = async () => {
     setError(null);
     setEnviando(true);
     try {
-      await iniciarRegistroCiudadano({
+      const res = await iniciarRegistroCiudadano({
         email: email.trim().toLowerCase(),
         password,
         tipo_persona: tipoPersona,
@@ -147,6 +163,9 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
           detalle: detalleDireccion.trim(),
         },
       });
+      setEnviadoPorCorreo(Boolean(res.enviado_por_correo));
+      setCodigoLocalDemo(res.codigo_verificacion_local || null);
+      setDigitos(["", "", "", "", "", ""]);
       setPaso(3);
       setTimeout(() => inputsOtpRef.current[0]?.focus(), 80);
     } catch (err: unknown) {
@@ -154,6 +173,19 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
     } finally {
       setEnviando(false);
     }
+  };
+
+  const handlePaso1 = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailValido || !passwordValida) return;
+    setError(null);
+    setPaso(2);
+  };
+
+  const handlePaso2 = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!paso2Valido) return;
+    await enviarCodigoRegistro();
   };
 
   const handlePaso3 = async (e: React.FormEvent) => {
@@ -196,18 +228,19 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
     if (limpio && index < 5) inputsOtpRef.current[index + 1]?.focus();
   };
 
-  const handlePegarCodigo = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pegado = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!pegado) return;
+  const aplicarCodigo = (codigo: string) => {
+    const limpio = codigo.replace(/\D/g, "").slice(0, 6);
+    if (!limpio) return;
     const nuevos = ["", "", "", "", "", ""];
-    pegado.split("").forEach((c, i) => (nuevos[i] = c));
+    limpio.split("").forEach((c, i) => (nuevos[i] = c));
     setDigitos(nuevos);
-    inputsOtpRef.current[Math.min(pegado.length, 5)]?.focus();
+    inputsOtpRef.current[Math.min(limpio.length, 5)]?.focus();
   };
 
-  const selectClass =
-    "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2563EB] focus:bg-white disabled:opacity-50";
+  const handlePegarCodigo = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    aplicarCodigo(e.clipboardData.getData("text"));
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
@@ -315,25 +348,32 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                 </div>
 
                 <div className="flex gap-2">
-                  <select
+                  <CustomSelect
+                    className="w-24 shrink-0"
+                    ariaLabel="Tipo de documento"
                     value={tipoDocId}
-                    onChange={(e) => setTipoDocId(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 font-mono text-sm font-bold text-[#0F294A] outline-none focus:border-[#2563EB] focus:bg-white"
-                  >
-                    {tiposDoc.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.codigo}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setTipoDocId}
+                    placeholder="Tipo"
+                    options={tiposDocAplicables.map((t) => ({
+                      value: t.id,
+                      label: t.codigo,
+                      sublabel: t.nombre,
+                    }))}
+                  />
                   <input
                     type="text"
                     required
-                    inputMode="numeric"
+                    inputMode={esPasaporte ? "text" : "numeric"}
                     value={numeroDoc}
-                    onChange={(e) => setNumeroDoc(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) =>
+                      setNumeroDoc(
+                        esPasaporte
+                          ? e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase()
+                          : e.target.value.replace(/\D/g, "")
+                      )
+                    }
                     placeholder={`Número de documento (${tipoDocActual?.codigo || "V"})`}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 font-mono text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 font-mono text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                   />
                 </div>
 
@@ -345,7 +385,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                       value={nombres}
                       onChange={(e) => setNombres(e.target.value)}
                       placeholder="Nombres"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                     />
                     <input
                       type="text"
@@ -353,7 +393,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                       value={apellidos}
                       onChange={(e) => setApellidos(e.target.value)}
                       placeholder="Apellidos"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                     />
                   </div>
                 ) : (
@@ -364,7 +404,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                       value={nombreOrganizacion}
                       onChange={(e) => setNombreOrganizacion(e.target.value)}
                       placeholder="Nombre de la organización"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                     />
                     <input
                       type="text"
@@ -372,56 +412,40 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                       value={firmaPersonal}
                       onChange={(e) => setFirmaPersonal(e.target.value)}
                       placeholder="Firma personal"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                     />
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-2">
-                  <select
-                    required
+                  <CustomSelect
+                    searchable
+                    ariaLabel="Estado"
                     value={estadoId}
-                    onChange={(e) => handleSeleccionarEstado(e.target.value)}
-                    className={selectClass}
-                  >
-                    <option value="">Estado</option>
-                    {estados.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.nombre}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    required
+                    onChange={handleSeleccionarEstado}
+                    placeholder="Estado"
+                    options={estados.map((e) => ({ value: e.id, label: e.nombre }))}
+                  />
+                  <CustomSelect
+                    searchable
+                    ariaLabel="Municipio"
                     disabled={!estadoId}
                     value={municipioId}
-                    onChange={(e) => handleSeleccionarMunicipio(e.target.value)}
-                    className={selectClass}
-                  >
-                    <option value="">Municipio</option>
-                    {municipios.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.nombre}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={handleSeleccionarMunicipio}
+                    placeholder="Municipio"
+                    options={municipios.map((m) => ({ value: m.id, label: m.nombre }))}
+                  />
                 </div>
 
-                <select
-                  required
+                <CustomSelect
+                  searchable
+                  ariaLabel="Parroquia"
                   disabled={!municipioId}
                   value={parroquiaId}
-                  onChange={(e) => setParroquiaId(e.target.value)}
-                  className={selectClass}
-                >
-                  <option value="">Parroquia</option>
-                  {parroquias.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nombre}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setParroquiaId}
+                  placeholder="Parroquia"
+                  options={parroquias.map((p) => ({ value: p.id, label: p.nombre }))}
+                />
 
                 <input
                   type="text"
@@ -433,7 +457,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                       ? "Dirección fiscal (av., edificio, local)"
                       : "Dirección (calle, urbanización, casa)"
                   }
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                 />
 
                 <div className="flex gap-2 pt-1">
@@ -460,10 +484,42 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                 <div>
                   <h2 className="text-2xl font-bold tracking-tight text-[#0F294A]">Confirma tu correo</h2>
                   <p className="mt-1 text-sm text-slate-500">
-                    Ingresa el código de 6 dígitos enviado a{" "}
-                    <span className="font-medium text-slate-800">{email}</span>
+                    {enviadoPorCorreo ? (
+                      <>
+                        Ingresa el código de 6 dígitos enviado a{" "}
+                        <span className="font-medium text-slate-800">{email}</span>
+                      </>
+                    ) : (
+                      <>
+                        Generamos tu código de verificación para{" "}
+                        <span className="font-medium text-slate-800">{email}</span>
+                      </>
+                    )}
                   </p>
                 </div>
+
+                {codigoLocalDemo && (
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/80 px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <MailCheck className="h-4 w-4 shrink-0 text-[#2563EB]" />
+                      <div>
+                        <span className="block text-[11px] font-medium text-slate-600">
+                          Código de verificación (entorno local)
+                        </span>
+                        <span className="font-mono text-base font-bold tracking-widest text-[#0F294A]">
+                          {codigoLocalDemo}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => aplicarCodigo(codigoLocalDemo)}
+                      className="rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
+                    >
+                      Usar código
+                    </button>
+                  </div>
+                )}
 
                 <div className="flex justify-between gap-2" onPaste={handlePegarCodigo}>
                   {digitos.map((d, idx) => (
@@ -485,6 +541,19 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                       className="h-12 w-11 rounded-xl border border-slate-200 bg-slate-50/70 text-center font-mono text-lg font-bold text-[#0F294A] outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                     />
                   ))}
+                </div>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-400">¿No recibiste el código?</span>
+                  <button
+                    type="button"
+                    disabled={enviando}
+                    onClick={enviarCodigoRegistro}
+                    className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline disabled:opacity-50"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Reenviar código
+                  </button>
                 </div>
 
                 <div className="flex gap-2">
