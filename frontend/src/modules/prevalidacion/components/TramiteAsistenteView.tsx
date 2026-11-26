@@ -13,7 +13,6 @@ import {
   FileUp,
   Loader2,
   ShieldCheck,
-  Sparkles,
   Wallet,
 } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
@@ -345,8 +344,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" />
-                  Iniciar expediente y validar con interoperabilidad estatal
+                  Iniciar expediente y validar con el ente
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
