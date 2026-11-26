@@ -128,7 +128,7 @@ export function CustomSelect({
         aria-label={ariaLabel || placeholder}
         onClick={() => !disabled && setAbierto((v) => !v)}
         className={`flex w-full items-center justify-between gap-2 rounded-xl border text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15 ${
-          compact ? "px-3 py-2 text-xs" : "px-3.5 py-2.5 text-sm"
+          compact ? "h-9 px-3 text-xs" : "h-12 px-3.5 text-[15px]"
         } ${
           disabled
             ? "cursor-not-allowed border-slate-200/80 bg-slate-100/70 text-slate-400"
