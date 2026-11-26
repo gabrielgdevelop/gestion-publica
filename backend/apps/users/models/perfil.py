@@ -29,6 +29,8 @@ class Perfil(TimeStampedUUIDModel):
     direccion = models.ForeignKey(
         Direccion,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="perfiles",
     )
     telefono = models.CharField(max_length=30, blank=True, default="")

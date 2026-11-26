@@ -42,7 +42,7 @@ class IniciarRegistroSerializer(serializers.Serializer):
     nombre_organizacion = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     firma_personal = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
 
-    direccion = DireccionInputSerializer()
+    direccion = DireccionInputSerializer(required=False, allow_null=True, default=None)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         tipo = attrs["tipo_persona"]
