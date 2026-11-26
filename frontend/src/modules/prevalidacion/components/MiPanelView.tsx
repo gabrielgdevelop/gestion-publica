@@ -14,6 +14,8 @@ import {
   Loader2,
   MapPin,
   Plus,
+  RefreshCw,
+  ShieldCheck,
 } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
 import { CustomSelect } from "@/core/ui/CustomSelect";
@@ -35,6 +37,15 @@ import {
   subirDocumentoSolicitud,
 } from "../services/expedientes.service";
 import type { SolicitudTramite } from "../types/expediente.types";
+
+const PASOS_ESTADO = [
+  { codigo: "BORRADOR", etiqueta: "Borrador", orden: 1 },
+  { codigo: "EN_REVISION_DOCS", etiqueta: "En revisión", orden: 2 },
+  { codigo: "PREVALIDADA_QR", etiqueta: "Pre-validado QR", orden: 4 },
+  { codigo: "CITA_AGENDADA", etiqueta: "Cita agendada", orden: 5 },
+  { codigo: "EN_TAQUILLA", etiqueta: "En taquilla", orden: 6 },
+  { codigo: "FINALIZADA", etiqueta: "Finalizado", orden: 9 },
+];
 
 const BLOQUES_HORARIOS = [
   "08:00 - 09:00",
@@ -79,7 +90,13 @@ export function MiPanelView() {
     try {
       const lista = await obtenerMisSolicitudes();
       setSolicitudes(lista);
-      if (lista.length > 0 && !seleccionadaId) {
+      const paramExp =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("expediente")
+          : null;
+      if (paramExp && lista.some((s) => s.id === paramExp)) {
+        setSeleccionadaId(paramExp);
+      } else if (lista.length > 0 && !seleccionadaId) {
         setSeleccionadaId(lista[0].id);
       }
     } catch (err: unknown) {
@@ -198,13 +215,23 @@ export function MiPanelView() {
             Seguimiento paso a paso de tus solicitudes ciudadanas y empresariales.
           </p>
         </div>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo trámite
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={cargarSolicitudes}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Actualizar estados
+          </button>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo trámite
+          </Link>
+        </div>
       </div>
 
       {/* Mi ubicación (opcional, administrable desde la cuenta en cualquier momento) */}
@@ -327,6 +354,49 @@ export function MiPanelView() {
           {/* Detalle completo del expediente */}
           {activa && (
             <div className="space-y-5 lg:col-span-8">
+              {/* Progreso visual de estados */}
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[#0F294A]">
+                    Estado actual de tu trámite
+                  </h2>
+                  <EstadoBadge
+                    codigo={activa.estado_actual.codigo}
+                    nombre={activa.estado_actual.nombre}
+                    colorUi={activa.estado_actual.color_ui}
+                  />
+                </div>
+
+                {activa.estado_actual.codigo === "OBSERVADA" && (
+                  <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                    Un funcionario observó uno de tus recaudos. Reemplaza el archivo marcado abajo para retomar la revisión sin perder tu expediente.
+                  </p>
+                )}
+
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-6">
+                  {PASOS_ESTADO.map((st, idx) => {
+                    const completado = activa.estado_actual.orden >= st.orden && activa.estado_actual.codigo !== "RECHAZADA";
+                    return (
+                      <div
+                        key={st.codigo}
+                        className={`rounded-xl border px-2.5 py-2 text-center transition ${
+                          completado
+                            ? "border-emerald-200 bg-emerald-50/70 text-emerald-800"
+                            : "border-slate-200 bg-slate-50/60 text-slate-400"
+                        }`}
+                      >
+                        <span className="block font-mono text-[10px] font-bold">
+                          {completado ? "✓" : `0${idx + 1}`}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] font-semibold leading-tight">
+                          {st.etiqueta}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
               <QrExpedienteCard
                 codigoExpediente={activa.codigo_expediente}
                 qrTokenHash={activa.qr_token_hash}
@@ -486,6 +556,45 @@ export function MiPanelView() {
                   })}
                 </div>
               </section>
+
+              {/* Verificaciones registradas */}
+              {activa.verificaciones && activa.verificaciones.length > 0 && (
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    <h2 className="text-sm font-bold text-[#0F294A]">
+                      Verificaciones realizadas ({activa.verificaciones.length})
+                    </h2>
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    {activa.verificaciones.map((v) => (
+                      <div
+                        key={v.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-[#0F294A]">{v.observacion}</p>
+                          <p className="mt-0.5 text-[11px] text-slate-500">
+                            {v.institucion_siglas || "Sistema"} · Código:{" "}
+                            <span className="font-mono">{v.codigo_verificacion}</span>
+                          </p>
+                        </div>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            v.resultado === "VALIDA"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : v.resultado === "RECHAZADA"
+                                ? "bg-rose-50 text-rose-700"
+                                : "bg-amber-50 text-amber-800"
+                          }`}
+                        >
+                          {v.resultado}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               {/* Línea de tiempo inmutable */}
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">

@@ -602,10 +602,10 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
                 <strong>En revisión documental</strong>. Desde <strong>Mi Panel</strong> podrás ver el tracking en tiempo real y agendar tu cita presencial cuando sea pre-validado.
               </p>
               <Link
-                href="/mi-panel"
+                href={`/mi-panel?expediente=${solicitud.id}`}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F294A] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
               >
-                Ir a Mi Panel y ver tracking
+                Abrir en Mi Panel y ver estados
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
