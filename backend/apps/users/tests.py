@@ -75,7 +75,31 @@ class RegistroYPerfilUsersTest(TestCase):
             parroquia.nombre,
         )
 
-        # 4. Logout revoca el token en caché/Redis e invalida llamadas posteriores
+        # 4. Actualizar perfil, cambiar correo y cambiar contraseña
+        perfil_resp = client.patch(
+            "/api/v1/auth/mi-perfil/",
+            {"nombres": "Gabriel Enrique", "apellidos": "González", "telefono": "04141234567"},
+            format="json",
+        )
+        self.assertEqual(perfil_resp.status_code, 200, perfil_resp.content)
+        self.assertEqual(perfil_resp.json()["usuario"]["telefono"], "04141234567")
+
+        correo_resp = client.patch(
+            "/api/v1/auth/seguridad/correo/",
+            {"password_actual": "ClaveSegura2026*", "nuevo_email": "gabriel.actualizado@tramites.ve"},
+            format="json",
+        )
+        self.assertEqual(correo_resp.status_code, 200, correo_resp.content)
+        self.assertEqual(correo_resp.json()["usuario"]["email"], "gabriel.actualizado@tramites.ve")
+
+        pass_resp = client.patch(
+            "/api/v1/auth/seguridad/password/",
+            {"password_actual": "ClaveSegura2026*", "nueva_password": "NuevaClave2026*"},
+            format="json",
+        )
+        self.assertEqual(pass_resp.status_code, 200, pass_resp.content)
+
+        # 5. Logout revoca el token en caché/Redis e invalida llamadas posteriores
         token_previo = conf_resp.cookies["tramitesve_access"].value
         logout_resp = client.post("/api/v1/auth/logout/")
         self.assertEqual(logout_resp.status_code, 200)

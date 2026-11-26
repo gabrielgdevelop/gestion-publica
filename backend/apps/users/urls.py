@@ -11,6 +11,11 @@ from apps.users.views.auth_views import (
     post_logout,
     post_refresh_sesion,
 )
+from apps.users.views.cuenta_views import (
+    patch_cambiar_correo,
+    patch_cambiar_password,
+    patch_mi_perfil,
+)
 from apps.users.views.ubicacion_views import (
     get_estados,
     get_municipios,
@@ -25,7 +30,10 @@ urlpatterns = [
     path("login/", post_login),
     path("logout/", post_logout),
     path("me/", get_mi_sesion),
+    path("mi-perfil/", patch_mi_perfil),
     path("mi-direccion/", patch_mi_direccion),
+    path("seguridad/correo/", patch_cambiar_correo),
+    path("seguridad/password/", patch_cambiar_password),
     path("token/refresh/", post_refresh_sesion),
     path("ubicaciones/estados/", get_estados),
     path("ubicaciones/estados/<uuid:estado_id>/municipios/", get_municipios),
