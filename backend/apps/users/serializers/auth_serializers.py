@@ -80,6 +80,10 @@ class CambiarCorreoSerializer(serializers.Serializer):
     nuevo_email = serializers.EmailField()
 
 
+class ConfirmarCambioCorreoSerializer(serializers.Serializer):
+    codigo = serializers.RegexField(regex=r"^\d{6}$")
+
+
 class CambiarPasswordSerializer(serializers.Serializer):
     password_actual = serializers.CharField(write_only=True)
     nueva_password = serializers.CharField(min_length=8, write_only=True)

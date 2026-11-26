@@ -81,13 +81,22 @@ export function actualizarMiPerfil(payload: {
   });
 }
 
-export function cambiarCorreoCuenta(payload: {
+export function iniciarCambioCorreoOtp(payload: {
   password_actual: string;
   nuevo_email: string;
-}): Promise<{ usuario: UsuarioSesion }> {
-  return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/seguridad/correo/", {
-    method: "PATCH",
+}): Promise<{ detail: string; nuevo_email: string }> {
+  return apiAuthFetch<{ detail: string; nuevo_email: string }>("/auth/seguridad/correo/iniciar/", {
+    method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export function confirmarCambioCorreoOtp(
+  codigo: string
+): Promise<{ usuario: UsuarioSesion }> {
+  return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/seguridad/correo/confirmar/", {
+    method: "POST",
+    body: JSON.stringify({ codigo }),
   });
 }
 

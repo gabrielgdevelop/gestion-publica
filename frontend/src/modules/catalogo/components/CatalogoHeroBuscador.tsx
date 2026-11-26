@@ -79,18 +79,18 @@ export function CatalogoHeroBuscador({
         <h1 className="mt-5 text-3xl font-bold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.1]">
           {modoHero === "buscar" ? (
             <>
-              Resuelve tu trámite público{" "}
-              <span className="text-[#2563EB]">sin filas ni dudas</span>
+              Haz tu trámite{" "}
+              <span className="text-[#2563EB]">sin vueltas</span>
             </>
           ) : (
-            "Consulta el estado de tu trámite"
+            "Sigue tu trámite en segundos"
           )}
         </h1>
 
-        <p className="mx-auto mt-3.5 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-base">
+        <p className="mx-auto mt-3.5 max-w-lg text-sm leading-relaxed text-slate-500 sm:text-base">
           {modoHero === "buscar"
-            ? "Descubre tus requisitos exactos, carga tus documentos de forma segura y sigue cada revisión hasta retirar tu trámite."
-            : "Escribe tu código de expediente o entra a tu panel para seguir cada avance en tiempo real."}
+            ? "Cuéntanos qué trámite necesitas y te mostraremos los recaudos exactos. Súbelos aquí, sigue cada revisión y sabrás cuándo está todo listo para retirar."
+            : "Escribe tu código de expediente o entra a tu panel para ver cómo va tu solicitud."}
         </p>
       </div>
 

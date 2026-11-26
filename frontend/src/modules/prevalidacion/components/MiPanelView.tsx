@@ -15,6 +15,20 @@ import { ExpedienteDocumentosCard } from "./ExpedienteDocumentosCard";
 import { ExpedienteHistorialCard } from "./ExpedienteHistorialCard";
 import { ExpedienteProgresoEstados } from "./ExpedienteProgresoEstados";
 
+type SubseccionTramite = "resumen" | "cita" | "historial";
+
+const TONOS_TARJETA_ESTADO: Record<string, string> = {
+  slate: "border-l-slate-400 bg-slate-50",
+  amber: "border-l-amber-400 bg-amber-50/70",
+  rose: "border-l-rose-400 bg-rose-50/70",
+  emerald: "border-l-emerald-500 bg-emerald-50/70",
+  blue: "border-l-blue-500 bg-blue-50/70",
+  indigo: "border-l-indigo-500 bg-indigo-50/70",
+  teal: "border-l-teal-500 bg-teal-50/70",
+  red: "border-l-red-500 bg-red-50/70",
+  green: "border-l-green-500 bg-green-50/70",
+};
+
 function formatearFechaCorta(iso: string): string {
   try {
     return new Date(iso).toLocaleString("es-VE", { dateStyle: "medium", timeStyle: "short" });
@@ -26,6 +40,8 @@ function formatearFechaCorta(iso: string): string {
 export function MiPanelView() {
   const s = useMiPanelState();
   const [seccion, setSeccion] = useState<SeccionCuenta>("tramites");
+  const [subseccionTramite, setSubseccionTramite] =
+    useState<SubseccionTramite>("resumen");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -157,15 +173,25 @@ export function MiPanelView() {
               ) : (
                 <div className="mt-6 grid gap-6 xl:grid-cols-12">
                   <div className="space-y-3 xl:col-span-5">
+                    <div className="px-1 pb-1">
+                      <h2 className="text-sm font-bold text-[#0F294A]">Elige un trámite</h2>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Selecciona una solicitud para revisar sus recaudos, cita e historial.
+                      </p>
+                    </div>
                     {s.solicitudes.map((sol) => (
                       <button
                         key={sol.id}
                         type="button"
-                        onClick={() => s.setSeleccionadaId(sol.id)}
-                        className={`w-full rounded-2xl border p-4 text-left transition ${
+                        aria-pressed={s.activa?.id === sol.id}
+                        onClick={() => {
+                          s.setSeleccionadaId(sol.id);
+                          setSubseccionTramite("resumen");
+                        }}
+                        className={`w-full rounded-2xl border border-l-4 p-4 text-left transition ${
                           s.activa?.id === sol.id
-                            ? "border-[#2563EB] bg-blue-50/40 shadow-sm ring-2 ring-blue-500/15"
-                            : "border-slate-200 bg-white hover:border-slate-300"
+                            ? `${TONOS_TARJETA_ESTADO[sol.estado_actual.color_ui] || TONOS_TARJETA_ESTADO.slate} border-slate-200 shadow-sm ring-2 ring-blue-500/15`
+                            : `${TONOS_TARJETA_ESTADO[sol.estado_actual.color_ui] || TONOS_TARJETA_ESTADO.slate} border-slate-200 hover:border-slate-300`
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -195,32 +221,98 @@ export function MiPanelView() {
 
                   {s.activa && (
                     <div className="space-y-5 xl:col-span-7">
-                      <ExpedienteProgresoEstados solicitud={s.activa} />
-                      <QrExpedienteCard
-                        codigoExpediente={s.activa.codigo_expediente}
-                        qrTokenHash={s.activa.qr_token_hash}
-                        tramiteTitulo={s.activa.tramite_titulo}
-                        institucionSiglas={s.activa.institucion}
-                      />
-                      <ExpedienteCitaCard
-                        solicitud={s.activa}
-                        sedes={s.sedes}
-                        sedeId={s.sedeId}
-                        fechaCita={s.fechaCita}
-                        bloqueHorario={s.bloqueHorario}
-                        agendando={s.agendando}
-                        onSedeChange={s.setSedeId}
-                        onFechaChange={s.setFechaCita}
-                        onBloqueChange={s.setBloqueHorario}
-                        onSubmit={s.handleAgendarCita}
-                      />
-                      <ExpedienteDocumentosCard
-                        solicitud={s.activa}
-                        subiendoDocId={s.subiendoDocId}
-                        onSubirReemplazo={s.handleSubirReemplazo}
-                        onError={s.setError}
-                      />
-                      <ExpedienteHistorialCard solicitud={s.activa} />
+                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                        <div className="border-b border-slate-100 px-4 py-4 sm:px-5">
+                          <p className="font-mono text-[11px] font-bold text-slate-400">
+                            {s.activa.codigo_expediente}
+                          </p>
+                          <h2 className="mt-1 text-base font-bold text-[#0F294A]">
+                            {s.activa.tramite_titulo}
+                          </h2>
+                          <nav
+                            aria-label="Secciones del trámite"
+                            className="mt-4 flex gap-1 overflow-x-auto"
+                          >
+                            {(
+                              [
+                                ["resumen", "Resumen"],
+                                ["cita", "Cita"],
+                                ["historial", "Historial"],
+                              ] as const
+                            ).map(([id, etiqueta]) => (
+                              <button
+                                key={id}
+                                type="button"
+                                aria-pressed={subseccionTramite === id}
+                                onClick={() => setSubseccionTramite(id)}
+                                className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                                  subseccionTramite === id
+                                    ? "bg-[#0F294A] text-white"
+                                    : "text-slate-500 hover:bg-slate-100 hover:text-[#0F294A]"
+                                }`}
+                              >
+                                {etiqueta}
+                              </button>
+                            ))}
+                          </nav>
+                        </div>
+
+                        <div className="space-y-4 p-4 sm:p-5">
+                          {subseccionTramite === "resumen" && (
+                            <>
+                              <ExpedienteProgresoEstados solicitud={s.activa} />
+                              <div className="grid items-stretch gap-4 lg:grid-cols-2">
+                                <QrExpedienteCard
+                                  codigoExpediente={s.activa.codigo_expediente}
+                                  qrTokenHash={s.activa.qr_token_hash}
+                                  tramiteTitulo={s.activa.tramite_titulo}
+                                  institucionSiglas={s.activa.institucion}
+                                />
+                                <ExpedienteDocumentosCard
+                                  solicitud={s.activa}
+                                  subiendoDocId={s.subiendoDocId}
+                                  onSubirReemplazo={s.handleSubirReemplazo}
+                                  onError={s.setError}
+                                />
+                              </div>
+                            </>
+                          )}
+
+                          {subseccionTramite === "cita" && (
+                            s.activa.cita_taquilla ||
+                            ["PREVALIDADA_QR", "CITA_AGENDADA"].includes(
+                              s.activa.estado_actual.codigo
+                            ) ? (
+                              <ExpedienteCitaCard
+                                solicitud={s.activa}
+                                sedes={s.sedes}
+                                sedeId={s.sedeId}
+                                fechaCita={s.fechaCita}
+                                bloqueHorario={s.bloqueHorario}
+                                agendando={s.agendando}
+                                onSedeChange={s.setSedeId}
+                                onFechaChange={s.setFechaCita}
+                                onBloqueChange={s.setBloqueHorario}
+                                onSubmit={s.handleAgendarCita}
+                              />
+                            ) : (
+                              <section className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                                <h3 className="text-sm font-bold text-[#0F294A]">
+                                  Tu cita presencial
+                                </h3>
+                                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                                  Podrás agendarla cuando tus recaudos hayan sido revisados y el
+                                  trámite esté listo para pasar a taquilla.
+                                </p>
+                              </section>
+                            )
+                          )}
+
+                          {subseccionTramite === "historial" && (
+                            <ExpedienteHistorialCard solicitud={s.activa} />
+                          )}
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

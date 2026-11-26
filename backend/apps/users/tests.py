@@ -1,9 +1,44 @@
+from smtplib import SMTPException
+from unittest.mock import MagicMock, patch
+from uuid import uuid4
+
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.users.models import Parroquia, TipoDocumentoIdentidad
+from apps.users.services.cuenta import iniciar_cambio_correo_otp
+
+
+class CambioCorreoOTPTest(SimpleTestCase):
+    @patch("apps.users.services.cuenta.enviar_correo_otp")
+    @patch("apps.users.services.cuenta.User.objects.filter")
+    def test_fallo_de_envio_no_se_informa_como_exitoso(
+        self,
+        user_filter: MagicMock,
+        enviar_correo: MagicMock,
+    ) -> None:
+        enviar_correo.side_effect = SMTPException("SMTP no disponible")
+        user_filter.return_value.exclude.return_value.exists.return_value = False
+        user = MagicMock()
+        user.id = uuid4()
+        user.email = "actual@tramites.ve"
+        user.check_password.return_value = True
+        clave = f"cambio_correo_otp:{user.id}"
+        self.addCleanup(cache.delete, clave)
+        perfil = MagicMock()
+        perfil.nombre_mostrar = "Persona Usuaria"
+
+        with self.assertRaises(ValidationError):
+            iniciar_cambio_correo_otp(
+                user,
+                perfil,
+                password_actual="ClaveSegura2026*",
+                nuevo_email="nuevo@tramites.ve",
+            )
+        self.assertIsNone(cache.get(clave))
 
 
 class RegistroYPerfilUsersTest(TestCase):
@@ -84,13 +119,25 @@ class RegistroYPerfilUsersTest(TestCase):
         self.assertEqual(perfil_resp.status_code, 200, perfil_resp.content)
         self.assertEqual(perfil_resp.json()["usuario"]["telefono"], "04141234567")
 
-        correo_resp = client.patch(
-            "/api/v1/auth/seguridad/correo/",
+        correo_init = client.post(
+            "/api/v1/auth/seguridad/correo/iniciar/",
             {"password_actual": "ClaveSegura2026*", "nuevo_email": "gabriel.actualizado@tramites.ve"},
             format="json",
         )
-        self.assertEqual(correo_resp.status_code, 200, correo_resp.content)
-        self.assertEqual(correo_resp.json()["usuario"]["email"], "gabriel.actualizado@tramites.ve")
+        self.assertEqual(correo_init.status_code, 200, correo_init.content)
+        self.assertNotIn("codigo", correo_init.json())
+        from django.contrib.auth.models import User as DjangoUser
+
+        u_obj = DjangoUser.objects.get(email=correo)
+        otp_correo = cache.get(f"cambio_correo_otp:{u_obj.id}")
+        self.assertIsNotNone(otp_correo)
+        correo_conf = client.post(
+            "/api/v1/auth/seguridad/correo/confirmar/",
+            {"codigo": otp_correo["codigo"]},
+            format="json",
+        )
+        self.assertEqual(correo_conf.status_code, 200, correo_conf.content)
+        self.assertEqual(correo_conf.json()["usuario"]["email"], "gabriel.actualizado@tramites.ve")
 
         pass_resp = client.patch(
             "/api/v1/auth/seguridad/password/",
