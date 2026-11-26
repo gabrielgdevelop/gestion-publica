@@ -1,0 +1,166 @@
+from rest_framework import serializers
+from apps.instituciones.serializers.institucion_serializers import SedeSerializer
+from apps.tramites.models import (
+    CitaTaquilla,
+    DocumentoSolicitud,
+    HistorialEstadosSolicitud,
+    SolicitudTramite,
+)
+from .inmueble_serializers import InmuebleSerializer
+from .tramite_serializers import EstadoDocumentoSerializer, EstadoSolicitudSerializer
+
+
+class DocumentoSolicitudSerializer(serializers.ModelSerializer):
+    estado = EstadoDocumentoSerializer(read_only=True)
+    requisito_id = serializers.UUIDField(source="requisito.id", read_only=True)
+    requisito_nombre = serializers.CharField(source="requisito.nombre", read_only=True)
+    requisito_descripcion = serializers.CharField(source="requisito.descripcion", read_only=True)
+    tipo_recaudo = serializers.CharField(source="requisito.tipo_recaudo.nombre", read_only=True)
+    formatos_permitidos = serializers.CharField(source="requisito.formatos_permitidos", read_only=True)
+    tamano_max_mb = serializers.IntegerField(source="requisito.tamano_max_mb", read_only=True)
+    institucion_emisora = serializers.SerializerMethodField()
+    revisado_por = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DocumentoSolicitud
+        fields = [
+            "id",
+            "requisito_id",
+            "requisito_nombre",
+            "requisito_descripcion",
+            "tipo_recaudo",
+            "formatos_permitidos",
+            "tamano_max_mb",
+            "institucion_emisora",
+            "estado",
+            "nombre_original",
+            "tamano_bytes",
+            "sha256_hash",
+            "fecha_emision_doc",
+            "fecha_vencimiento_doc",
+            "observacion_revision",
+            "revisado_por",
+            "actualizado_en",
+        ]
+
+    def get_institucion_emisora(self, obj: DocumentoSolicitud) -> str | None:
+        return obj.requisito.institucion_emisora.siglas if obj.requisito.institucion_emisora else None
+
+    def get_revisado_por(self, obj: DocumentoSolicitud) -> str | None:
+        return obj.revisado_por_perfil.nombre_mostrar if obj.revisado_por_perfil else None
+
+
+class HistorialEstadoSerializer(serializers.ModelSerializer):
+    estado_anterior = EstadoSolicitudSerializer(read_only=True)
+    estado_nuevo = EstadoSolicitudSerializer(read_only=True)
+    actor_nombre = serializers.CharField(source="actor_perfil.nombre_mostrar", read_only=True)
+    institucion_siglas = serializers.SerializerMethodField()
+
+    class Meta:
+        model = HistorialEstadosSolicitud
+        fields = [
+            "id",
+            "estado_anterior",
+            "estado_nuevo",
+            "actor_nombre",
+            "institucion_siglas",
+            "observacion",
+            "creado_en",
+        ]
+
+    def get_institucion_siglas(self, obj: HistorialEstadosSolicitud) -> str | None:
+        return obj.institucion.siglas if obj.institucion else None
+
+
+class CitaTaquillaSerializer(serializers.ModelSerializer):
+    sede = SedeSerializer(read_only=True)
+    atendido_por = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CitaTaquilla
+        fields = [
+            "id",
+            "sede",
+            "fecha",
+            "bloque_horario",
+            "estado_cita",
+            "atendido_por",
+            "creado_en",
+        ]
+
+    def get_atendido_por(self, obj: CitaTaquilla) -> str | None:
+        return obj.atendido_por_perfil.nombre_mostrar if obj.atendido_por_perfil else None
+
+
+class SolicitudTramiteSerializer(serializers.ModelSerializer):
+    tramite_titulo = serializers.CharField(source="tipo_tramite.titulo", read_only=True)
+    tramite_slug = serializers.CharField(source="tipo_tramite.slug", read_only=True)
+    institucion = serializers.CharField(source="tipo_tramite.institucion.siglas", read_only=True)
+    tipo_entidad = serializers.CharField(source="tipo_tramite.institucion.tipo_entidad.codigo", read_only=True)
+    solicitante = serializers.SerializerMethodField()
+    estado_actual = EstadoSolicitudSerializer(read_only=True)
+    sede_asignada = SedeSerializer(read_only=True)
+    inmueble = InmuebleSerializer(read_only=True)
+    documentos = DocumentoSolicitudSerializer(many=True, read_only=True)
+    historial_estados = HistorialEstadoSerializer(many=True, read_only=True)
+    cita_taquilla = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SolicitudTramite
+        fields = [
+            "id",
+            "codigo_expediente",
+            "qr_token_hash",
+            "tramite_titulo",
+            "tramite_slug",
+            "institucion",
+            "tipo_entidad",
+            "version_tramite",
+            "solicitante",
+            "estado_actual",
+            "sede_asignada",
+            "inmueble",
+            "respuestas_reglas",
+            "documentos",
+            "historial_estados",
+            "cita_taquilla",
+            "creado_en",
+            "actualizado_en",
+        ]
+
+    def get_solicitante(self, obj: SolicitudTramite) -> dict:
+        p = obj.solicitante_perfil
+        return {
+            "uuid": str(p.id),
+            "nombre": p.nombre_mostrar,
+            "documento": p.documento_formateado,
+            "tipo_persona": p.tipo_persona,
+        }
+
+    def get_cita_taquilla(self, obj: SolicitudTramite) -> dict | None:
+        cita = getattr(obj, "cita_taquilla", None)
+        return CitaTaquillaSerializer(cita).data if cita else None
+
+
+class CrearSolicitudSerializer(serializers.Serializer):
+    respuestas_reglas = serializers.DictField(child=serializers.CharField(), required=False, default=dict)
+    sede_asignada_id = serializers.UUIDField(required=False, allow_null=True)
+    inmueble_id = serializers.UUIDField(required=False, allow_null=True)
+
+
+class AgendarCitaSerializer(serializers.Serializer):
+    sede_id = serializers.UUIDField()
+    fecha = serializers.DateField()
+    bloque_horario = serializers.CharField(max_length=40)
+
+
+class RevisarDocumentoBackofficeSerializer(serializers.Serializer):
+    estado_codigo = serializers.ChoiceField(
+        choices=["EN_REVISION", "APROBADO", "RECHAZADO", "VENCIDO"]
+    )
+    observacion = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class TransicionEstadoBackofficeSerializer(serializers.Serializer):
+    estado_codigo = serializers.CharField(max_length=40)
+    observacion = serializers.CharField(required=False, allow_blank=True, default="")
