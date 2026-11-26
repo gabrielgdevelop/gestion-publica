@@ -25,11 +25,6 @@ export function Navbar() {
             </span>
           </div>
         </Link>
-
-        <div className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-xs font-medium text-emerald-800 sm:flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          Interoperabilidad activa
-        </div>
       </div>
     </header>
   );

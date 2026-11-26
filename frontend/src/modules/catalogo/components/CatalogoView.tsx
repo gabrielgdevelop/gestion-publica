@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowRight, Building2, Sparkles, UserCheck } from "lucide-react";
+import { Search, ArrowRight, Building2, Sparkles, UserCheck, LogOut } from "lucide-react";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import type { CategoriaTramite, TramiteResumen } from "../types/catalogo.types";
@@ -36,6 +36,17 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   const [mostrarAuth, setMostrarAuth] = useState(false);
   const [busquedaPendiente, setBusquedaPendiente] = useState("");
 
+  useEffect(() => {
+    const guardado = localStorage.getItem("usuario_sesion");
+    if (guardado) {
+      try {
+        setUsuario(JSON.parse(guardado));
+      } catch {
+        localStorage.removeItem("usuario_sesion");
+      }
+    }
+  }, []);
+
   const handleIntentarBuscar = (valor: string) => {
     if (!usuario && valor.trim().length > 0) {
       setBusquedaPendiente(valor);
@@ -43,6 +54,14 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
       return;
     }
     setBusqueda(valor);
+  };
+
+  const handleCerrarSesion = () => {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("usuario_sesion");
+    setUsuario(null);
+    setBusqueda("");
   };
 
   const tramitesFiltrados = tramitesIniciales.filter((t) => {
@@ -59,23 +78,9 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
 
   return (
     <div className="pb-20">
-      {/* Hero estilo Claude con animación de entrada y aura ambiental */}
-      <section className="relative overflow-hidden mx-auto max-w-4xl px-4 pb-12 pt-16 text-center sm:px-6 sm:pt-24">
+      {/* Hero estilo Claude */}
+      <section className="relative mx-auto max-w-4xl overflow-hidden px-4 pb-12 pt-16 text-center sm:px-6 sm:pt-24">
         <div className="animate-fade-up">
-          {usuario ? (
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-800 shadow-xs">
-              <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Identidad activa:{" "}
-              <span className="font-mono font-bold">
-                {usuario.tipo_documento.codigo}-{usuario.numero_documento}
-              </span>
-            </div>
-          ) : (
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
-              Sin vueltas innecesarias ni requisitos repetidos
-            </div>
-          )}
 
           <h1 className="mx-auto max-w-2xl text-4xl font-bold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.12]">
             ¿Qué trámite necesitas resolver hoy?
@@ -86,29 +91,28 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
           </p>
         </div>
 
-        {/* Caja de búsqueda con fondo animado sutil */}
-        <div className="animate-fade-up relative mx-auto mt-10 max-w-2xl" style={{ animationDelay: "90ms" }}>
-          {/* Resplandor ambiental animado detrás del input */}
+        {/* Barra de búsqueda amplia con aura animada */}
+        <div className="animate-fade-up relative mx-auto mt-10 max-w-3xl" style={{ animationDelay: "90ms" }}>
           <div
             aria-hidden="true"
-            className="animate-ambient-glow pointer-events-none absolute left-1/2 top-1/2 -z-10 h-32 w-[92%] rounded-full bg-gradient-to-r from-blue-400/25 via-sky-300/30 to-indigo-400/25 blur-2xl"
+            className="animate-ambient-glow pointer-events-none absolute left-1/2 top-1/2 -z-10 h-40 w-[94%] rounded-full bg-gradient-to-r from-blue-400/25 via-sky-300/30 to-indigo-400/25 blur-2xl"
           />
 
-          <div className="group relative rounded-2xl border border-slate-300/90 bg-white/95 p-2 shadow-xl shadow-slate-200/70 backdrop-blur-xs transition-all duration-300 focus-within:-translate-y-0.5 focus-within:border-[#2563EB] focus-within:ring-4 focus-within:ring-blue-500/15">
+          <div className="group relative rounded-2xl border border-slate-300/90 bg-white/95 px-3 py-2.5 shadow-xl shadow-slate-200/70 backdrop-blur-xs transition-all duration-300 focus-within:-translate-y-0.5 focus-within:border-[#2563EB] focus-within:ring-4 focus-within:ring-blue-500/15 sm:px-4 sm:py-3">
             <div className="flex items-center">
-              <Search className="ml-3.5 h-5 w-5 shrink-0 text-slate-400 transition-colors duration-200 group-focus-within:text-[#2563EB]" />
+              <Search className="ml-2 h-6 w-6 shrink-0 text-slate-400 transition-colors duration-200 group-focus-within:text-[#2563EB]" />
               <input
                 type="text"
                 value={busqueda}
                 onChange={(e) => handleIntentarBuscar(e.target.value)}
                 placeholder="Escribe el trámite o ente... ej. «Renovar mi cédula» o «RIF»"
-                className="w-full bg-transparent px-3.5 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                className="w-full bg-transparent px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:py-3.5 sm:text-lg"
               />
               {busqueda && (
                 <button
                   type="button"
                   onClick={() => setBusqueda("")}
-                  className="mr-2 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  className="mr-1 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
                 >
                   Limpiar
                 </button>
@@ -116,15 +120,14 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
             </div>
           </div>
 
-          {/* Sugerencias rápidas clicables */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <span className="text-xs text-slate-400">Frecuentes:</span>
             {SUGERENCIAS_RAPIDAS.map((item) => (
               <button
                 key={item}
                 type="button"
                 onClick={() => handleIntentarBuscar(item)}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/70 hover:text-[#0F294A] active:translate-y-0"
+                className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/70 hover:text-[#0F294A] active:translate-y-0"
               >
                 {item}
               </button>
