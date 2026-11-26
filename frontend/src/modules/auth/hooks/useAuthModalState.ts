@@ -1,0 +1,196 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { guardarSesion } from "@/core/api/apiClient";
+import {
+  confirmarRegistroCiudadano,
+  iniciarRegistroCiudadano,
+  iniciarSesionPorCorreo,
+  obtenerTiposDocumento,
+} from "../services/auth.service";
+import type { TipoDocumento, TipoPersona, UsuarioSesion } from "../types/auth.types";
+
+export function useAuthModalState(
+  abierto: boolean,
+  onAutenticado: (usuario: UsuarioSesion) => void
+) {
+  const [modo, setModo] = useState<"registro" | "login">("registro");
+  const [paso, setPaso] = useState<1 | 2 | 3>(1);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [verPassword, setVerPassword] = useState(false);
+
+  const [tipoPersona, setTipoPersona] = useState<TipoPersona>("NATURAL");
+  const [tiposDoc, setTiposDoc] = useState<TipoDocumento[]>([]);
+  const [tipoDocId, setTipoDocId] = useState("");
+  const [numeroDoc, setNumeroDoc] = useState("");
+  const [nombres, setNombres] = useState("");
+  const [apellidos, setApellidos] = useState("");
+  const [nombreOrganizacion, setNombreOrganizacion] = useState("");
+  const [firmaPersonal, setFirmaPersonal] = useState("");
+
+  const [digitos, setDigitos] = useState<string[]>(["", "", "", "", "", ""]);
+  const inputsOtpRef = useRef<(HTMLInputElement | null)[]>([]);
+
+  const [emailLogin, setEmailLogin] = useState("");
+  const [passwordLogin, setPasswordLogin] = useState("");
+
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [avisoReenvio, setAvisoReenvio] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!abierto || tiposDoc.length > 0) return;
+    obtenerTiposDocumento()
+      .then(setTiposDoc)
+      .catch((err) => setError(err.message));
+  }, [abierto, tiposDoc.length]);
+
+  const tiposDocAplicables = useMemo(
+    () =>
+      tiposDoc.filter(
+        (t) => !t.aplica_a || t.aplica_a === "AMBOS" || t.aplica_a === tipoPersona
+      ),
+    [tiposDoc, tipoPersona]
+  );
+
+  useEffect(() => {
+    if (tiposDocAplicables.length === 0) return;
+    if (!tiposDocAplicables.some((t) => t.id === tipoDocId)) {
+      setTipoDocId(tiposDocAplicables[0].id);
+    }
+  }, [tiposDocAplicables, tipoDocId]);
+
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const passwordValida = password.length >= 8;
+  const paso2Valido =
+    Boolean(tipoDocId) &&
+    numeroDoc.length >= 6 &&
+    (tipoPersona === "NATURAL"
+      ? nombres.trim().length > 0 && apellidos.trim().length > 0
+      : nombreOrganizacion.trim().length > 0 && firmaPersonal.trim().length > 0);
+
+  const enviarCodigoRegistro = async (esReenvio = false) => {
+    setError(null);
+    setAvisoReenvio(null);
+    setEnviando(true);
+    try {
+      await iniciarRegistroCiudadano({
+        email: email.trim().toLowerCase(),
+        password,
+        tipo_persona: tipoPersona,
+        tipo_documento_id: tipoDocId,
+        numero_documento: numeroDoc,
+        nombres: tipoPersona === "NATURAL" ? nombres.trim() : "",
+        apellidos: tipoPersona === "NATURAL" ? apellidos.trim() : "",
+        nombre_organizacion: tipoPersona === "ORGANIZACION" ? nombreOrganizacion.trim() : "",
+        firma_personal: tipoPersona === "ORGANIZACION" ? firmaPersonal.trim() : "",
+      });
+      setDigitos(["", "", "", "", "", ""]);
+      setPaso(3);
+      if (esReenvio) setAvisoReenvio("Hemos enviado un nuevo código a tu correo.");
+      setTimeout(() => inputsOtpRef.current[0]?.focus(), 80);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Verifica los datos ingresados.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const handlePaso3 = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const codigo = digitos.join("");
+    if (codigo.length !== 6) return;
+    setError(null);
+    setEnviando(true);
+    try {
+      const res = await confirmarRegistroCiudadano(email.trim().toLowerCase(), codigo);
+      guardarSesion(res.access, res.refresh, res.usuario);
+      onAutenticado(res.usuario);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Código incorrecto o expirado.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setEnviando(true);
+    try {
+      const res = await iniciarSesionPorCorreo(emailLogin.trim().toLowerCase(), passwordLogin);
+      guardarSesion(res.access, res.refresh, res.usuario);
+      onAutenticado(res.usuario);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Correo o contraseña incorrectos.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const handleCambioDigito = (index: number, valor: string) => {
+    const limpio = valor.replace(/\D/g, "").slice(-1);
+    const nuevos = [...digitos];
+    nuevos[index] = limpio;
+    setDigitos(nuevos);
+    if (limpio && index < 5) inputsOtpRef.current[index + 1]?.focus();
+  };
+
+  const handlePegarCodigo = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pegado = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pegado) return;
+    const nuevos = ["", "", "", "", "", ""];
+    pegado.split("").forEach((c, i) => (nuevos[i] = c));
+    setDigitos(nuevos);
+    inputsOtpRef.current[Math.min(pegado.length, 5)]?.focus();
+  };
+
+  return {
+    modo,
+    setModo,
+    paso,
+    setPaso,
+    email,
+    setEmail,
+    password,
+    setPassword,
+    verPassword,
+    setVerPassword,
+    tipoPersona,
+    setTipoPersona,
+    tiposDocAplicables,
+    tipoDocId,
+    setTipoDocId,
+    numeroDoc,
+    setNumeroDoc,
+    nombres,
+    setNombres,
+    apellidos,
+    setApellidos,
+    nombreOrganizacion,
+    setNombreOrganizacion,
+    firmaPersonal,
+    setFirmaPersonal,
+    digitos,
+    inputsOtpRef,
+    emailLogin,
+    setEmailLogin,
+    passwordLogin,
+    setPasswordLogin,
+    enviando,
+    error,
+    setError,
+    avisoReenvio,
+    emailValido,
+    passwordValida,
+    paso2Valido,
+    enviarCodigoRegistro,
+    handlePaso3,
+    handleLogin,
+    handleCambioDigito,
+    handlePegarCodigo,
+  };
+}

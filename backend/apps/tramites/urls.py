@@ -14,14 +14,16 @@ from apps.tramites.views.catalogo_views import (
     get_estados_solicitud,
     post_evaluar_caso_exacto,
 )
-from apps.tramites.views.expediente_views import (
+from apps.tramites.views.documento_views import (
     get_descargar_documento_seguro,
+    post_subir_documento_solicitud,
+)
+from apps.tramites.views.expediente_views import (
     get_detalle_solicitud,
     get_mis_solicitudes,
     get_verificar_qr_publico,
     post_agendar_cita,
     post_crear_solicitud,
-    post_subir_documento_solicitud,
 )
 # from apps.tramites.views.inmueble_views import inmuebles_usuario_view  # [FASE 2]
 

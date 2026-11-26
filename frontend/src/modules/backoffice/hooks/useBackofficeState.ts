@@ -1,0 +1,179 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
+import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
+import { obtenerTramites } from "@/modules/catalogo/services/catalogo.service";
+import type { TramiteResumen } from "@/modules/catalogo/types/catalogo.types";
+import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
+import {
+  cambiarEstadoExpedienteBackoffice,
+  listarSolicitudesBackoffice,
+  listarTiposEntidad,
+  obtenerDetalleBackoffice,
+  revisarDocumentoBackoffice,
+} from "../services/backoffice.service";
+import type { TipoEntidadCatalogo } from "../types/backoffice.types";
+
+export function useBackofficeState() {
+  const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
+  const [mostrarAuth, setMostrarAuth] = useState(false);
+
+  const [tab, setTab] = useState<"expedientes" | "versionado">("expedientes");
+  const [busqueda, setBusqueda] = useState("");
+  const [filtroEstado, setFiltroEstado] = useState("");
+  const [filtroTipoEntidad, setFiltroTipoEntidad] = useState("");
+  const [tiposEntidad, setTiposEntidad] = useState<TipoEntidadCatalogo[]>([]);
+
+  const [solicitudes, setSolicitudes] = useState<SolicitudTramite[]>([]);
+  const [activaId, setActivaId] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [mensajeExito, setMensajeExito] = useState<string | null>(null);
+
+  const [notasDoc, setNotasDoc] = useState<Record<string, string>>({});
+  const [notaEstado, setNotaEstado] = useState("");
+  const [procesandoId, setProcesandoId] = useState<string | null>(null);
+  const [tramites, setTramites] = useState<TramiteResumen[]>([]);
+
+  const esAdminGlobal = Boolean(
+    usuario?.asignaciones?.some((a) => a.rol.codigo === "ADMIN_GLOBAL")
+  );
+  const puedeAprobarDocs = Boolean(
+    esAdminGlobal || usuario?.asignaciones?.some((a) => a.rol.puede_aprobar_docs)
+  );
+  const puedeVersionar = Boolean(
+    esAdminGlobal || usuario?.asignaciones?.some((a) => a.rol.puede_versionar_tramites)
+  );
+
+  const cargarBandeja = async () => {
+    setCargando(true);
+    setError(null);
+    try {
+      const lista = await listarSolicitudesBackoffice({
+        q: busqueda.trim() || undefined,
+        estado: filtroEstado || undefined,
+        tipo_entidad: filtroTipoEntidad || undefined,
+      });
+      setSolicitudes(lista);
+      if (lista.length > 0 && (!activaId || !lista.some((s) => s.id === activaId))) {
+        setActivaId(lista[0].id);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error cargando la bandeja institucional.");
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  useEffect(() => {
+    const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
+    sincronizar();
+    window.addEventListener(SESION_EVENTO, sincronizar);
+    return () => window.removeEventListener(SESION_EVENTO, sincronizar);
+  }, []);
+
+  useEffect(() => {
+    if (!usuario?.es_funcionario) {
+      setCargando(false);
+      return;
+    }
+    cargarBandeja();
+    listarTiposEntidad().then(setTiposEntidad).catch(() => {});
+    obtenerTramites().then(setTramites).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usuario?.uuid, filtroEstado, filtroTipoEntidad]);
+
+  const activa = solicitudes.find((s) => s.id === activaId) || solicitudes[0] || null;
+
+  const handleRevisarDoc = async (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => {
+    if (!activa) return;
+    const obs = (notasDoc[docId] || "").trim();
+    if (estadoCodigo === "RECHAZADO" && !obs) {
+      setError("Para rechazar un recaudo debes escribir el motivo de la observación.");
+      return;
+    }
+    setError(null);
+    setMensajeExito(null);
+    setProcesandoId(docId);
+    try {
+      await revisarDocumentoBackoffice(docId, estadoCodigo, obs || "Documento verificado y conforme.");
+      const det = await obtenerDetalleBackoffice(activa.id);
+      setSolicitudes((prev) => prev.map((s) => (s.id === activa.id ? det : s)));
+      setMensajeExito(`Recaudo actualizado a ${estadoCodigo}.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo revisar el documento.");
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
+  const handleCambiarEstado = async (estadoCodigo: string) => {
+    if (!activa) return;
+    setError(null);
+    setMensajeExito(null);
+    setProcesandoId(estadoCodigo);
+    try {
+      const updated = await cambiarEstadoExpedienteBackoffice(
+        activa.id,
+        estadoCodigo,
+        notaEstado.trim()
+      );
+      setSolicitudes((prev) => prev.map((s) => (s.id === activa.id ? updated : s)));
+      setNotaEstado("");
+      setMensajeExito(`Expediente actualizado a ${updated.estado_actual.nombre}.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo ejecutar la transición.");
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
+  const recargarTramites = async (msg: string) => {
+    setError(null);
+    setMensajeExito(msg);
+    const lista = await obtenerTramites();
+    setTramites(lista);
+  };
+
+  const siglasAsignadas = new Set(usuario?.asignaciones?.map((a) => a.institucion.siglas) || []);
+  const tramitesEditables = esAdminGlobal
+    ? tramites
+    : tramites.filter((t) => siglasAsignadas.has(t.institucion.siglas));
+
+  return {
+    usuario,
+    setUsuario,
+    mostrarAuth,
+    setMostrarAuth,
+    tab,
+    setTab,
+    busqueda,
+    setBusqueda,
+    filtroEstado,
+    setFiltroEstado,
+    filtroTipoEntidad,
+    setFiltroTipoEntidad,
+    tiposEntidad,
+    solicitudes,
+    activa,
+    setActivaId,
+    cargando,
+    error,
+    setError,
+    mensajeExito,
+    notasDoc,
+    setNotasDoc,
+    notaEstado,
+    setNotaEstado,
+    procesandoId,
+    esAdminGlobal,
+    puedeAprobarDocs,
+    puedeVersionar,
+    tramitesEditables,
+    cargarBandeja,
+    handleRevisarDoc,
+    handleCambiarEstado,
+    recargarTramites,
+  };
+}
