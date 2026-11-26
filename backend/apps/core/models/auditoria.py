@@ -22,3 +22,7 @@ class AuditLog(models.Model):
     class Meta:
         db_table = '"seguridad"."audit_log"'
         ordering = ["-creado_en"]
+        indexes = [
+            models.Index(fields=["entidad", "-creado_en"], name="idx_audit_entidad_fecha"),
+            models.Index(fields=["accion", "-creado_en"], name="idx_audit_accion_fecha"),
+        ]

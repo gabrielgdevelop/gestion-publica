@@ -42,7 +42,7 @@ def _generar_codigo_expediente(tramite: TipoTramite) -> str:
 
 def _generar_qr_token_hash(codigo_expediente: str, perfil: Perfil) -> str:
     semilla = f"{codigo_expediente}:{perfil.id}:{secrets.token_hex(16)}"
-    return hashlib.sha256(semilla.encode("utf-8")).hexdigest()
+    return hashlib.blake2b(semilla.encode("utf-8"), digest_size=32, person=b"TramitesVE-QR").hexdigest()
 
 
 @transaction.atomic
@@ -142,10 +142,12 @@ def adjuntar_documento_solicitud(
             {"detail": "Este recaudo ya fue validado automáticamente por interoperabilidad estatal."}
         )
 
-    sha256 = validar_y_hashear_archivo(
+    contexto_firma = f"{solicitud.id}:{doc.requisito_id}"
+    digest_blake2b, sello_hmac = validar_y_hashear_archivo(
         archivo,
         formatos_permitidos=doc.requisito.formatos_permitidos,
         tamano_max_mb=doc.requisito.tamano_max_mb,
+        contexto_firma=contexto_firma,
     )
 
     estado_cargado = obtener_estado_documento("CARGADO")
@@ -156,7 +158,9 @@ def adjuntar_documento_solicitud(
     doc.archivo = archivo
     doc.nombre_original = sanitizar_nombre_archivo(archivo.name)
     doc.tamano_bytes = archivo.size
-    doc.sha256_hash = sha256
+    doc.sha256_hash = digest_blake2b
+    doc.sello_hmac = sello_hmac
+    doc.algoritmo_hash = "BLAKE2b-256+HMAC-SHA3"
     doc.estado = estado_cargado
     doc.fecha_emision_doc = fecha_emision
     doc.fecha_vencimiento_doc = fecha_vencimiento

@@ -5,6 +5,7 @@ from apps.tramites.models import (
     DocumentoSolicitud,
     HistorialEstadosSolicitud,
     SolicitudTramite,
+    VerificacionRegistro,
 )
 from .tramite_serializers import EstadoDocumentoSerializer, EstadoSolicitudSerializer
 
@@ -35,6 +36,8 @@ class DocumentoSolicitudSerializer(serializers.ModelSerializer):
             "nombre_original",
             "tamano_bytes",
             "sha256_hash",
+            "sello_hmac",
+            "algoritmo_hash",
             "fecha_emision_doc",
             "fecha_vencimiento_doc",
             "observacion_revision",
@@ -91,6 +94,32 @@ class CitaTaquillaSerializer(serializers.ModelSerializer):
         return obj.atendido_por_perfil.nombre_mostrar if obj.atendido_por_perfil else None
 
 
+class VerificacionRegistroSerializer(serializers.ModelSerializer):
+    institucion_siglas = serializers.SerializerMethodField()
+    verificado_por = serializers.SerializerMethodField()
+
+    class Meta:
+        model = VerificacionRegistro
+        fields = [
+            "id",
+            "tipo_verificacion",
+            "resultado",
+            "institucion_siglas",
+            "verificado_por",
+            "codigo_verificacion",
+            "sello_hmac",
+            "observacion",
+            "vigente_hasta",
+            "creado_en",
+        ]
+
+    def get_institucion_siglas(self, obj: VerificacionRegistro) -> str | None:
+        return obj.institucion_verificadora.siglas if obj.institucion_verificadora else None
+
+    def get_verificado_por(self, obj: VerificacionRegistro) -> str | None:
+        return obj.verificado_por_perfil.nombre_mostrar if obj.verificado_por_perfil else None
+
+
 class SolicitudTramiteSerializer(serializers.ModelSerializer):
     tramite_titulo = serializers.CharField(source="tipo_tramite.titulo", read_only=True)
     tramite_slug = serializers.CharField(source="tipo_tramite.slug", read_only=True)
@@ -101,6 +130,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
     sede_asignada = SedeSerializer(read_only=True)
     documentos = DocumentoSolicitudSerializer(many=True, read_only=True)
     historial_estados = HistorialEstadoSerializer(many=True, read_only=True)
+    verificaciones = VerificacionRegistroSerializer(many=True, read_only=True)
     cita_taquilla = serializers.SerializerMethodField()
 
     class Meta:
@@ -120,6 +150,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             "respuestas_reglas",
             "documentos",
             "historial_estados",
+            "verificaciones",
             "cita_taquilla",
             "creado_en",
             "actualizado_en",

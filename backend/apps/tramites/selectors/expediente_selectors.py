@@ -24,6 +24,9 @@ def _base_solicitud_qs() -> QuerySet[SolicitudTramite]:
         "historial_estados__estado_nuevo",
         "historial_estados__actor_perfil",
         "historial_estados__institucion",
+        "verificaciones__institucion_verificadora",
+        "verificaciones__verificado_por_perfil",
+        "documentos__valores_campos__campo",
     )
 
 

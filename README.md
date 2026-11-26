@@ -2,42 +2,56 @@
 
 **Hackathon Venezuela Innova 2026 — MinCyT**
 
-Plataforma web y API REST en Tercera Forma Normal (3FN) para que ciudadanos y organizaciones conozcan exactamente por dónde pasa su documentación, carguen recaudos de forma segura al ente correspondiente (**SAIME**, **SAREN** y **SENIAT**), sean atendidos por funcionarios de cada institución y sigan cada estado de su trámite hasta su entrega final con comprobante QR verificable.
+Plataforma web y API REST en Tercera Forma Normal (3FN) para que ciudadanos y organizaciones conozcan exactamente por dónde pasa su documentación, carguen recaudos con seguridad criptográfica al ente correspondiente (**SAIME**, **SAREN** y **SENIAT**), sean atendidos por funcionarios de cada institución y sigan cada estado y verificación de su trámite hasta su entrega final con comprobante QR.
 
 ---
 
-## Arquitectura de Esquemas PostgreSQL (3FN + UUIDv4)
+## Arquitectura de Esquemas PostgreSQL (3FN · 6 Esquemas · UUIDv4)
 
-Todas las tablas del dominio están separadas en **5 esquemas PostgreSQL** claramente diferenciados (manteniendo `public` únicamente para tablas internas de Django):
+Todas las tablas del dominio están separadas en **6 esquemas PostgreSQL** claramente diferenciados (con índices compuestos preparados para alta escala y manteniendo `public` solo para tablas internas de Django):
 
 | Esquema | Responsabilidad | Tablas |
 | --- | --- | --- |
-| `seguridad` | Auditoría inmutable de acciones, accesos y descargas | `audit_log` |
+| `seguridad` | Auditoría inmutable de acciones, descargas y alertas | `audit_log` |
 | `identidad` | Identidad unificada de ciudadanos, organizaciones, ubicación, roles y funcionarios | `tipos_documento_identidad`, `estados`, `municipios`, `parroquias`, `direcciones`, `perfiles`, `roles_funcionario`, `asignaciones_funcionario` |
 | `institucional` | Red estatal, competencias legales y sedes físicas | `tipos_entidad`, `instituciones`, `sedes` |
-| `catalogo` | Catálogo versionado de trámites, recaudos, reglas condicionales y tasas | `categorias_tramite`, `tipos_recaudo`, `requisitos`, `tipo_tramites`, `reglas_condicionales`, `opciones_regla`, `tramite_requisitos`, `conceptos_pago` |
-| `expedientes` | Motor de expedientes, máquina de estados, documentos seguros, tracking y citas | `estados_solicitud`, `estados_documento`, `solicitudes_tramite`, `documentos_solicitud`, `historial_estados_solicitud`, `citas_taquilla` |
+| `catalogo` | Catálogo versionado de trámites, recaudos, campos dinámicos, reglas y tasas | `categorias_tramite`, `tipos_recaudo`, `campos_recaudo`, `requisitos`, `tipo_tramites`, `reglas_condicionales`, `opciones_regla`, `tramite_requisitos`, `conceptos_pago` |
+| `expedientes` | Motor de expedientes, máquina de estados, documentos firmados, valores dinámicos, tracking y citas | `estados_solicitud`, `estados_documento`, `solicitudes_tramite`, `documentos_solicitud`, `valores_campo_documento`, `historial_estados_solicitud`, `citas_taquilla` |
+| `verificaciones` | Registro jurídico de verificaciones (cruces entre entes, auditoría documental, QR en taquilla e integridad criptográfica) | `verificaciones_registro` |
 
 ---
 
-## Seguridad Documental y de Aplicación
+## Seguridad Documental y Criptografía
 
-- **Autenticación JWT** (`rest_framework_simplejwt`) con claims institucionales y **Rate Limiting** (`throttles`) por tipo de operación.
+- **BLAKE2b-256 + Sello Autenticado HMAC-SHA3-256:** cada recaudo subido genera una huella criptográfica rápida y compacta de 256 bits (`BLAKE2b-256`, resistente a *length-extension*) firmada con `HMAC-SHA3-256` usando la clave secreta del servidor (`DOCUMENT_HMAC_KEY`), imposibilitando falsificaciones incluso si se altera un archivo o hash.
 - **Sin exposición pública de `/media/`:** ningún recaudo privado es accesible por URL pública.
-- **Validación estricta de archivos:** verificación de *magic bytes* binarios (`.pdf`, `.jpg`, `.jpeg`, `.png`), límite de tamaño configurable, sanitización contra *path traversal* y bloqueo de PDFs con payloads activos (`/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile`).
-- **Descarga autenticada con verificación SHA-256 en tiempo real:** `GET /api/v1/tramites/documentos/<uuid>/descargar/` autoriza únicamente al titular o a un funcionario activo del ente correspondiente, recalcula el SHA-256 antes de entregar el archivo y registra cada acceso en `seguridad.audit_log`.
+- **Validación binaria y anti-XSS:** verificación de *magic bytes* (`.pdf`, `.jpg`, `.jpeg`, `.png`), sanitización contra *path traversal* y bloqueo de PDFs con payloads activos (`/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile`).
+- **Descarga autenticada verificada:** `GET /api/v1/tramites/documentos/<uuid>/descargar/` autoriza únicamente al titular o a un funcionario activo del ente correspondiente, recalcula `BLAKE2b-256 + HMAC-SHA3-256` antes de entregar el archivo y deja registro en `seguridad.audit_log` y `verificaciones.verificaciones_registro`.
 
 ---
 
-## Despliegue Local Paso a Paso
+## Despliegue Rápido con Docker (Recomendado)
 
-### 1. Crear esquemas en PostgreSQL
 ```bash
-psql -U <tu_usuario_postgres> -d <tu_base_de_datos> -f backend/sql/create_schemas.sql
+cp .env.example .env
+docker compose up --build
 ```
-*(Las migraciones de `core` también verifican y crean estos 5 esquemas automáticamente en PostgreSQL si aún no existen.)*
 
-### 2. Ejecutar migraciones, semilla y levantar Backend (Django)
+Esto levanta automáticamente:
+1. **PostgreSQL 16** (`localhost:5432`) creando los **6 esquemas** desde `backend/sql/create_schemas.sql`.
+2. **Backend Django** (`http://localhost:8000`) aplicando `migrate` y `seed_data` automáticamente.
+3. **Frontend Next.js 16** (`http://localhost:3000`).
+
+---
+
+## Despliegue Manual Local (sin Docker)
+
+### 1. Crear los 6 esquemas en PostgreSQL
+```bash
+psql -h localhost -U <DB_USER> -d <DB_NAME> -f backend/sql/create_schemas.sql
+```
+
+### 2. Ejecutar migraciones, semilla y levantar Backend
 ```bash
 cd backend
 .venv/bin/python manage.py migrate
@@ -45,7 +59,7 @@ cd backend
 .venv/bin/python manage.py runserver 0.0.0.0:8000
 ```
 
-### 3. Levantar Frontend (Next.js)
+### 3. Levantar Frontend
 ```bash
 cd frontend
 npm install
@@ -70,6 +84,6 @@ npm run dev
 ## Declaración de Recursos, Frameworks y Librerías de Código Abierto (Paso 4.4)
 
 - **Backend:** Python 3, Django 6.1.3 (BSD-3-Clause), Django REST Framework 3.18.3 (BSD), djangorestframework-simplejwt 5.5.1 (MIT), django-cors-headers 4.9.0 (MIT), psycopg2-binary 2.9.13 (LGPL), python-dotenv 1.2.4 (BSD-3-Clause).
-- **Base de Datos:** PostgreSQL (PostgreSQL License).
+- **Base de Datos e Infraestructura:** PostgreSQL 16 (PostgreSQL License), Docker & Docker Compose (Apache-2.0).
 - **Frontend:** Next.js 16.4.6 (MIT), React 19.3.0 (MIT), TypeScript 5 (Apache-2.0), Tailwind CSS 4.3.3 (MIT).
 - **Iconos y Tipografías de Libre Uso:** Lucide React (`lucide-react`, ISC License), Plus Jakarta Sans, Inter y JetBrains Mono (Google Fonts — SIL Open Font License).

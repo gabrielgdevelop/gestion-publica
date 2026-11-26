@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: tramitesve-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tramitesve}
+      POSTGRES_USER: ${DB_USER:-tramitesve_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tramitesve_pass_2026}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/sql/create_schemas.sql:/docker-entrypoint-initdb.d/01_create_schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-tramitesve_user} -d ${DB_NAME:-tramitesve}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tramitesve-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DEBUG: ${DEBUG:-True}
+      SECRET_KEY: ${SECRET_KEY:-cambia-esta-clave-secreta-en-produccion}
+      DOCUMENT_HMAC_KEY: ${DOCUMENT_HMAC_KEY:-cambia-esta-clave-hmac-documental-2026}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      DB_NAME: ${DB_NAME:-tramitesve}
+      DB_USER: ${DB_USER:-tramitesve_user}
+      DB_PASSWORD: ${DB_PASSWORD:-tramitesve_pass_2026}
+      DB_HOST: db
+      DB_PORT: 5432
+      RUN_SEED: ${RUN_SEED:-true}
+    ports:
+      - "8000:8000"
+    volumes:
+      - media_vault:/app/media
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    container_name: tramitesve-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  media_vault:

@@ -1,5 +1,6 @@
 from django.contrib import admin
 from apps.tramites.models import (
+    CampoRecaudo,
     CategoriaTramite,
     CitaTaquilla,
     ConceptoPago,
@@ -14,6 +15,8 @@ from apps.tramites.models import (
     TipoRecaudo,
     TipoTramite,
     TramiteRequisito,
+    ValorCampoDocumento,
+    VerificacionRegistro,
 )
 
 
@@ -103,3 +106,29 @@ class HistorialEstadosSolicitudAdmin(admin.ModelAdmin):
 class CitaTaquillaAdmin(admin.ModelAdmin):
     list_display = ("solicitud", "sede", "fecha", "bloque_horario", "estado_cita", "atendido_por_perfil")
     list_filter = ("estado_cita", "sede")
+
+
+@admin.register(CampoRecaudo)
+class CampoRecaudoAdmin(admin.ModelAdmin):
+    list_display = ("tipo_recaudo", "clave", "etiqueta", "tipo_dato", "requerido", "orden")
+    list_filter = ("tipo_recaudo", "tipo_dato", "requerido")
+
+
+@admin.register(ValorCampoDocumento)
+class ValorCampoDocumentoAdmin(admin.ModelAdmin):
+    list_display = ("documento", "campo", "valor")
+
+
+@admin.register(VerificacionRegistro)
+class VerificacionRegistroAdmin(admin.ModelAdmin):
+    list_display = (
+        "codigo_verificacion",
+        "tipo_verificacion",
+        "resultado",
+        "institucion_verificadora",
+        "verificado_por_perfil",
+        "creado_en",
+    )
+    list_filter = ("tipo_verificacion", "resultado", "institucion_verificadora")
+    search_fields = ("codigo_verificacion", "solicitud__codigo_expediente")
+    readonly_fields = ("id", "sello_hmac", "creado_en")
