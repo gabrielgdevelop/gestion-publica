@@ -1,9 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { FolderKanban, HelpCircle, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, HelpCircle, QrCode, Search, ShieldCheck, X } from "lucide-react";
 import { SUGERENCIAS_RAPIDAS } from "../utils/busquedaCatalogo";
-import { RastreadorExpedienteBar } from "./RastreadorExpedienteBar";
 
 interface CatalogoHeroBuscadorProps {
   busqueda: string;
@@ -20,35 +20,40 @@ export function CatalogoHeroBuscador({
   onCodigoRastreoChange,
   onRastrearSubmit,
 }: CatalogoHeroBuscadorProps) {
+  const [modoHero, setModoHero] = useState<"buscar" | "rastrear">("buscar");
+
   return (
-    <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-white via-[#F8FAFC] to-[#F8FAFC] px-4 pb-12 pt-14 text-center sm:px-6 sm:pt-20">
-      <div className="animate-fade-up mx-auto max-w-3xl">
-        <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-[#0F294A] shadow-2xs">
-          <span className="h-2 w-2 rounded-full bg-[#2563EB]" aria-hidden="true" />
-          SAIME · SAREN · SENIAT en un solo portal
+    <section className="relative isolate overflow-hidden border-b border-slate-100 bg-white px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-24 sm:pt-24">
+      {/* Aura azul luminosa estilo foco sereno: atrae la atención al punto de acción */}
+      <div
+        aria-hidden="true"
+        className="focus-blue-aura animate-ambient-glow pointer-events-none absolute left-1/2 top-[52%] -z-10 h-[360px] w-[min(92vw,760px)] rounded-full sm:h-[420px]"
+      />
+
+      <div className="animate-fade-up mx-auto max-w-2xl">
+        <p className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/90 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-slate-500 backdrop-blur-xs">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
+          SAIME · SAREN · SENIAT
         </p>
 
-        <h1 className="mx-auto mt-5 max-w-2xl text-4xl font-bold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.1]">
-          Resuelve tu trámite público{" "}
-          <span className="text-[#2563EB]">sin filas ni dudas</span>
+        <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.12]">
+          {modoHero === "buscar" ? "¿Por dónde empezamos?" : "Consulta tu trámite"}
         </h1>
 
-        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-          Descubre tus requisitos exactos, carga tus documentos de forma segura y sigue cada revisión hasta retirar tu trámite.
+        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-slate-500 sm:text-base">
+          {modoHero === "buscar"
+            ? "Encuentra tus recaudos exactos, carga tus documentos y haz seguimiento sin filas."
+            : "Escribe tu código de expediente o entra a tu panel para ver el estado en tiempo real."}
         </p>
       </div>
 
+      {/* Píldora única de enfoque (sin ruido visual, directo al caso) */}
       <div
-        className="animate-fade-up relative mx-auto mt-9 max-w-3xl"
-        style={{ animationDelay: "80ms" }}
+        className="animate-fade-up mx-auto mt-8 max-w-2xl"
+        style={{ animationDelay: "70ms" }}
       >
-        <div
-          aria-hidden="true"
-          className="animate-ambient-glow pointer-events-none absolute left-1/2 top-1/2 -z-10 h-36 w-[92%] rounded-full bg-gradient-to-r from-blue-400/20 via-sky-300/25 to-indigo-400/20 blur-2xl"
-        />
-
-        <div className="group relative rounded-2xl border border-slate-300/90 bg-white px-3 py-2 shadow-xl shadow-slate-200/60 transition-all duration-300 focus-within:-translate-y-0.5 focus-within:border-[#2563EB] focus-within:ring-4 focus-within:ring-blue-500/15 sm:px-4 sm:py-2.5">
-          <div className="flex items-center">
+        {modoHero === "buscar" ? (
+          <div className="focus-pill group flex items-center rounded-full px-3 py-2 sm:px-4 sm:py-2.5">
             <Search
               aria-hidden="true"
               className="ml-2 h-5 w-5 shrink-0 text-slate-400 transition-colors duration-200 group-focus-within:text-[#2563EB]"
@@ -61,56 +66,126 @@ export function CatalogoHeroBuscador({
               type="text"
               value={busqueda}
               onChange={(e) => onBusquedaChange(e.target.value)}
-              placeholder="¿Qué necesitas hoy? Ej. «Renovar cédula», «RIF» o «Título SAREN»"
-              className="w-full bg-transparent px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-lg"
+              placeholder="Busca un trámite: renovar cédula, RIF, título SAREN..."
+              className="w-full bg-transparent px-3.5 py-2.5 text-[15px] text-[#0F294A] placeholder:text-slate-400 focus:outline-none sm:text-base"
             />
-            {busqueda && (
+            {busqueda ? (
               <button
                 type="button"
                 onClick={() => onBusquedaChange("")}
-                className="mr-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#0F294A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                aria-label="Limpiar búsqueda"
+                className="mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-[#0F294A]"
               >
-                Limpiar
+                <X className="h-4 w-4" />
               </button>
+            ) : (
+              <a
+                href="#catalogo-tramites"
+                aria-label="Ir al catálogo de trámites"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-[0_4px_14px_rgba(37,99,235,0.3)] transition hover:bg-blue-700"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </a>
             )}
           </div>
+        ) : (
+          <form
+            onSubmit={onRastrearSubmit}
+            className="focus-pill group flex items-center rounded-full px-3 py-2 sm:px-4 sm:py-2.5"
+          >
+            <QrCode
+              aria-hidden="true"
+              className="ml-2 h-5 w-5 shrink-0 text-slate-400 transition-colors duration-200 group-focus-within:text-[#2563EB]"
+            />
+            <label htmlFor="codigo-expediente-rastreo" className="sr-only">
+              Código de expediente para rastrear
+            </label>
+            <input
+              id="codigo-expediente-rastreo"
+              type="text"
+              autoFocus
+              value={codigoRastreo}
+              onChange={(e) => onCodigoRastreoChange(e.target.value)}
+              placeholder="Ej. EXP-2026-SAIME-A1B2"
+              className="w-full bg-transparent px-3.5 py-2.5 font-mono text-sm text-[#0F294A] placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-[15px]"
+            />
+            <button
+              type="submit"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.3)] transition hover:bg-blue-700"
+            >
+              {codigoRastreo.trim() ? "Rastrear" : "Ver mi panel"}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        )}
+
+        {/* Selector minimalista tipo píldora debajo del buscador */}
+        <div
+          role="tablist"
+          aria-label="Modo de inicio"
+          className="mt-5 inline-flex items-center gap-1 rounded-full bg-white/75 p-1 ring-1 ring-slate-200/70 backdrop-blur-xs"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={modoHero === "buscar"}
+            onClick={() => setModoHero("buscar")}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              modoHero === "buscar"
+                ? "bg-white text-[#0F294A] shadow-xs ring-1 ring-slate-200/80"
+                : "text-slate-500 hover:text-[#0F294A]"
+            }`}
+          >
+            Buscar trámite
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={modoHero === "rastrear"}
+            onClick={() => setModoHero("rastrear")}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              modoHero === "rastrear"
+                ? "bg-white text-[#0F294A] shadow-xs ring-1 ring-slate-200/80"
+                : "text-slate-500 hover:text-[#0F294A]"
+            }`}
+          >
+            Ver mi trámite
+          </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <span className="text-xs font-medium text-slate-400">Frecuentes:</span>
-          {SUGERENCIAS_RAPIDAS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => onBusquedaChange(item)}
-              className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/70 hover:text-[#0F294A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+        {/* Sugerencias limpias o ayuda directa según el modo */}
+        {modoHero === "buscar" ? (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            {SUGERENCIAS_RAPIDAS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => onBusquedaChange(item)}
+                className="rounded-full border border-slate-200/80 bg-white/85 px-3.5 py-1.5 text-xs font-medium text-slate-600 backdrop-blur-xs transition hover:border-[#2563EB]/40 hover:text-[#2563EB]"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-5 text-xs text-slate-500">
+            Si no tienes tu código a la mano, deja el campo vacío y pulsa{" "}
+            <span className="font-semibold text-[#0F294A]">Ver mi panel</span> para entrar a tu cuenta.
+          </p>
+        )}
       </div>
 
-      <RastreadorExpedienteBar
-        codigoRastreo={codigoRastreo}
-        onCodigoChange={onCodigoRastreoChange}
-        onSubmit={onRastrearSubmit}
-      />
-
-      <div className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+      {/* Pie silencioso del hero */}
+      <div className="mx-auto mt-10 flex max-w-xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-400">
         <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-          Se crea un código único para cada documento
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <FolderKanban className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-          Atención directa por ente competente
+          <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+          Código único para cada documento
         </span>
         <Link
           href="/como-funciona"
           className="inline-flex items-center gap-1.5 font-semibold text-[#2563EB] hover:underline"
         >
-          <HelpCircle className="h-4 w-4" aria-hidden="true" />
+          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
           ¿Cómo funciona paso a paso?
         </Link>
       </div>
