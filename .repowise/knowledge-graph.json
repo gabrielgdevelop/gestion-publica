@@ -1,0 +1,1451 @@
+{
+  "version": "1.0.0",
+  "schema_version": 1,
+  "project": {
+    "name": "hackathon",
+    "is_monorepo": false,
+    "total_files": 50,
+    "entry_points": [
+      "backend/manage.py",
+      "backend/config/asgi.py",
+      "backend/config/wsgi.py"
+    ],
+    "packages": [
+      {
+        "name": "frontend",
+        "path": "frontend",
+        "declared": false
+      }
+    ],
+    "tech_stack": [],
+    "entry_candidates": [
+      "backend/manage.py",
+      "backend/config/asgi.py",
+      "backend/config/wsgi.py"
+    ],
+    "graph_mode": "flow"
+  },
+  "nodes": [
+    {
+      "id": "class:frontend/src/core/api/apiClient.ts:ApiError",
+      "type": "class",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "name": "ApiError",
+      "language": "typescript",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "file:README.md",
+      "type": "document",
+      "filePath": "README.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 51,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Project overview and entry point for new readers.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/config/__init__.py",
+      "type": "file",
+      "filePath": "backend/config/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 5,
+      "tags": [],
+      "summary": "Config module __init__.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/config/asgi.py",
+      "type": "file",
+      "filePath": "backend/config/asgi.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 9,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 6,
+      "tags": [
+        "entry_point"
+      ],
+      "summary": "Config module asgi (1 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/config/settings.py",
+      "type": "file",
+      "filePath": "backend/config/settings.py",
+      "language": "python",
+      "symbolCount": 17,
+      "lineCount": 80,
+      "complexity": "complex",
+      "pagerank": 0.012536,
+      "communityId": 7,
+      "tags": [],
+      "summary": "Config module settings (17 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/config/urls.py",
+      "type": "file",
+      "filePath": "backend/config/urls.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 19,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 8,
+      "tags": [],
+      "summary": "Config module urls (1 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/config/wsgi.py",
+      "type": "file",
+      "filePath": "backend/config/wsgi.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 9,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 9,
+      "tags": [
+        "entry_point"
+      ],
+      "summary": "Config module wsgi (1 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/manage.py",
+      "type": "file",
+      "filePath": "backend/manage.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 16,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 10,
+      "tags": [
+        "entry_point"
+      ],
+      "summary": "Application module manage defining main.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate-expo/RECIPES.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 423,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 11,
+      "tags": [],
+      "summary": "Documentation: RECIPES.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate-expo/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate-expo/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 451,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 12,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate/RECIPES.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate/RECIPES.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 201,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 13,
+      "tags": [],
+      "summary": "Documentation: RECIPES.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 303,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 14,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animation-performance/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animation-performance/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 350,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 15,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animation-vocabulary/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 334,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 16,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/apple-design/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/apple-design/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 571,
+      "complexity": "complex",
+      "pagerank": 0.012536,
+      "communityId": 17,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/ask-emil/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/ask-emil/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 123,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 18,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/ask-sonner/API.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/ask-sonner/API.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 116,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 19,
+      "tags": [],
+      "summary": "Documentation: API.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/ask-sonner/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 183,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 20,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/break-ui/CATALOG.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/break-ui/CATALOG.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 205,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 21,
+      "tags": [],
+      "summary": "Documentation: CATALOG.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/break-ui/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/break-ui/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 366,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 22,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/choreograph/RECIPES.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/choreograph/RECIPES.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 251,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 23,
+      "tags": [],
+      "summary": "Documentation: RECIPES.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/choreograph/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 391,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 24,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/emil-design-eng/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 706,
+      "complexity": "complex",
+      "pagerank": 0.012536,
+      "communityId": 25,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 247,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 26,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/gestures/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/gestures/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 220,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 27,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/improve-animations/AUDIT.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 201,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 28,
+      "tags": [],
+      "summary": "Documentation: AUDIT.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 72,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 29,
+      "tags": [],
+      "summary": "Documentation: PLAN-TEMPLATE.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/improve-animations/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 216,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 30,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/learn-taste/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/learn-taste/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 231,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 31,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/mobile-native/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/mobile-native/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 422,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 32,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 117,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 33,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/prototype/PICKER.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/prototype/PICKER.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 192,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 34,
+      "tags": [],
+      "summary": "Documentation: PICKER.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/prototype/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/prototype/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 202,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 35,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/remove-animations/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/remove-animations/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 288,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 36,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/review-animations/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/review-animations/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 207,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 37,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/review-animations/STANDARDS.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 258,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 38,
+      "tags": [],
+      "summary": "Documentation: STANDARDS.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/write-swift/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/write-swift/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 1069,
+      "complexity": "complex",
+      "pagerank": 0.012536,
+      "communityId": 39,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/AGENTS.md",
+      "type": "document",
+      "filePath": "frontend/AGENTS.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 16,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 40,
+      "tags": [],
+      "summary": "Documentation: AGENTS.md.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/README.md",
+      "type": "document",
+      "filePath": "frontend/README.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 36,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 41,
+      "tags": [],
+      "summary": "Project overview and entry point for new readers.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/eslint.config.mjs",
+      "type": "file",
+      "filePath": "frontend/eslint.config.mjs",
+      "language": "javascript",
+      "symbolCount": 1,
+      "lineCount": 11,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 42,
+      "tags": [],
+      "summary": "Application module eslint.config (1 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/next.config.ts",
+      "type": "file",
+      "filePath": "frontend/next.config.ts",
+      "language": "typescript",
+      "symbolCount": 1,
+      "lineCount": 7,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 43,
+      "tags": [],
+      "summary": "Application module next.config (1 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/package.json",
+      "type": "config",
+      "filePath": "frontend/package.json",
+      "language": "json",
+      "symbolCount": 0,
+      "lineCount": 14,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 44,
+      "tags": [
+        "config"
+      ],
+      "summary": "Node package manifest: dependencies, scripts, and metadata.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/skills-lock.json",
+      "type": "config",
+      "filePath": "frontend/skills-lock.json",
+      "language": "json",
+      "symbolCount": 0,
+      "lineCount": 151,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 45,
+      "tags": [
+        "config"
+      ],
+      "summary": "Configuration file: skills-lock.json."
+    },
+    {
+      "id": "file:frontend/src/app/layout.tsx",
+      "type": "file",
+      "filePath": "frontend/src/app/layout.tsx",
+      "language": "typescript",
+      "symbolCount": 5,
+      "lineCount": 26,
+      "complexity": "moderate",
+      "pagerank": 0.012536,
+      "communityId": 46,
+      "tags": [],
+      "summary": "Application module layout defining RootLayout.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/src/app/page.tsx",
+      "type": "file",
+      "filePath": "frontend/src/app/page.tsx",
+      "language": "typescript",
+      "symbolCount": 1,
+      "lineCount": 10,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Application module page defining HomePage.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/src/core/api/apiClient.ts",
+      "type": "file",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "language": "typescript",
+      "symbolCount": 4,
+      "lineCount": 21,
+      "complexity": "moderate",
+      "pagerank": 0.019373,
+      "communityId": 2,
+      "tags": [],
+      "summary": "API module apiClient defining ApiError, constructor, apiFetch."
+    },
+    {
+      "id": "file:frontend/src/core/layout/Navbar.tsx",
+      "type": "file",
+      "filePath": "frontend/src/core/layout/Navbar.tsx",
+      "language": "typescript",
+      "symbolCount": 1,
+      "lineCount": 47,
+      "complexity": "simple",
+      "pagerank": 0.016087,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Service module Navbar defining Navbar."
+    },
+    {
+      "id": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "type": "file",
+      "filePath": "frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "language": "typescript",
+      "symbolCount": 3,
+      "lineCount": 152,
+      "complexity": "moderate",
+      "pagerank": 0.016087,
+      "communityId": 3,
+      "tags": [],
+      "summary": "UI module CatalogoView defining CatalogoViewProps, CatalogoView."
+    },
+    {
+      "id": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "type": "file",
+      "filePath": "frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "language": "typescript",
+      "symbolCount": 3,
+      "lineCount": 46,
+      "complexity": "simple",
+      "pagerank": 0.016087,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Service module catalogo.service defining obtenerTramites."
+    },
+    {
+      "id": "file:frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "type": "file",
+      "filePath": "frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "language": "typescript",
+      "symbolCount": 3,
+      "lineCount": 12,
+      "complexity": "simple",
+      "pagerank": 0.022791,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Types module catalogo.types defining Institucion, TramiteResumen."
+    },
+    {
+      "id": "file:frontend/tsconfig.json",
+      "type": "config",
+      "filePath": "frontend/tsconfig.json",
+      "language": "json",
+      "symbolCount": 0,
+      "lineCount": 16,
+      "complexity": "simple",
+      "pagerank": 0.012536,
+      "communityId": 0,
+      "tags": [
+        "config"
+      ],
+      "summary": "TypeScript compiler configuration.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "function:frontend/src/core/api/apiClient.ts:apiFetch",
+      "type": "function",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "name": "apiFetch",
+      "language": "typescript",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:frontend/src/core/api/apiClient.ts:constructor",
+      "type": "function",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "name": "constructor",
+      "language": "typescript",
+      "tags": [],
+      "summary": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:README.md",
+      "target": "file:frontend/package.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:backend/config/asgi.py",
+      "target": "file:external:django.core.asgi",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/asgi.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/settings.py",
+      "target": "file:external:pathlib",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/urls.py",
+      "target": "file:external:django.contrib",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/urls.py",
+      "target": "file:external:django.urls",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/wsgi.py",
+      "target": "file:external:django.core.wsgi",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/wsgi.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/manage.py",
+      "target": "file:external:django.core.management",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/manage.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/manage.py",
+      "target": "file:external:sys",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate-expo/SKILL.md",
+      "target": "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate/RECIPES.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate/SKILL.md",
+      "target": "file:frontend/.agents/skills/animate/RECIPES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate/SKILL.md",
+      "target": "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/apple-design/SKILL.md",
+      "target": "file:frontend/.agents/skills/animation-performance/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+      "target": "file:frontend/.agents/skills/ask-sonner/API.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/break-ui/SKILL.md",
+      "target": "file:frontend/.agents/skills/break-ui/CATALOG.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/choreograph/RECIPES.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/RECIPES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/gestures/SKILL.md",
+      "target": "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "target": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/prototype/SKILL.md",
+      "target": "file:frontend/.agents/skills/prototype/PICKER.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/review-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/review-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/eslint.config.mjs",
+      "target": "file:external:eslint-config-next/core-web-vitals",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/eslint.config.mjs",
+      "target": "file:external:eslint-config-next/typescript",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/eslint.config.mjs",
+      "target": "file:external:eslint/config",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/next.config.ts",
+      "target": "file:external:next",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/layout.tsx",
+      "target": "file:external:next",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/layout.tsx",
+      "target": "file:external:next/font/google",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/page.tsx",
+      "target": "file:frontend/src/core/layout/Navbar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/page.tsx",
+      "target": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/page.tsx",
+      "target": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts",
+      "target": "class:frontend/src/core/api/apiClient.ts:ApiError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts",
+      "target": "function:frontend/src/core/api/apiClient.ts:apiFetch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts",
+      "target": "function:frontend/src/core/api/apiClient.ts:constructor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts::ApiError",
+      "target": "function:frontend/src/core/api/apiClient.ts:constructor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/layout/Navbar.tsx",
+      "target": "file:external:lucide-react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/layout/Navbar.tsx",
+      "target": "file:external:next/image",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/layout/Navbar.tsx",
+      "target": "file:external:next/link",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:external:lucide-react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:external:next/link",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:external:react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "target": "file:frontend/src/core/api/apiClient.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "target": "file:frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/tsconfig.json",
+      "target": "file:frontend/src",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "node_package"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:application",
+      "name": "Application",
+      "description": "",
+      "nodeIds": [
+        "file:README.md",
+        "file:backend/manage.py",
+        "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+        "file:frontend/.agents/skills/animate-expo/SKILL.md",
+        "file:frontend/.agents/skills/animate/RECIPES.md",
+        "file:frontend/.agents/skills/animate/SKILL.md",
+        "file:frontend/.agents/skills/animation-performance/SKILL.md",
+        "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
+        "file:frontend/.agents/skills/apple-design/SKILL.md",
+        "file:frontend/.agents/skills/ask-emil/SKILL.md",
+        "file:frontend/.agents/skills/ask-sonner/API.md",
+        "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+        "file:frontend/.agents/skills/break-ui/CATALOG.md",
+        "file:frontend/.agents/skills/break-ui/SKILL.md",
+        "file:frontend/.agents/skills/choreograph/RECIPES.md",
+        "file:frontend/.agents/skills/choreograph/SKILL.md",
+        "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+        "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+        "file:frontend/.agents/skills/gestures/SKILL.md",
+        "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+        "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+        "file:frontend/.agents/skills/improve-animations/SKILL.md",
+        "file:frontend/.agents/skills/learn-taste/SKILL.md",
+        "file:frontend/.agents/skills/mobile-native/SKILL.md",
+        "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+        "file:frontend/.agents/skills/prototype/PICKER.md",
+        "file:frontend/.agents/skills/prototype/SKILL.md",
+        "file:frontend/.agents/skills/remove-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+        "file:frontend/.agents/skills/write-swift/SKILL.md",
+        "file:frontend/AGENTS.md",
+        "file:frontend/README.md",
+        "file:frontend/eslint.config.mjs",
+        "file:frontend/next.config.ts",
+        "file:frontend/package.json",
+        "file:frontend/skills-lock.json",
+        "file:frontend/src/app/layout.tsx",
+        "file:frontend/src/app/page.tsx",
+        "file:frontend/tsconfig.json"
+      ],
+      "display_order": 0,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:ui",
+      "name": "UI",
+      "description": "",
+      "nodeIds": [
+        "file:frontend/src/modules/catalogo/components/CatalogoView.tsx"
+      ],
+      "display_order": 1,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:service",
+      "name": "Service",
+      "description": "",
+      "nodeIds": [
+        "file:frontend/src/core/layout/Navbar.tsx",
+        "file:frontend/src/modules/catalogo/services/catalogo.service.ts"
+      ],
+      "display_order": 2,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:config",
+      "name": "Config",
+      "description": "",
+      "nodeIds": [
+        "file:backend/config/__init__.py",
+        "file:backend/config/asgi.py",
+        "file:backend/config/settings.py",
+        "file:backend/config/urls.py",
+        "file:backend/config/wsgi.py"
+      ],
+      "display_order": 3,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:api",
+      "name": "API",
+      "description": "",
+      "nodeIds": [
+        "file:frontend/src/core/api/apiClient.ts"
+      ],
+      "display_order": 4,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:types",
+      "name": "Types",
+      "description": "",
+      "nodeIds": [
+        "file:frontend/src/modules/catalogo/types/catalogo.types.ts"
+      ],
+      "display_order": 5,
+      "order_basis": "imports"
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "target_path": "README.md",
+      "page_type": "repo_overview",
+      "title": "README.md",
+      "depth": 0,
+      "kind": "overview",
+      "reason": "Start here for the end-to-end picture before diving into the code.",
+      "layer_id": "layer:application",
+      "wikiPageIds": []
+    },
+    {
+      "order": 2,
+      "target_path": "backend/manage.py",
+      "page_type": "file_page",
+      "title": "manage.py",
+      "depth": 0,
+      "kind": "code",
+      "reason": "An entry point \u2014 execution and imports fan out from here.",
+      "layer_id": "layer:application",
+      "wikiPageIds": []
+    },
+    {
+      "order": 3,
+      "target_path": "backend/config/asgi.py",
+      "page_type": "file_page",
+      "title": "asgi.py",
+      "depth": 0,
+      "kind": "code",
+      "reason": "An entry point \u2014 execution and imports fan out from here.",
+      "layer_id": "layer:config",
+      "wikiPageIds": []
+    },
+    {
+      "order": 4,
+      "target_path": "backend/config/wsgi.py",
+      "page_type": "file_page",
+      "title": "wsgi.py",
+      "depth": 0,
+      "kind": "code",
+      "reason": "An entry point \u2014 execution and imports fan out from here.",
+      "layer_id": "layer:config",
+      "wikiPageIds": []
+    },
+    {
+      "order": 5,
+      "target_path": "frontend/src/app/page.tsx",
+      "page_type": "file_page",
+      "title": "page.tsx",
+      "depth": 0,
+      "kind": "code",
+      "reason": "The walk's anchor \u2014 the entry point above only wires the app together, so the tour follows the file whose imports fan out the widest.",
+      "layer_id": "layer:application",
+      "wikiPageIds": []
+    },
+    {
+      "order": 6,
+      "target_path": "frontend/src/core/layout/Navbar.tsx",
+      "page_type": "file_page",
+      "title": "Navbar.tsx",
+      "depth": 1,
+      "kind": "code",
+      "reason": "Directly imported by the anchor above; a core collaborator.",
+      "layer_id": "layer:service",
+      "wikiPageIds": []
+    },
+    {
+      "order": 7,
+      "target_path": "frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "page_type": "file_page",
+      "title": "CatalogoView.tsx",
+      "depth": 1,
+      "kind": "code",
+      "reason": "Directly imported by the anchor above; a core collaborator.",
+      "layer_id": "layer:ui",
+      "wikiPageIds": []
+    },
+    {
+      "order": 8,
+      "target_path": "frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "page_type": "file_page",
+      "title": "catalogo.service.ts",
+      "depth": 1,
+      "kind": "code",
+      "reason": "Directly imported by the anchor above; a core collaborator.",
+      "layer_id": "layer:service",
+      "wikiPageIds": []
+    },
+    {
+      "order": 9,
+      "target_path": "frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "page_type": "file_page",
+      "title": "catalogo.types.ts",
+      "depth": 2,
+      "kind": "code",
+      "reason": "Reached 2 imports deep \u2014 a supporting building block.",
+      "layer_id": "layer:types",
+      "wikiPageIds": []
+    },
+    {
+      "order": 10,
+      "target_path": "frontend/src/core/api/apiClient.ts",
+      "page_type": "file_page",
+      "title": "apiClient.ts",
+      "depth": 2,
+      "kind": "code",
+      "reason": "Reached 2 imports deep \u2014 a supporting building block.",
+      "layer_id": "layer:api",
+      "wikiPageIds": []
+    },
+    {
+      "order": 11,
+      "target_path": "frontend/eslint.config.mjs",
+      "page_type": "file_page",
+      "title": "eslint.config.mjs",
+      "depth": 3,
+      "kind": "code",
+      "reason": "Off the import path from the entry points \u2014 a standalone or supporting file.",
+      "layer_id": "layer:application",
+      "wikiPageIds": []
+    },
+    {
+      "order": 12,
+      "target_path": "frontend/next.config.ts",
+      "page_type": "file_page",
+      "title": "next.config.ts",
+      "depth": 3,
+      "kind": "code",
+      "reason": "Off the import path from the entry points \u2014 a standalone or supporting file.",
+      "layer_id": "layer:application",
+      "wikiPageIds": []
+    }
+  ],
+  "modules": [
+    {
+      "id": "module:application",
+      "name": "Application",
+      "path": "",
+      "layerId": "layer:application",
+      "nodeIds": [
+        "file:README.md",
+        "file:backend/manage.py",
+        "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+        "file:frontend/.agents/skills/animate-expo/SKILL.md",
+        "file:frontend/.agents/skills/animate/RECIPES.md",
+        "file:frontend/.agents/skills/animate/SKILL.md",
+        "file:frontend/.agents/skills/animation-performance/SKILL.md",
+        "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
+        "file:frontend/.agents/skills/apple-design/SKILL.md",
+        "file:frontend/.agents/skills/ask-emil/SKILL.md",
+        "file:frontend/.agents/skills/ask-sonner/API.md",
+        "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+        "file:frontend/.agents/skills/break-ui/CATALOG.md",
+        "file:frontend/.agents/skills/break-ui/SKILL.md",
+        "file:frontend/.agents/skills/choreograph/RECIPES.md",
+        "file:frontend/.agents/skills/choreograph/SKILL.md",
+        "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+        "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+        "file:frontend/.agents/skills/gestures/SKILL.md",
+        "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+        "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+        "file:frontend/.agents/skills/improve-animations/SKILL.md",
+        "file:frontend/.agents/skills/learn-taste/SKILL.md",
+        "file:frontend/.agents/skills/mobile-native/SKILL.md",
+        "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+        "file:frontend/.agents/skills/prototype/PICKER.md",
+        "file:frontend/.agents/skills/prototype/SKILL.md",
+        "file:frontend/.agents/skills/remove-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+        "file:frontend/.agents/skills/write-swift/SKILL.md",
+        "file:frontend/AGENTS.md",
+        "file:frontend/README.md",
+        "file:frontend/eslint.config.mjs",
+        "file:frontend/next.config.ts",
+        "file:frontend/package.json",
+        "file:frontend/skills-lock.json",
+        "file:frontend/src/app/layout.tsx",
+        "file:frontend/src/app/page.tsx",
+        "file:frontend/tsconfig.json"
+      ],
+      "wholeLayer": true,
+      "language": "markdown"
+    },
+    {
+      "id": "module:backend-config",
+      "name": "Config",
+      "path": "backend/config",
+      "layerId": "layer:config",
+      "nodeIds": [
+        "file:backend/config/__init__.py",
+        "file:backend/config/asgi.py",
+        "file:backend/config/settings.py",
+        "file:backend/config/urls.py",
+        "file:backend/config/wsgi.py"
+      ],
+      "wholeLayer": true,
+      "language": "python"
+    }
+  ]
+}
