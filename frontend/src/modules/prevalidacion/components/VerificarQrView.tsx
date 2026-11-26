@@ -135,7 +135,7 @@ export function VerificarQrView({ identificador }: VerificarQrViewProps) {
                   <p className="text-xs font-semibold text-[#0F294A]">{doc.requisito}</p>
                   {doc.sha256_hash && (
                     <p className="font-mono text-[10px] text-slate-400">
-                      SHA-256: {doc.sha256_hash}
+                      Código único: {doc.sha256_hash.slice(0, 16).toUpperCase()}
                     </p>
                   )}
                   {doc.exonerado && (

@@ -120,13 +120,12 @@ class ModeloBaseTramitesVETest(TestCase):
         solicitud = SolicitudTramite.objects.get(id=solicitud_id)
         self.assertEqual(solicitud.estado_actual.codigo, "EN_REVISION_DOCS")
 
-        # 6. Seguridad de descarga: dueño OK + firma BLAKE2b+HMAC-SHA3, SAREN OK, SAIME 403 Forbidden
+        # 6. Seguridad de descarga: dueño OK + código único (sin exponer algoritmo interno), SAREN OK, SAIME 403
         doc_id = docs_pendientes[0]["id"]
         dl_owner = cli_ciudadano.get(f"/api/v1/tramites/documentos/{doc_id}/descargar/")
         self.assertEqual(dl_owner.status_code, 200)
-        self.assertTrue(dl_owner.headers.get("X-Document-SHA256"))
-        self.assertTrue(dl_owner.headers.get("X-Document-HMAC"))
-        self.assertEqual(dl_owner.headers.get("X-Document-Algorithm"), "BLAKE2b-256+HMAC-SHA3")
+        self.assertTrue(dl_owner.headers.get("X-Document-Code"))
+        self.assertIsNone(dl_owner.headers.get("X-Document-Algorithm"))
         dl_owner.close()
 
         dl_saren = cli_saren.get(f"/api/v1/tramites/documentos/{doc_id}/descargar/")
