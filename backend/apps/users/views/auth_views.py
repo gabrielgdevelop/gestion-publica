@@ -13,13 +13,18 @@ from apps.users.selectors.usuario_selectors import (
 )
 from apps.users.serializers.auth_serializers import (
     ConfirmarRegistroSerializer,
+    DireccionInputSerializer,
     IniciarRegistroSerializer,
     LoginEmailSerializer,
     RolFuncionarioSerializer,
     TipoDocumentoSerializer,
 )
 from apps.users.services.login import autenticar_por_correo
-from apps.users.services.registro import confirmar_registro_otp, iniciar_registro_otp
+from apps.users.services.registro import (
+    actualizar_direccion_perfil,
+    confirmar_registro_otp,
+    iniciar_registro_otp,
+)
 from apps.users.services.sesion import serializar_usuario_sesion
 
 
@@ -44,20 +49,14 @@ def post_iniciar_registro(request: Request) -> Response:
     serializer = IniciarRegistroSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    resultado = iniciar_registro_otp(serializer.validated_data)
-    registrar_auditoria(request, "REGISTRO_OTP_INICIADO", "Perfil", detalle={"email": resultado["email"]})
-    payload = {
-        "detail": (
-            "Código enviado a tu correo electrónico."
-            if resultado["enviado_por_correo"]
-            else "Código generado en modo local (sin servidor SMTP configurado)."
-        ),
-        "email": resultado["email"],
-        "enviado_por_correo": resultado["enviado_por_correo"],
-    }
-    if "codigo_verificacion_local" in resultado:
-        payload["codigo_verificacion_local"] = resultado["codigo_verificacion_local"]
-    return Response(payload)
+    email = iniciar_registro_otp(serializer.validated_data)
+    registrar_auditoria(request, "REGISTRO_OTP_INICIADO", "Perfil", detalle={"email": email})
+    return Response(
+        {
+            "detail": "Te enviamos un código de verificación a tu correo electrónico.",
+            "email": email,
+        }
+    )
 
 
 @api_view(["POST"])
@@ -93,3 +92,23 @@ def get_mi_sesion(request: Request) -> Response:
     if not perfil:
         return Response({"detail": "Perfil no encontrado."}, status=status.HTTP_404_NOT_FOUND)
     return Response({"usuario": serializar_usuario_sesion(request.user, perfil)})
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def patch_mi_direccion(request: Request) -> Response:
+    perfil = obtener_perfil_por_user(request.user)
+    if not perfil:
+        return Response({"detail": "Perfil no encontrado."}, status=status.HTTP_404_NOT_FOUND)
+
+    serializer = DireccionInputSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    perfil_actualizado = actualizar_direccion_perfil(perfil, serializer.validated_data)
+    registrar_auditoria(
+        request,
+        "DIRECCION_ACTUALIZADA",
+        "Perfil",
+        entidad_id=perfil_actualizado.id,
+    )
+    perfil_refrescado = obtener_perfil_por_user(request.user)
+    return Response({"usuario": serializar_usuario_sesion(request.user, perfil_refrescado or perfil_actualizado)})

@@ -70,14 +70,18 @@ def serializar_usuario_sesion(user: User, perfil: Perfil) -> dict[str, Any]:
             "nombre": perfil.tipo_documento.nombre,
         },
         "numero_documento": perfil.numero_documento,
-        "direccion": {
-            "id": str(direccion.id),
-            "estado": direccion.parroquia.municipio.estado.nombre,
-            "municipio": direccion.parroquia.municipio.nombre,
-            "parroquia": direccion.parroquia.nombre,
-            "detalle": direccion.detalle,
-            "punto_referencia": direccion.punto_referencia,
-        },
+        "direccion": (
+            {
+                "id": str(direccion.id),
+                "estado": direccion.parroquia.municipio.estado.nombre,
+                "municipio": direccion.parroquia.municipio.nombre,
+                "parroquia": direccion.parroquia.nombre,
+                "detalle": direccion.detalle,
+                "punto_referencia": direccion.punto_referencia,
+            }
+            if direccion
+            else None
+        ),
         "es_funcionario": es_funcionario,
         "asignaciones": asignaciones_serializadas,
     }
