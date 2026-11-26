@@ -24,7 +24,7 @@ export function AsistentePasoDocumentos({
   return (
     <div className="animate-step-enter mt-6 grid items-stretch gap-6 lg:grid-cols-5">
       {/* Izquierda: Comprobante QR ocupando altura completa */}
-      <aside className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-2">
+      <aside className="flex min-w-0 flex-col justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-2">
         <QrExpedienteCard
           codigoExpediente={solicitud.codigo_expediente}
           qrTokenHash={solicitud.qr_token_hash}
@@ -50,7 +50,7 @@ export function AsistentePasoDocumentos({
       </aside>
 
       {/* Derecha: Carpeta Digital de Recaudos */}
-      <div className="flex flex-col lg:col-span-3">
+      <div className="flex min-w-0 flex-col lg:col-span-3">
         <div className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
           <h2 className="text-base font-bold text-[#0F294A]">Carpeta Digital de Recaudos</h2>
           <p className="mt-1 text-xs text-slate-500">
