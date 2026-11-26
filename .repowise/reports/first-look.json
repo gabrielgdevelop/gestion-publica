@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "stamp": {
+    "commit": "912c9a43ed14c4354d61fbe718c90a23185a4595",
+    "indexed_at": "2026-11-26T15:46:55.530202+00:00",
+    "created_at": "2026-11-26T15:46:56.606818+00:00",
+    "generator": "template",
+    "cost": null,
+    "schema_version": 1
+  },
+  "prose_source": {
+    "writer": "template",
+    "written_at": null,
+    "cost_usd": null
+  },
+  "repo": {
+    "name": "hackathon",
+    "branch": "main",
+    "files": 50,
+    "health": {
+      "score": 10.0,
+      "band": "excellent",
+      "band_label": "Excellent"
+    }
+  },
+  "top": [
+    "fl_4bdefd25eee6",
+    "fl_0a82b39e1484"
+  ],
+  "sections": [
+    {
+      "key": "security",
+      "source_layer": "security",
+      "items": [],
+      "facts": {
+        "history_only": 0
+      }
+    },
+    {
+      "key": "health",
+      "source_layer": "code_health",
+      "items": [
+        {
+          "id": "fl_0a82b39e1484",
+          "section": "health",
+          "rule": "lowest_health_file",
+          "rules": [
+            "lowest_health_file"
+          ],
+          "title_facts": {
+            "score": 10.0,
+            "band": "excellent",
+            "ccn": 1,
+            "nloc": 76,
+            "importers": 0,
+            "changes_90d": 1
+          },
+          "locations": [
+            {
+              "path": "backend/config/settings.py",
+              "line": null,
+              "symbol": null
+            }
+          ],
+          "locations_total": 1,
+          "confidence": "medium",
+          "confidence_score": null,
+          "basis": "inferred",
+          "source_layer": "code_health",
+          "origin": "production",
+          "severity": "plan",
+          "effort": "M",
+          "priority": 0.0,
+          "weight": 0.0,
+          "link": {
+            "route": "health_file",
+            "params": {
+              "path": "backend/config/settings.py"
+            }
+          },
+          "prompt": {
+            "renderer": "first_look_item",
+            "payload_ref": null
+          },
+          "fingerprint": "8065c9467260",
+          "members": []
+        },
+        {
+          "id": "fl_9f2dbc5fd64d",
+          "section": "health",
+          "rule": "lowest_health_file",
+          "rules": [
+            "lowest_health_file"
+          ],
+          "title_facts": {
+            "score": 10.0,
+            "band": "excellent",
+            "ccn": 1,
+            "nloc": 10,
+            "importers": 0,
+            "changes_90d": 1
+          },
+          "locations": [
+            {
+              "path": "backend/config/asgi.py",
+              "line": null,
+              "symbol": null
+            }
+          ],
+          "locations_total": 1,
+          "confidence": "medium",
+          "confidence_score": null,
+          "basis": "inferred",
+          "source_layer": "code_health",
+          "origin": "production",
+          "severity": "plan",
+          "effort": "M",
+          "priority": 0.0,
+          "weight": 0.0,
+          "link": {
+            "route": "health_file",
+            "params": {
+              "path": "backend/config/asgi.py"
+            }
+          },
+          "prompt": {
+            "renderer": "first_look_item",
+            "payload_ref": null
+          },
+          "fingerprint": "8065c9467260",
+          "members": []
+        },
+        {
+          "id": "fl_b619f9752e43",
+          "section": "health",
+          "rule": "lowest_health_file",
+          "rules": [
+            "lowest_health_file"
+          ],
+          "title_facts": {
+            "score": 10.0,
+            "band": "excellent",
+            "ccn": 1,
+            "nloc": 0,
+            "importers": 0,
+            "changes_90d": 1
+          },
+          "locations": [
+            {
+              "path": "backend/config/__init__.py",
+              "line": null,
+              "symbol": null
+            }
+          ],
+          "locations_total": 1,
+          "confidence": "medium",
+          "confidence_score": null,
+          "basis": "inferred",
+          "source_layer": "code_health",
+          "origin": "production",
+          "severity": "plan",
+          "effort": "M",
+          "priority": 0.0,
+          "weight": 0.0,
+          "link": {
+            "route": "health_file",
+            "params": {
+              "path": "backend/config/__init__.py"
+            }
+          },
+          "prompt": {
+            "renderer": "first_look_item",
+            "payload_ref": null
+          },
+          "fingerprint": "8065c9467260",
+          "members": []
+        }
+      ],
+      "facts": {}
+    },
+    {
+      "key": "ownership",
+      "source_layer": "ownership",
+      "items": [
+        {
+          "id": "fl_4bdefd25eee6",
+          "section": "ownership",
+          "rule": "bus_factor",
+          "rules": [
+            "bus_factor"
+          ],
+          "title_facts": {
+            "components": 2,
+            "bus_factor_1": 2
+          },
+          "locations": [],
+          "locations_total": 0,
+          "confidence": "medium",
+          "confidence_score": null,
+          "basis": "measured",
+          "source_layer": "ownership",
+          "origin": null,
+          "severity": "plan",
+          "effort": "M",
+          "priority": 0.0,
+          "weight": 0.0,
+          "link": {
+            "route": "ownership",
+            "params": {}
+          },
+          "prompt": {
+            "renderer": "first_look_item",
+            "payload_ref": null
+          },
+          "fingerprint": "66f51dd12de2",
+          "members": []
+        }
+      ],
+      "facts": {
+        "components": 2
+      }
+    }
+  ],
+  "setup": [
+    {
+      "action_id": "act_8794c420d1313899",
+      "rule": "sync_hook_missing",
+      "title": "Keep the index in sync on commit",
+      "command": "repowise hook install"
+    },
+    {
+      "action_id": "act_d86f215f2b04492c",
+      "rule": "coverage_missing",
+      "title": "Add a test coverage report",
+      "command": "repowise coverage setup"
+    }
+  ],
+  "unavailable": {},
+  "prose": {
+    "writer": "template",
+    "summary": "Health is 10.0/10 (Excellent). Found: 3 refactor-first items, 1 ownership item. Ownership comes first.",
+    "headline": "",
+    "titles": {
+      "security": "Security",
+      "health": "Code health: refactor first",
+      "ownership": "Ownership"
+    },
+    "sections": {
+      "security": "No live secrets in tracked files.",
+      "health": "Start with the Fix-first items, then the lowest-scoring files.",
+      "ownership": "Counted across 2 components; owners are counted, never named."
+    },
+    "items": {
+      "fl_0a82b39e1484": "Health 10.0/10 over 76 lines, one of the lowest-scoring production files. Open its health page for the findings behind the score.",
+      "fl_9f2dbc5fd64d": "Health 10.0/10 over 10 lines, one of the lowest-scoring production files. Open its health page for the findings behind the score.",
+      "fl_b619f9752e43": "Health 10.0/10, one of the lowest-scoring production files. Open its health page for the findings behind the score.",
+      "fl_4bdefd25eee6": "2 of 2 components rest on one person. Pair a second reviewer on them."
+    },
+    "setup": {
+      "act_8794c420d1313899": "Keep the index in sync on commit",
+      "act_d86f215f2b04492c": "Add a test coverage report"
+    }
+  }
+}

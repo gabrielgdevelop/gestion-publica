@@ -1,0 +1,4359 @@
+{
+  "version": "1.0.0",
+  "schema_version": 1,
+  "project": {
+    "name": "hackathon",
+    "is_monorepo": false,
+    "total_files": 113,
+    "entry_points": [
+      "backend/manage.py",
+      "backend/config/asgi.py",
+      "backend/config/wsgi.py"
+    ],
+    "packages": [
+      {
+        "name": "frontend",
+        "path": "frontend",
+        "declared": false
+      }
+    ],
+    "tech_stack": [],
+    "entry_candidates": [
+      "backend/manage.py",
+      "backend/config/asgi.py",
+      "backend/config/wsgi.py"
+    ],
+    "graph_mode": "flow"
+  },
+  "nodes": [
+    {
+      "id": "class:backend/apps/core/models/auditoria.py:AuditLog",
+      "type": "class",
+      "filePath": "backend/apps/core/models/auditoria.py",
+      "name": "AuditLog",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/core/models/auditoria.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/core/models/auditoria.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/core/models/base.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/core/models/base.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/core/models/base.py:TimeStampedUUIDModel",
+      "type": "class",
+      "filePath": "backend/apps/core/models/base.py",
+      "name": "TimeStampedUUIDModel",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/institucion.py:CategoriaTramite",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/institucion.py",
+      "name": "CategoriaTramite",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/institucion.py:Institucion",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/institucion.py",
+      "name": "Institucion",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/institucion.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/institucion.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/regla.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/regla.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/regla.py:OpcionRegla",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/regla.py",
+      "name": "OpcionRegla",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/regla.py:ReglaCondicional",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/regla.py",
+      "name": "ReglaCondicional",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/requisito.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/requisito.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/requisito.py:Requisito",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/requisito.py",
+      "name": "Requisito",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/requisito.py:TramiteRequisito",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/requisito.py",
+      "name": "TramiteRequisito",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/tramite.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/tramite.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/tramites/models/tramite.py:TipoTramite",
+      "type": "class",
+      "filePath": "backend/apps/tramites/models/tramite.py",
+      "name": "TipoTramite",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/direccion.py:Direccion",
+      "type": "class",
+      "filePath": "backend/apps/users/models/direccion.py",
+      "name": "Direccion",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/direccion.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/users/models/direccion.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/tipo_documento.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/users/models/tipo_documento.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/tipo_documento.py:TipoDocumento",
+      "type": "class",
+      "filePath": "backend/apps/users/models/tipo_documento.py",
+      "name": "TipoDocumento",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/ubicacion.py:Estado",
+      "type": "class",
+      "filePath": "backend/apps/users/models/ubicacion.py",
+      "name": "Estado",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/ubicacion.py:Meta",
+      "type": "class",
+      "filePath": "backend/apps/users/models/ubicacion.py",
+      "name": "Meta",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/ubicacion.py:Municipio",
+      "type": "class",
+      "filePath": "backend/apps/users/models/ubicacion.py",
+      "name": "Municipio",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:backend/apps/users/models/ubicacion.py:Parroquia",
+      "type": "class",
+      "filePath": "backend/apps/users/models/ubicacion.py",
+      "name": "Parroquia",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "class:frontend/src/core/api/apiClient.ts:ApiError",
+      "type": "class",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "name": "ApiError",
+      "language": "typescript",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "file:README.md",
+      "type": "document",
+      "filePath": "README.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 51,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 6,
+      "tags": [],
+      "summary": "Project overview and entry point for new readers."
+    },
+    {
+      "id": "file:backend/apps/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 7,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/core/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/core/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 8,
+      "tags": [],
+      "summary": "Service module __init__."
+    },
+    {
+      "id": "file:backend/apps/core/apps.py",
+      "type": "file",
+      "filePath": "backend/apps/core/apps.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 3,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 9,
+      "tags": [],
+      "summary": "Service module apps defining CoreConfig."
+    },
+    {
+      "id": "file:backend/apps/core/models/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/core/models/__init__.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 2,
+      "complexity": "simple",
+      "pagerank": 0.029455,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module __init__ (1 symbols)."
+    },
+    {
+      "id": "file:backend/apps/core/models/auditoria.py",
+      "type": "file",
+      "filePath": "backend/apps/core/models/auditoria.py",
+      "language": "python",
+      "symbolCount": 2,
+      "lineCount": 19,
+      "complexity": "simple",
+      "pagerank": 0.016789,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module auditoria defining AuditLog, Meta."
+    },
+    {
+      "id": "file:backend/apps/core/models/base.py",
+      "type": "file",
+      "filePath": "backend/apps/core/models/base.py",
+      "language": "python",
+      "symbolCount": 2,
+      "lineCount": 7,
+      "complexity": "simple",
+      "pagerank": 0.016789,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module base defining TimeStampedUUIDModel, Meta."
+    },
+    {
+      "id": "file:backend/apps/core/services/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/core/services/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 10,
+      "tags": [],
+      "summary": "Service module __init__."
+    },
+    {
+      "id": "file:backend/apps/core/services/auditoria.py",
+      "type": "file",
+      "filePath": "backend/apps/core/services/auditoria.py",
+      "language": "python",
+      "symbolCount": 2,
+      "lineCount": 23,
+      "complexity": "simple",
+      "pagerank": 0.005853,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Service module auditoria defining obtener_ip_cliente, registrar_auditoria."
+    },
+    {
+      "id": "file:backend/apps/core/services/validacion_archivos.py",
+      "type": "file",
+      "filePath": "backend/apps/core/services/validacion_archivos.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 27,
+      "complexity": "simple",
+      "pagerank": 0.004838,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Service module validacion_archivos defining validar_y_hashear_archivo."
+    },
+    {
+      "id": "file:backend/apps/core/throttles.py",
+      "type": "file",
+      "filePath": "backend/apps/core/throttles.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 7,
+      "complexity": "simple",
+      "pagerank": 0.005303,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Service module throttles defining AuthBurstThrottle, InteroperabilidadThrottle, UploadDocsThrottle."
+    },
+    {
+      "id": "file:backend/apps/interoperabilidad/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/interoperabilidad/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 11,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/interoperabilidad/adapters/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/interoperabilidad/adapters/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 12,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/interoperabilidad/services/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/interoperabilidad/services/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 13,
+      "tags": [],
+      "summary": "Service module __init__."
+    },
+    {
+      "id": "file:backend/apps/interoperabilidad/views/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/interoperabilidad/views/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 14,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 15,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/apps.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/apps.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 3,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 16,
+      "tags": [],
+      "summary": "Application module apps defining TramitesConfig.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/management/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/management/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 17,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/management/commands/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/management/commands/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 18,
+      "tags": [],
+      "summary": "CLI module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/models/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/models/__init__.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 12,
+      "complexity": "simple",
+      "pagerank": 0.015217,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module __init__ (1 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/models/comprobante.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/models/comprobante.py",
+      "language": "python",
+      "symbolCount": 5,
+      "lineCount": 39,
+      "complexity": "moderate",
+      "pagerank": 0.006861,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module comprobante defining ruta_documento_segura, ComprobantePrevalidacion, Meta.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/models/institucion.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/models/institucion.py",
+      "language": "python",
+      "symbolCount": 6,
+      "lineCount": 15,
+      "complexity": "moderate",
+      "pagerank": 0.011374,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module institucion defining Institucion, Meta, __str__.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/models/regla.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/models/regla.py",
+      "language": "python",
+      "symbolCount": 6,
+      "lineCount": 32,
+      "complexity": "moderate",
+      "pagerank": 0.008169,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module regla defining ReglaCondicional, Meta, __str__.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/models/requisito.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/models/requisito.py",
+      "language": "python",
+      "symbolCount": 5,
+      "lineCount": 36,
+      "complexity": "moderate",
+      "pagerank": 0.007694,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module requisito defining Requisito, Meta, __str__.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/models/tramite.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/models/tramite.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 27,
+      "complexity": "simple",
+      "pagerank": 0.011316,
+      "communityId": 1,
+      "tags": [],
+      "summary": "Data module tramite defining TipoTramite, Meta, __str__.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/selectors/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/selectors/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 19,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/selectors/comprobante_selectors.py",
+      "language": "python",
+      "symbolCount": 2,
+      "lineCount": 19,
+      "complexity": "simple",
+      "pagerank": 0.004642,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module comprobante_selectors defining listar_comprobantes_usuario, obtener_comprobante_publico.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/selectors/tramite_selectors.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/selectors/tramite_selectors.py",
+      "language": "python",
+      "symbolCount": 2,
+      "lineCount": 27,
+      "complexity": "simple",
+      "pagerank": 0.005822,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module tramite_selectors defining listar_tramites_catalogo, obtener_tramite_por_slug.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/serializers/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/serializers/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 20,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/serializers/comprobante_serializers.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/serializers/comprobante_serializers.py",
+      "language": "python",
+      "symbolCount": 4,
+      "lineCount": 28,
+      "complexity": "moderate",
+      "pagerank": 0.004642,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module comprobante_serializers defining DocumentoPrevalidadoSerializer, Meta, ComprobanteSerializer.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/serializers/tramite_serializers.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/serializers/tramite_serializers.py",
+      "language": "python",
+      "symbolCount": 10,
+      "lineCount": 43,
+      "complexity": "moderate",
+      "pagerank": 0.005455,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module tramite_serializers defining InstitucionSerializer, Meta, TramiteResumenSerializer.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/services/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/services/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 21,
+      "tags": [],
+      "summary": "Service module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/services/motor_reglas.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/services/motor_reglas.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 22,
+      "complexity": "simple",
+      "pagerank": 0.004904,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Service module motor_reglas defining evaluar_requisitos_aplicables.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/services/prevalidacion.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/services/prevalidacion.py",
+      "language": "python",
+      "symbolCount": 2,
+      "lineCount": 38,
+      "complexity": "simple",
+      "pagerank": 0.004642,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Service module prevalidacion defining crear_comprobante_prevalidacion, adjuntar_documento_prevalidado.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/services/versionado.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/services/versionado.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 22,
+      "complexity": "simple",
+      "pagerank": 0.004825,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Service module versionado defining versionar_tramite_backoffice.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/urls.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/urls.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 23,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module urls (1 symbols).",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/views/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/views/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 22,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/tramites/views/backoffice_views.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/views/backoffice_views.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 25,
+      "complexity": "simple",
+      "pagerank": 0.005183,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module backoffice_views defining patch_backoffice_versionar_tramite.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/views/catalogo_views.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/views/catalogo_views.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 38,
+      "complexity": "simple",
+      "pagerank": 0.005183,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module catalogo_views defining get_catalogo_tramites, get_detalle_tramite, post_evaluar_caso_exacto.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "type": "file",
+      "filePath": "backend/apps/tramites/views/prevalidacion_views.py",
+      "language": "python",
+      "symbolCount": 4,
+      "lineCount": 93,
+      "complexity": "moderate",
+      "pagerank": 0.005183,
+      "communityId": 0,
+      "tags": [],
+      "summary": "Application module prevalidacion_views defining post_generar_comprobante, post_subir_documento_prevalidado, get_mis_comprobantes.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:backend/apps/users/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/users/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 23,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/users/apps.py",
+      "type": "file",
+      "filePath": "backend/apps/users/apps.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 3,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 24,
+      "tags": [],
+      "summary": "Application module apps defining UsersConfig."
+    },
+    {
+      "id": "file:backend/apps/users/models/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/users/models/__init__.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 6,
+      "complexity": "simple",
+      "pagerank": 0.013067,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Data module __init__ (1 symbols)."
+    },
+    {
+      "id": "file:backend/apps/users/models/direccion.py",
+      "type": "file",
+      "filePath": "backend/apps/users/models/direccion.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 10,
+      "complexity": "simple",
+      "pagerank": 0.008249,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Data module direccion defining Direccion, Meta, __str__."
+    },
+    {
+      "id": "file:backend/apps/users/models/perfil.py",
+      "type": "file",
+      "filePath": "backend/apps/users/models/perfil.py",
+      "language": "python",
+      "symbolCount": 5,
+      "lineCount": 45,
+      "complexity": "moderate",
+      "pagerank": 0.007051,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Data module perfil defining Perfil, TipoPersona, Meta."
+    },
+    {
+      "id": "file:backend/apps/users/models/tipo_documento.py",
+      "type": "file",
+      "filePath": "backend/apps/users/models/tipo_documento.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 10,
+      "complexity": "simple",
+      "pagerank": 0.008249,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Data module tipo_documento defining TipoDocumento, Meta, __str__."
+    },
+    {
+      "id": "file:backend/apps/users/models/ubicacion.py",
+      "type": "file",
+      "filePath": "backend/apps/users/models/ubicacion.py",
+      "language": "python",
+      "symbolCount": 9,
+      "lineCount": 31,
+      "complexity": "moderate",
+      "pagerank": 0.009388,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Data module ubicacion defining Estado, Meta, __str__."
+    },
+    {
+      "id": "file:backend/apps/users/selectors/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/users/selectors/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 25,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/users/selectors/ubicacion_selectors.py",
+      "type": "file",
+      "filePath": "backend/apps/users/selectors/ubicacion_selectors.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 11,
+      "complexity": "simple",
+      "pagerank": 0.00488,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Application module ubicacion_selectors defining listar_estados, listar_municipios_por_estado, listar_parroquias_por_municipio."
+    },
+    {
+      "id": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "type": "file",
+      "filePath": "backend/apps/users/selectors/usuario_selectors.py",
+      "language": "python",
+      "symbolCount": 4,
+      "lineCount": 20,
+      "complexity": "moderate",
+      "pagerank": 0.006124,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Application module usuario_selectors defining listar_tipos_documento_activos, existe_correo, existe_documento."
+    },
+    {
+      "id": "file:backend/apps/users/serializers/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/users/serializers/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 26,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/users/serializers/auth_serializers.py",
+      "type": "file",
+      "filePath": "backend/apps/users/serializers/auth_serializers.py",
+      "language": "python",
+      "symbolCount": 7,
+      "lineCount": 55,
+      "complexity": "moderate",
+      "pagerank": 0.004935,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Application module auth_serializers defining TipoDocumentoSerializer, Meta, DireccionInputSerializer."
+    },
+    {
+      "id": "file:backend/apps/users/serializers/ubicacion_serializers.py",
+      "type": "file",
+      "filePath": "backend/apps/users/serializers/ubicacion_serializers.py",
+      "language": "python",
+      "symbolCount": 6,
+      "lineCount": 12,
+      "complexity": "moderate",
+      "pagerank": 0.00488,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Application module ubicacion_serializers defining EstadoSerializer, Meta, MunicipioSerializer."
+    },
+    {
+      "id": "file:backend/apps/users/services/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/users/services/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 27,
+      "tags": [],
+      "summary": "Service module __init__."
+    },
+    {
+      "id": "file:backend/apps/users/services/login.py",
+      "type": "file",
+      "filePath": "backend/apps/users/services/login.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 18,
+      "complexity": "simple",
+      "pagerank": 0.004935,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Service module login defining autenticar_por_correo."
+    },
+    {
+      "id": "file:backend/apps/users/services/registro.py",
+      "type": "file",
+      "filePath": "backend/apps/users/services/registro.py",
+      "language": "python",
+      "symbolCount": 2,
+      "lineCount": 105,
+      "complexity": "moderate",
+      "pagerank": 0.004935,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Service module registro defining iniciar_registro_otp, confirmar_registro_otp."
+    },
+    {
+      "id": "file:backend/apps/users/services/sesion.py",
+      "type": "file",
+      "filePath": "backend/apps/users/services/sesion.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 36,
+      "complexity": "simple",
+      "pagerank": 0.005463,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Service module sesion defining construir_payload_sesion."
+    },
+    {
+      "id": "file:backend/apps/users/urls.py",
+      "type": "file",
+      "filePath": "backend/apps/users/urls.py",
+      "language": "python",
+      "symbolCount": 4,
+      "lineCount": 62,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Application module urls defining get_tipos_documento, post_iniciar_registro, post_confirmar_registro."
+    },
+    {
+      "id": "file:backend/apps/users/views/__init__.py",
+      "type": "file",
+      "filePath": "backend/apps/users/views/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 28,
+      "tags": [],
+      "summary": "Application module __init__."
+    },
+    {
+      "id": "file:backend/apps/users/views/auth_views.py",
+      "type": "file",
+      "filePath": "backend/apps/users/views/auth_views.py",
+      "language": "python",
+      "symbolCount": 4,
+      "lineCount": 62,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 2,
+      "tags": [],
+      "summary": "Application module auth_views defining get_tipos_documento, post_iniciar_registro, post_confirmar_registro."
+    },
+    {
+      "id": "file:backend/apps/users/views/ubicacion_views.py",
+      "type": "file",
+      "filePath": "backend/apps/users/views/ubicacion_views.py",
+      "language": "python",
+      "symbolCount": 3,
+      "lineCount": 27,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 4,
+      "tags": [],
+      "summary": "Application module ubicacion_views defining get_estados, get_municipios, get_parroquias."
+    },
+    {
+      "id": "file:backend/config/__init__.py",
+      "type": "file",
+      "filePath": "backend/config/__init__.py",
+      "language": "python",
+      "symbolCount": 0,
+      "lineCount": 0,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 29,
+      "tags": [],
+      "summary": "Config module __init__."
+    },
+    {
+      "id": "file:backend/config/asgi.py",
+      "type": "file",
+      "filePath": "backend/config/asgi.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 9,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 30,
+      "tags": [
+        "entry_point"
+      ],
+      "summary": "Config module asgi (1 symbols)."
+    },
+    {
+      "id": "file:backend/config/settings.py",
+      "type": "file",
+      "filePath": "backend/config/settings.py",
+      "language": "python",
+      "symbolCount": 25,
+      "lineCount": 94,
+      "complexity": "complex",
+      "pagerank": 0.004275,
+      "communityId": 31,
+      "tags": [],
+      "summary": "Config module settings (25 symbols)."
+    },
+    {
+      "id": "file:backend/config/urls.py",
+      "type": "file",
+      "filePath": "backend/config/urls.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 12,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 32,
+      "tags": [],
+      "summary": "Config module urls (1 symbols)."
+    },
+    {
+      "id": "file:backend/config/wsgi.py",
+      "type": "file",
+      "filePath": "backend/config/wsgi.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 9,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 33,
+      "tags": [
+        "entry_point"
+      ],
+      "summary": "Config module wsgi (1 symbols)."
+    },
+    {
+      "id": "file:backend/manage.py",
+      "type": "file",
+      "filePath": "backend/manage.py",
+      "language": "python",
+      "symbolCount": 1,
+      "lineCount": 16,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 34,
+      "tags": [
+        "entry_point"
+      ],
+      "summary": "Application module manage defining main."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate-expo/RECIPES.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 423,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 35,
+      "tags": [],
+      "summary": "Documentation: RECIPES.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate-expo/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate-expo/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 451,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 36,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate/RECIPES.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate/RECIPES.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 201,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 37,
+      "tags": [],
+      "summary": "Documentation: RECIPES.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animate/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animate/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 303,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 38,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animation-performance/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animation-performance/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 350,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 39,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/animation-vocabulary/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 334,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 40,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/apple-design/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/apple-design/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 571,
+      "complexity": "complex",
+      "pagerank": 0.004275,
+      "communityId": 41,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/ask-emil/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/ask-emil/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 123,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 42,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/ask-sonner/API.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/ask-sonner/API.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 116,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 43,
+      "tags": [],
+      "summary": "Documentation: API.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/ask-sonner/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 183,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 44,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/break-ui/CATALOG.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/break-ui/CATALOG.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 205,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 45,
+      "tags": [],
+      "summary": "Documentation: CATALOG.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/break-ui/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/break-ui/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 366,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 46,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/choreograph/RECIPES.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/choreograph/RECIPES.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 251,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 47,
+      "tags": [],
+      "summary": "Documentation: RECIPES.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/choreograph/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 391,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 48,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/emil-design-eng/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 706,
+      "complexity": "complex",
+      "pagerank": 0.004275,
+      "communityId": 49,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 247,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 50,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/gestures/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/gestures/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 220,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 51,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/improve-animations/AUDIT.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 201,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 52,
+      "tags": [],
+      "summary": "Documentation: AUDIT.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 72,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 53,
+      "tags": [],
+      "summary": "Documentation: PLAN-TEMPLATE.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/improve-animations/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 216,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 54,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/learn-taste/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/learn-taste/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 231,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 55,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/mobile-native/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/mobile-native/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 422,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 56,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 117,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 57,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/prototype/PICKER.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/prototype/PICKER.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 192,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 58,
+      "tags": [],
+      "summary": "Documentation: PICKER.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/prototype/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/prototype/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 202,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 59,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/remove-animations/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/remove-animations/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 288,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 60,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/review-animations/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/review-animations/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 207,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 61,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/review-animations/STANDARDS.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 258,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 62,
+      "tags": [],
+      "summary": "Documentation: STANDARDS.md."
+    },
+    {
+      "id": "file:frontend/.agents/skills/write-swift/SKILL.md",
+      "type": "document",
+      "filePath": "frontend/.agents/skills/write-swift/SKILL.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 1069,
+      "complexity": "complex",
+      "pagerank": 0.004275,
+      "communityId": 63,
+      "tags": [],
+      "summary": "Documentation: SKILL.md."
+    },
+    {
+      "id": "file:frontend/AGENTS.md",
+      "type": "document",
+      "filePath": "frontend/AGENTS.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 16,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 64,
+      "tags": [],
+      "summary": "Documentation: AGENTS.md."
+    },
+    {
+      "id": "file:frontend/README.md",
+      "type": "document",
+      "filePath": "frontend/README.md",
+      "language": "markdown",
+      "symbolCount": 0,
+      "lineCount": 36,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 65,
+      "tags": [],
+      "summary": "Project overview and entry point for new readers."
+    },
+    {
+      "id": "file:frontend/eslint.config.mjs",
+      "type": "file",
+      "filePath": "frontend/eslint.config.mjs",
+      "language": "javascript",
+      "symbolCount": 1,
+      "lineCount": 11,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 66,
+      "tags": [],
+      "summary": "Application module eslint.config (1 symbols)."
+    },
+    {
+      "id": "file:frontend/next.config.ts",
+      "type": "file",
+      "filePath": "frontend/next.config.ts",
+      "language": "typescript",
+      "symbolCount": 1,
+      "lineCount": 7,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 67,
+      "tags": [],
+      "summary": "Application module next.config (1 symbols)."
+    },
+    {
+      "id": "file:frontend/package.json",
+      "type": "config",
+      "filePath": "frontend/package.json",
+      "language": "json",
+      "symbolCount": 0,
+      "lineCount": 14,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 68,
+      "tags": [
+        "config"
+      ],
+      "summary": "Node package manifest: dependencies, scripts, and metadata."
+    },
+    {
+      "id": "file:frontend/skills-lock.json",
+      "type": "config",
+      "filePath": "frontend/skills-lock.json",
+      "language": "json",
+      "symbolCount": 0,
+      "lineCount": 151,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 69,
+      "tags": [
+        "config"
+      ],
+      "summary": "Configuration file: skills-lock.json."
+    },
+    {
+      "id": "file:frontend/src/app/layout.tsx",
+      "type": "file",
+      "filePath": "frontend/src/app/layout.tsx",
+      "language": "typescript",
+      "symbolCount": 5,
+      "lineCount": 26,
+      "complexity": "moderate",
+      "pagerank": 0.004275,
+      "communityId": 70,
+      "tags": [],
+      "summary": "Application module layout defining RootLayout."
+    },
+    {
+      "id": "file:frontend/src/app/page.tsx",
+      "type": "file",
+      "filePath": "frontend/src/app/page.tsx",
+      "language": "typescript",
+      "symbolCount": 1,
+      "lineCount": 10,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Application module page defining HomePage."
+    },
+    {
+      "id": "file:frontend/src/core/api/apiClient.ts",
+      "type": "file",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "language": "typescript",
+      "symbolCount": 4,
+      "lineCount": 24,
+      "complexity": "moderate",
+      "pagerank": 0.008879,
+      "communityId": 3,
+      "tags": [],
+      "summary": "API module apiClient defining ApiError, constructor, apiFetch."
+    },
+    {
+      "id": "file:frontend/src/core/layout/Navbar.tsx",
+      "type": "file",
+      "filePath": "frontend/src/core/layout/Navbar.tsx",
+      "language": "typescript",
+      "symbolCount": 1,
+      "lineCount": 28,
+      "complexity": "simple",
+      "pagerank": 0.005486,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Service module Navbar defining Navbar."
+    },
+    {
+      "id": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "type": "file",
+      "filePath": "frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "language": "typescript",
+      "symbolCount": 2,
+      "lineCount": 606,
+      "complexity": "complex",
+      "pagerank": 0.005052,
+      "communityId": 3,
+      "tags": [],
+      "summary": "UI module AuthGateModal defining AuthGateModalProps, AuthGateModal."
+    },
+    {
+      "id": "file:frontend/src/modules/auth/services/auth.service.ts",
+      "type": "file",
+      "filePath": "frontend/src/modules/auth/services/auth.service.ts",
+      "language": "typescript",
+      "symbolCount": 7,
+      "lineCount": 38,
+      "complexity": "moderate",
+      "pagerank": 0.005348,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Service module auth.service defining obtenerTiposDocumento, obtenerEstados, obtenerMunicipios."
+    },
+    {
+      "id": "file:frontend/src/modules/auth/types/auth.types.ts",
+      "type": "file",
+      "filePath": "frontend/src/modules/auth/types/auth.types.ts",
+      "language": "typescript",
+      "symbolCount": 7,
+      "lineCount": 27,
+      "complexity": "moderate",
+      "pagerank": 0.008398,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Types module auth.types defining TipoDocumento, UbicacionItem, DireccionUsuario."
+    },
+    {
+      "id": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "type": "file",
+      "filePath": "frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "language": "typescript",
+      "symbolCount": 4,
+      "lineCount": 231,
+      "complexity": "moderate",
+      "pagerank": 0.005486,
+      "communityId": 3,
+      "tags": [],
+      "summary": "UI module CatalogoView defining CatalogoViewProps, CatalogoView."
+    },
+    {
+      "id": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "type": "file",
+      "filePath": "frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "language": "typescript",
+      "symbolCount": 2,
+      "lineCount": 37,
+      "complexity": "simple",
+      "pagerank": 0.005486,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Service module catalogo.service defining obtenerTramites."
+    },
+    {
+      "id": "file:frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "type": "file",
+      "filePath": "frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "language": "typescript",
+      "symbolCount": 3,
+      "lineCount": 9,
+      "complexity": "simple",
+      "pagerank": 0.007383,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Types module catalogo.types defining Institucion, TramiteResumen."
+    },
+    {
+      "id": "file:frontend/tsconfig.json",
+      "type": "config",
+      "filePath": "frontend/tsconfig.json",
+      "language": "json",
+      "symbolCount": 0,
+      "lineCount": 16,
+      "complexity": "simple",
+      "pagerank": 0.004275,
+      "communityId": 5,
+      "tags": [
+        "config"
+      ],
+      "summary": "TypeScript compiler configuration."
+    },
+    {
+      "id": "function:backend/apps/tramites/models/institucion.py:__str__",
+      "type": "function",
+      "filePath": "backend/apps/tramites/models/institucion.py",
+      "name": "__str__",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:backend/apps/tramites/models/regla.py:__str__",
+      "type": "function",
+      "filePath": "backend/apps/tramites/models/regla.py",
+      "name": "__str__",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:backend/apps/tramites/models/requisito.py:__str__",
+      "type": "function",
+      "filePath": "backend/apps/tramites/models/requisito.py",
+      "name": "__str__",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:backend/apps/tramites/models/tramite.py:__str__",
+      "type": "function",
+      "filePath": "backend/apps/tramites/models/tramite.py",
+      "name": "__str__",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:backend/apps/users/models/direccion.py:__str__",
+      "type": "function",
+      "filePath": "backend/apps/users/models/direccion.py",
+      "name": "__str__",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:backend/apps/users/models/tipo_documento.py:__str__",
+      "type": "function",
+      "filePath": "backend/apps/users/models/tipo_documento.py",
+      "name": "__str__",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:backend/apps/users/models/ubicacion.py:__str__",
+      "type": "function",
+      "filePath": "backend/apps/users/models/ubicacion.py",
+      "name": "__str__",
+      "language": "python",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:frontend/src/core/api/apiClient.ts:apiFetch",
+      "type": "function",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "name": "apiFetch",
+      "language": "typescript",
+      "tags": [],
+      "summary": ""
+    },
+    {
+      "id": "function:frontend/src/core/api/apiClient.ts:constructor",
+      "type": "function",
+      "filePath": "frontend/src/core/api/apiClient.ts",
+      "name": "constructor",
+      "language": "typescript",
+      "tags": [],
+      "summary": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:README.md",
+      "target": "file:frontend/package.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:backend/apps/core/apps.py",
+      "target": "file:external:django.apps",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/__init__.py",
+      "target": "file:backend/apps/core/models/auditoria.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/__init__.py",
+      "target": "file:backend/apps/core/models/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/auditoria.py",
+      "target": "class:backend/apps/core/models/auditoria.py:AuditLog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/auditoria.py",
+      "target": "class:backend/apps/core/models/auditoria.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/auditoria.py",
+      "target": "file:external:django.conf",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/auditoria.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/auditoria.py",
+      "target": "file:external:uuid",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/base.py",
+      "target": "class:backend/apps/core/models/base.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/base.py",
+      "target": "class:backend/apps/core/models/base.py:TimeStampedUUIDModel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/base.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/models/base.py",
+      "target": "file:external:uuid",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/services/auditoria.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/services/auditoria.py",
+      "target": "file:external:django.http",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/services/auditoria.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/services/validacion_archivos.py",
+      "target": "file:external:django.core.files.uploadedfile",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/services/validacion_archivos.py",
+      "target": "file:external:hashlib",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/services/validacion_archivos.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/services/validacion_archivos.py",
+      "target": "file:external:rest_framework.exceptions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/core/throttles.py",
+      "target": "file:external:rest_framework.throttling",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/apps.py",
+      "target": "file:external:django.apps",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/__init__.py",
+      "target": "file:backend/apps/tramites/models/comprobante.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/__init__.py",
+      "target": "file:backend/apps/tramites/models/institucion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/__init__.py",
+      "target": "file:backend/apps/tramites/models/regla.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/__init__.py",
+      "target": "file:backend/apps/tramites/models/requisito.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/__init__.py",
+      "target": "file:backend/apps/tramites/models/tramite.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/comprobante.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/comprobante.py",
+      "target": "file:backend/apps/tramites/models/requisito.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/comprobante.py",
+      "target": "file:backend/apps/tramites/models/tramite.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/comprobante.py",
+      "target": "file:external:django.conf",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/comprobante.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/comprobante.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/comprobante.py",
+      "target": "file:external:uuid",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py",
+      "target": "class:backend/apps/tramites/models/institucion.py:CategoriaTramite",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py",
+      "target": "class:backend/apps/tramites/models/institucion.py:Institucion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py",
+      "target": "class:backend/apps/tramites/models/institucion.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py",
+      "target": "function:backend/apps/tramites/models/institucion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py::CategoriaTramite",
+      "target": "function:backend/apps/tramites/models/institucion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/institucion.py::Institucion",
+      "target": "function:backend/apps/tramites/models/institucion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py",
+      "target": "class:backend/apps/tramites/models/regla.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py",
+      "target": "class:backend/apps/tramites/models/regla.py:OpcionRegla",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py",
+      "target": "class:backend/apps/tramites/models/regla.py:ReglaCondicional",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py",
+      "target": "file:backend/apps/tramites/models/tramite.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py",
+      "target": "function:backend/apps/tramites/models/regla.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py::OpcionRegla",
+      "target": "function:backend/apps/tramites/models/regla.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/regla.py::ReglaCondicional",
+      "target": "function:backend/apps/tramites/models/regla.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "class:backend/apps/tramites/models/requisito.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "class:backend/apps/tramites/models/requisito.py:Requisito",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "class:backend/apps/tramites/models/requisito.py:TramiteRequisito",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "file:backend/apps/tramites/models/institucion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "file:backend/apps/tramites/models/regla.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "file:backend/apps/tramites/models/tramite.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py",
+      "target": "function:backend/apps/tramites/models/requisito.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/requisito.py::Requisito",
+      "target": "function:backend/apps/tramites/models/requisito.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/tramite.py",
+      "target": "class:backend/apps/tramites/models/tramite.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/tramite.py",
+      "target": "class:backend/apps/tramites/models/tramite.py:TipoTramite",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/tramite.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/tramite.py",
+      "target": "file:backend/apps/tramites/models/institucion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/tramite.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/tramite.py",
+      "target": "function:backend/apps/tramites/models/tramite.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/models/tramite.py::TipoTramite",
+      "target": "function:backend/apps/tramites/models/tramite.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+      "target": "file:backend/apps/tramites/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+      "target": "file:external:django.contrib.auth.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+      "target": "file:external:django.db.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+      "target": "file:external:django.shortcuts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/selectors/tramite_selectors.py",
+      "target": "file:backend/apps/tramites/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/selectors/tramite_selectors.py",
+      "target": "file:external:django.db.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/selectors/tramite_selectors.py",
+      "target": "file:external:django.shortcuts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/serializers/comprobante_serializers.py",
+      "target": "file:backend/apps/tramites/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/serializers/comprobante_serializers.py",
+      "target": "file:external:rest_framework",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/serializers/tramite_serializers.py",
+      "target": "file:backend/apps/tramites/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/serializers/tramite_serializers.py",
+      "target": "file:external:rest_framework",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/motor_reglas.py",
+      "target": "file:backend/apps/tramites/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/motor_reglas.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/prevalidacion.py",
+      "target": "file:backend/apps/core/services/validacion_archivos.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/prevalidacion.py",
+      "target": "file:backend/apps/tramites/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/prevalidacion.py",
+      "target": "file:external:django.contrib.auth.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/prevalidacion.py",
+      "target": "file:external:django.core.files.uploadedfile",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/prevalidacion.py",
+      "target": "file:external:rest_framework.exceptions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/prevalidacion.py",
+      "target": "file:external:secrets",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/prevalidacion.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/versionado.py",
+      "target": "file:backend/apps/tramites/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/versionado.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/services/versionado.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/urls.py",
+      "target": "file:backend/apps/tramites/views/backoffice_views.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/urls.py",
+      "target": "file:backend/apps/tramites/views/catalogo_views.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/urls.py",
+      "target": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/urls.py",
+      "target": "file:external:django.urls",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:backend/apps/core/services/auditoria.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:backend/apps/tramites/selectors/tramite_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:backend/apps/tramites/serializers/tramite_serializers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:backend/apps/tramites/services/versionado.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:external:rest_framework.decorators",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:external:rest_framework.permissions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:external:rest_framework.request",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/backoffice_views.py",
+      "target": "file:external:rest_framework.response",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/catalogo_views.py",
+      "target": "file:backend/apps/tramites/selectors/tramite_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/catalogo_views.py",
+      "target": "file:backend/apps/tramites/serializers/tramite_serializers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/catalogo_views.py",
+      "target": "file:backend/apps/tramites/services/motor_reglas.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/catalogo_views.py",
+      "target": "file:external:rest_framework.decorators",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/catalogo_views.py",
+      "target": "file:external:rest_framework.permissions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/catalogo_views.py",
+      "target": "file:external:rest_framework.request",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/catalogo_views.py",
+      "target": "file:external:rest_framework.response",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:backend/apps/core/services/auditoria.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:backend/apps/core/throttles.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:backend/apps/tramites/selectors/tramite_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:backend/apps/tramites/serializers/comprobante_serializers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:backend/apps/tramites/services/prevalidacion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:external:rest_framework",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:external:rest_framework.decorators",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:external:rest_framework.parsers",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:external:rest_framework.permissions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:external:rest_framework.request",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/tramites/views/prevalidacion_views.py",
+      "target": "file:external:rest_framework.response",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/apps.py",
+      "target": "file:external:django.apps",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/__init__.py",
+      "target": "file:backend/apps/users/models/direccion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/__init__.py",
+      "target": "file:backend/apps/users/models/perfil.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/__init__.py",
+      "target": "file:backend/apps/users/models/tipo_documento.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/__init__.py",
+      "target": "file:backend/apps/users/models/ubicacion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/direccion.py",
+      "target": "class:backend/apps/users/models/direccion.py:Direccion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/direccion.py",
+      "target": "class:backend/apps/users/models/direccion.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/direccion.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/direccion.py",
+      "target": "file:backend/apps/users/models/ubicacion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/direccion.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/direccion.py",
+      "target": "function:backend/apps/users/models/direccion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/direccion.py::Direccion",
+      "target": "function:backend/apps/users/models/direccion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/perfil.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/perfil.py",
+      "target": "file:backend/apps/users/models/direccion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/perfil.py",
+      "target": "file:backend/apps/users/models/tipo_documento.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/perfil.py",
+      "target": "file:external:django.conf",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/perfil.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/tipo_documento.py",
+      "target": "class:backend/apps/users/models/tipo_documento.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/tipo_documento.py",
+      "target": "class:backend/apps/users/models/tipo_documento.py:TipoDocumento",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/tipo_documento.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/tipo_documento.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/tipo_documento.py",
+      "target": "function:backend/apps/users/models/tipo_documento.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/tipo_documento.py::TipoDocumento",
+      "target": "function:backend/apps/users/models/tipo_documento.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py",
+      "target": "class:backend/apps/users/models/ubicacion.py:Estado",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py",
+      "target": "class:backend/apps/users/models/ubicacion.py:Meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py",
+      "target": "class:backend/apps/users/models/ubicacion.py:Municipio",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py",
+      "target": "class:backend/apps/users/models/ubicacion.py:Parroquia",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py",
+      "target": "file:backend/apps/core/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py",
+      "target": "function:backend/apps/users/models/ubicacion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py::Estado",
+      "target": "function:backend/apps/users/models/ubicacion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py::Municipio",
+      "target": "function:backend/apps/users/models/ubicacion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/models/ubicacion.py::Parroquia",
+      "target": "function:backend/apps/users/models/ubicacion.py:__str__",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/selectors/ubicacion_selectors.py",
+      "target": "file:backend/apps/users/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/selectors/ubicacion_selectors.py",
+      "target": "file:external:django.db.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "target": "file:backend/apps/users/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "target": "file:external:django.contrib.auth.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "target": "file:external:django.db.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/serializers/auth_serializers.py",
+      "target": "file:backend/apps/users/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/serializers/auth_serializers.py",
+      "target": "file:external:rest_framework",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/serializers/auth_serializers.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/serializers/ubicacion_serializers.py",
+      "target": "file:backend/apps/users/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/serializers/ubicacion_serializers.py",
+      "target": "file:external:rest_framework",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/login.py",
+      "target": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/login.py",
+      "target": "file:backend/apps/users/services/sesion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/login.py",
+      "target": "file:external:django.contrib.auth",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/login.py",
+      "target": "file:external:rest_framework.exceptions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/login.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:backend/apps/users/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:backend/apps/users/services/sesion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:django.conf",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:django.contrib.auth.hashers",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:django.contrib.auth.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:django.core.cache",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:django.core.mail",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:django.db",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:random",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:rest_framework.exceptions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/registro.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/sesion.py",
+      "target": "file:backend/apps/users/models/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/sesion.py",
+      "target": "file:external:django.contrib.auth.models",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/sesion.py",
+      "target": "file:external:rest_framework_simplejwt.tokens",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/services/sesion.py",
+      "target": "file:external:typing",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:backend/apps/core/services/auditoria.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:backend/apps/core/throttles.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:backend/apps/users/serializers/auth_serializers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:backend/apps/users/services/login.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:backend/apps/users/services/registro.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:external:rest_framework",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:external:rest_framework.decorators",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:external:rest_framework.permissions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:external:rest_framework.request",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/urls.py",
+      "target": "file:external:rest_framework.response",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:backend/apps/core/services/auditoria.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:backend/apps/core/throttles.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:backend/apps/users/selectors/usuario_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:backend/apps/users/serializers/auth_serializers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:backend/apps/users/services/login.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:backend/apps/users/services/registro.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:external:rest_framework",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:external:rest_framework.decorators",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:external:rest_framework.permissions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:external:rest_framework.request",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/auth_views.py",
+      "target": "file:external:rest_framework.response",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/ubicacion_views.py",
+      "target": "file:backend/apps/users/selectors/ubicacion_selectors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/ubicacion_views.py",
+      "target": "file:backend/apps/users/serializers/ubicacion_serializers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/ubicacion_views.py",
+      "target": "file:external:rest_framework.decorators",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/ubicacion_views.py",
+      "target": "file:external:rest_framework.permissions",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/ubicacion_views.py",
+      "target": "file:external:rest_framework.request",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/apps/users/views/ubicacion_views.py",
+      "target": "file:external:rest_framework.response",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/asgi.py",
+      "target": "file:external:django.core.asgi",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/asgi.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/settings.py",
+      "target": "file:external:datetime",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/settings.py",
+      "target": "file:external:dotenv",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/settings.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/settings.py",
+      "target": "file:external:pathlib",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/urls.py",
+      "target": "file:external:django.conf",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/urls.py",
+      "target": "file:external:django.conf.urls.static",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/urls.py",
+      "target": "file:external:django.contrib",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/urls.py",
+      "target": "file:external:django.urls",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/wsgi.py",
+      "target": "file:external:django.core.wsgi",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/config/wsgi.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/manage.py",
+      "target": "file:external:django.core.management",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/manage.py",
+      "target": "file:external:os",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:backend/manage.py",
+      "target": "file:external:sys",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate-expo/SKILL.md",
+      "target": "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate/RECIPES.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate/SKILL.md",
+      "target": "file:frontend/.agents/skills/animate/RECIPES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/animate/SKILL.md",
+      "target": "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/apple-design/SKILL.md",
+      "target": "file:frontend/.agents/skills/animation-performance/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+      "target": "file:frontend/.agents/skills/ask-sonner/API.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/break-ui/SKILL.md",
+      "target": "file:frontend/.agents/skills/break-ui/CATALOG.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/choreograph/RECIPES.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/RECIPES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/gestures/SKILL.md",
+      "target": "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "target": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/improve-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/prototype/SKILL.md",
+      "target": "file:frontend/.agents/skills/prototype/PICKER.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/review-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/.agents/skills/review-animations/SKILL.md",
+      "target": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "doc_link"
+    },
+    {
+      "source": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+      "target": "file:frontend/.agents/skills/choreograph/SKILL.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.8,
+      "hint": "doc_path"
+    },
+    {
+      "source": "file:frontend/eslint.config.mjs",
+      "target": "file:external:eslint-config-next/core-web-vitals",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/eslint.config.mjs",
+      "target": "file:external:eslint-config-next/typescript",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/eslint.config.mjs",
+      "target": "file:external:eslint/config",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/next.config.ts",
+      "target": "file:external:next",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/layout.tsx",
+      "target": "file:external:next",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/layout.tsx",
+      "target": "file:external:next/font/google",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/page.tsx",
+      "target": "file:frontend/src/core/layout/Navbar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/page.tsx",
+      "target": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/app/page.tsx",
+      "target": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts",
+      "target": "class:frontend/src/core/api/apiClient.ts:ApiError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts",
+      "target": "function:frontend/src/core/api/apiClient.ts:apiFetch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts",
+      "target": "function:frontend/src/core/api/apiClient.ts:constructor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/api/apiClient.ts::ApiError",
+      "target": "function:frontend/src/core/api/apiClient.ts:constructor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/layout/Navbar.tsx",
+      "target": "file:external:next/image",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/core/layout/Navbar.tsx",
+      "target": "file:external:next/link",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "target": "file:external:lucide-react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "target": "file:external:react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "target": "file:frontend/src/modules/auth/services/auth.service.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "target": "file:frontend/src/modules/auth/types/auth.types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/services/auth.service.ts",
+      "target": "file:frontend/src/core/api/apiClient.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/services/auth.service.ts",
+      "target": "file:frontend/src/modules/auth/types/auth.types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:external:lucide-react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:external:next/link",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:external:react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:frontend/src/modules/auth/types/auth.types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "target": "file:frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "target": "file:frontend/src/core/api/apiClient.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
+      "target": "file:frontend/src/modules/catalogo/types/catalogo.types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/tsconfig.json",
+      "target": "file:frontend/src",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0,
+      "hint": "node_package"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:application",
+      "name": "Application",
+      "description": "",
+      "nodeIds": [
+        "file:README.md",
+        "file:backend/apps/__init__.py",
+        "file:backend/apps/interoperabilidad/__init__.py",
+        "file:backend/apps/interoperabilidad/adapters/__init__.py",
+        "file:backend/apps/interoperabilidad/views/__init__.py",
+        "file:backend/apps/tramites/__init__.py",
+        "file:backend/apps/tramites/apps.py",
+        "file:backend/apps/tramites/management/__init__.py",
+        "file:backend/apps/tramites/selectors/__init__.py",
+        "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+        "file:backend/apps/tramites/selectors/tramite_selectors.py",
+        "file:backend/apps/tramites/serializers/__init__.py",
+        "file:backend/apps/tramites/serializers/comprobante_serializers.py",
+        "file:backend/apps/tramites/serializers/tramite_serializers.py",
+        "file:backend/apps/tramites/urls.py",
+        "file:backend/apps/tramites/views/__init__.py",
+        "file:backend/apps/tramites/views/backoffice_views.py",
+        "file:backend/apps/tramites/views/catalogo_views.py",
+        "file:backend/apps/tramites/views/prevalidacion_views.py",
+        "file:backend/apps/users/__init__.py",
+        "file:backend/apps/users/apps.py",
+        "file:backend/apps/users/selectors/__init__.py",
+        "file:backend/apps/users/selectors/ubicacion_selectors.py",
+        "file:backend/apps/users/selectors/usuario_selectors.py",
+        "file:backend/apps/users/serializers/__init__.py",
+        "file:backend/apps/users/serializers/auth_serializers.py",
+        "file:backend/apps/users/serializers/ubicacion_serializers.py",
+        "file:backend/apps/users/urls.py",
+        "file:backend/apps/users/views/__init__.py",
+        "file:backend/apps/users/views/auth_views.py",
+        "file:backend/apps/users/views/ubicacion_views.py",
+        "file:backend/manage.py",
+        "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+        "file:frontend/.agents/skills/animate-expo/SKILL.md",
+        "file:frontend/.agents/skills/animate/RECIPES.md",
+        "file:frontend/.agents/skills/animate/SKILL.md",
+        "file:frontend/.agents/skills/animation-performance/SKILL.md",
+        "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
+        "file:frontend/.agents/skills/apple-design/SKILL.md",
+        "file:frontend/.agents/skills/ask-emil/SKILL.md",
+        "file:frontend/.agents/skills/ask-sonner/API.md",
+        "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+        "file:frontend/.agents/skills/break-ui/CATALOG.md",
+        "file:frontend/.agents/skills/break-ui/SKILL.md",
+        "file:frontend/.agents/skills/choreograph/RECIPES.md",
+        "file:frontend/.agents/skills/choreograph/SKILL.md",
+        "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+        "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+        "file:frontend/.agents/skills/gestures/SKILL.md",
+        "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+        "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+        "file:frontend/.agents/skills/improve-animations/SKILL.md",
+        "file:frontend/.agents/skills/learn-taste/SKILL.md",
+        "file:frontend/.agents/skills/mobile-native/SKILL.md",
+        "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+        "file:frontend/.agents/skills/prototype/PICKER.md",
+        "file:frontend/.agents/skills/prototype/SKILL.md",
+        "file:frontend/.agents/skills/remove-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+        "file:frontend/.agents/skills/write-swift/SKILL.md",
+        "file:frontend/AGENTS.md",
+        "file:frontend/README.md",
+        "file:frontend/eslint.config.mjs",
+        "file:frontend/next.config.ts",
+        "file:frontend/package.json",
+        "file:frontend/skills-lock.json",
+        "file:frontend/src/app/layout.tsx",
+        "file:frontend/src/app/page.tsx",
+        "file:frontend/tsconfig.json"
+      ],
+      "display_order": 0,
+      "order_basis": "imports",
+      "subGroups": [
+        {
+          "id": "layer:application:root",
+          "name": "(root)",
+          "nodeIds": [
+            "file:README.md"
+          ]
+        },
+        {
+          "id": "layer:application:backend",
+          "name": "backend",
+          "nodeIds": [
+            "file:backend/apps/__init__.py",
+            "file:backend/apps/interoperabilidad/__init__.py",
+            "file:backend/apps/interoperabilidad/adapters/__init__.py",
+            "file:backend/apps/interoperabilidad/views/__init__.py",
+            "file:backend/apps/tramites/__init__.py",
+            "file:backend/apps/tramites/apps.py",
+            "file:backend/apps/tramites/management/__init__.py",
+            "file:backend/apps/tramites/selectors/__init__.py",
+            "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+            "file:backend/apps/tramites/selectors/tramite_selectors.py",
+            "file:backend/apps/tramites/serializers/__init__.py",
+            "file:backend/apps/tramites/serializers/comprobante_serializers.py",
+            "file:backend/apps/tramites/serializers/tramite_serializers.py",
+            "file:backend/apps/tramites/urls.py",
+            "file:backend/apps/tramites/views/__init__.py",
+            "file:backend/apps/tramites/views/backoffice_views.py",
+            "file:backend/apps/tramites/views/catalogo_views.py",
+            "file:backend/apps/tramites/views/prevalidacion_views.py",
+            "file:backend/apps/users/__init__.py",
+            "file:backend/apps/users/apps.py",
+            "file:backend/apps/users/selectors/__init__.py",
+            "file:backend/apps/users/selectors/ubicacion_selectors.py",
+            "file:backend/apps/users/selectors/usuario_selectors.py",
+            "file:backend/apps/users/serializers/__init__.py",
+            "file:backend/apps/users/serializers/auth_serializers.py",
+            "file:backend/apps/users/serializers/ubicacion_serializers.py",
+            "file:backend/apps/users/urls.py",
+            "file:backend/apps/users/views/__init__.py",
+            "file:backend/apps/users/views/auth_views.py",
+            "file:backend/apps/users/views/ubicacion_views.py",
+            "file:backend/manage.py"
+          ]
+        },
+        {
+          "id": "layer:application:frontend",
+          "name": "frontend",
+          "nodeIds": [
+            "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+            "file:frontend/.agents/skills/animate-expo/SKILL.md",
+            "file:frontend/.agents/skills/animate/RECIPES.md",
+            "file:frontend/.agents/skills/animate/SKILL.md",
+            "file:frontend/.agents/skills/animation-performance/SKILL.md",
+            "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
+            "file:frontend/.agents/skills/apple-design/SKILL.md",
+            "file:frontend/.agents/skills/ask-emil/SKILL.md",
+            "file:frontend/.agents/skills/ask-sonner/API.md",
+            "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+            "file:frontend/.agents/skills/break-ui/CATALOG.md",
+            "file:frontend/.agents/skills/break-ui/SKILL.md",
+            "file:frontend/.agents/skills/choreograph/RECIPES.md",
+            "file:frontend/.agents/skills/choreograph/SKILL.md",
+            "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+            "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+            "file:frontend/.agents/skills/gestures/SKILL.md",
+            "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+            "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+            "file:frontend/.agents/skills/improve-animations/SKILL.md",
+            "file:frontend/.agents/skills/learn-taste/SKILL.md",
+            "file:frontend/.agents/skills/mobile-native/SKILL.md",
+            "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+            "file:frontend/.agents/skills/prototype/PICKER.md",
+            "file:frontend/.agents/skills/prototype/SKILL.md",
+            "file:frontend/.agents/skills/remove-animations/SKILL.md",
+            "file:frontend/.agents/skills/review-animations/SKILL.md",
+            "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+            "file:frontend/.agents/skills/write-swift/SKILL.md",
+            "file:frontend/AGENTS.md",
+            "file:frontend/README.md",
+            "file:frontend/eslint.config.mjs",
+            "file:frontend/next.config.ts",
+            "file:frontend/package.json",
+            "file:frontend/skills-lock.json",
+            "file:frontend/src/app/layout.tsx",
+            "file:frontend/src/app/page.tsx",
+            "file:frontend/tsconfig.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:ui",
+      "name": "UI",
+      "description": "",
+      "nodeIds": [
+        "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+        "file:frontend/src/modules/catalogo/components/CatalogoView.tsx"
+      ],
+      "display_order": 1,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:cli",
+      "name": "CLI",
+      "description": "",
+      "nodeIds": [
+        "file:backend/apps/tramites/management/commands/__init__.py"
+      ],
+      "display_order": 2,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:config",
+      "name": "Config",
+      "description": "",
+      "nodeIds": [
+        "file:backend/config/__init__.py",
+        "file:backend/config/asgi.py",
+        "file:backend/config/settings.py",
+        "file:backend/config/urls.py",
+        "file:backend/config/wsgi.py"
+      ],
+      "display_order": 3,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:api",
+      "name": "API",
+      "description": "",
+      "nodeIds": [
+        "file:frontend/src/core/api/apiClient.ts"
+      ],
+      "display_order": 4,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:service",
+      "name": "Service",
+      "description": "",
+      "nodeIds": [
+        "file:backend/apps/core/__init__.py",
+        "file:backend/apps/core/apps.py",
+        "file:backend/apps/core/services/__init__.py",
+        "file:backend/apps/core/services/auditoria.py",
+        "file:backend/apps/core/services/validacion_archivos.py",
+        "file:backend/apps/core/throttles.py",
+        "file:backend/apps/interoperabilidad/services/__init__.py",
+        "file:backend/apps/tramites/services/__init__.py",
+        "file:backend/apps/tramites/services/motor_reglas.py",
+        "file:backend/apps/tramites/services/prevalidacion.py",
+        "file:backend/apps/tramites/services/versionado.py",
+        "file:backend/apps/users/services/__init__.py",
+        "file:backend/apps/users/services/login.py",
+        "file:backend/apps/users/services/registro.py",
+        "file:backend/apps/users/services/sesion.py",
+        "file:frontend/src/core/layout/Navbar.tsx",
+        "file:frontend/src/modules/auth/services/auth.service.ts",
+        "file:frontend/src/modules/catalogo/services/catalogo.service.ts"
+      ],
+      "display_order": 5,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:types",
+      "name": "Types",
+      "description": "",
+      "nodeIds": [
+        "file:frontend/src/modules/auth/types/auth.types.ts",
+        "file:frontend/src/modules/catalogo/types/catalogo.types.ts"
+      ],
+      "display_order": 6,
+      "order_basis": "imports"
+    },
+    {
+      "id": "layer:data",
+      "name": "Data",
+      "description": "",
+      "nodeIds": [
+        "file:backend/apps/core/models/__init__.py",
+        "file:backend/apps/core/models/auditoria.py",
+        "file:backend/apps/core/models/base.py",
+        "file:backend/apps/tramites/models/__init__.py",
+        "file:backend/apps/tramites/models/comprobante.py",
+        "file:backend/apps/tramites/models/institucion.py",
+        "file:backend/apps/tramites/models/regla.py",
+        "file:backend/apps/tramites/models/requisito.py",
+        "file:backend/apps/tramites/models/tramite.py",
+        "file:backend/apps/users/models/__init__.py",
+        "file:backend/apps/users/models/direccion.py",
+        "file:backend/apps/users/models/perfil.py",
+        "file:backend/apps/users/models/tipo_documento.py",
+        "file:backend/apps/users/models/ubicacion.py"
+      ],
+      "display_order": 7,
+      "order_basis": "imports"
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "target_path": "README.md",
+      "page_type": "repo_overview",
+      "title": "README.md",
+      "depth": 0,
+      "kind": "overview",
+      "reason": "Start here for the end-to-end picture before diving into the code.",
+      "layer_id": "layer:application"
+    },
+    {
+      "order": 2,
+      "target_path": "backend/manage.py",
+      "page_type": "file_page",
+      "title": "manage.py",
+      "depth": 0,
+      "kind": "code",
+      "reason": "An entry point \u2014 execution and imports fan out from here.",
+      "layer_id": "layer:application"
+    },
+    {
+      "order": 3,
+      "target_path": "backend/config/asgi.py",
+      "page_type": "file_page",
+      "title": "asgi.py",
+      "depth": 0,
+      "kind": "code",
+      "reason": "An entry point \u2014 execution and imports fan out from here.",
+      "layer_id": "layer:config"
+    },
+    {
+      "order": 4,
+      "target_path": "backend/config/wsgi.py",
+      "page_type": "file_page",
+      "title": "wsgi.py",
+      "depth": 0,
+      "kind": "code",
+      "reason": "An entry point \u2014 execution and imports fan out from here.",
+      "layer_id": "layer:config"
+    },
+    {
+      "order": 5,
+      "target_path": "backend/apps/tramites/views/prevalidacion_views.py",
+      "page_type": "file_page",
+      "title": "prevalidacion_views.py",
+      "depth": 0,
+      "kind": "code",
+      "reason": "The walk's anchor \u2014 the entry point above only wires the app together, so the tour follows the file whose imports fan out the widest.",
+      "layer_id": "layer:application"
+    },
+    {
+      "order": 6,
+      "target_path": "backend/apps/core/services/auditoria.py",
+      "page_type": "file_page",
+      "title": "auditoria.py",
+      "depth": 1,
+      "kind": "code",
+      "reason": "Directly imported by the anchor above; a core collaborator.",
+      "layer_id": "layer:service"
+    },
+    {
+      "order": 7,
+      "target_path": "backend/apps/tramites/selectors/tramite_selectors.py",
+      "page_type": "file_page",
+      "title": "tramite_selectors.py",
+      "depth": 1,
+      "kind": "code",
+      "reason": "Directly imported by the anchor above; a core collaborator.",
+      "layer_id": "layer:application"
+    },
+    {
+      "order": 8,
+      "target_path": "frontend/src/modules/auth/types/auth.types.ts",
+      "page_type": "file_page",
+      "title": "auth.types.ts",
+      "depth": 1,
+      "kind": "code",
+      "reason": "The Types layer's anchor \u2014 its most depended-on file.",
+      "layer_id": "layer:types"
+    },
+    {
+      "order": 9,
+      "target_path": "frontend/src/core/api/apiClient.ts",
+      "page_type": "file_page",
+      "title": "apiClient.ts",
+      "depth": 1,
+      "kind": "code",
+      "reason": "The API layer's anchor \u2014 its most depended-on file.",
+      "layer_id": "layer:api"
+    },
+    {
+      "order": 10,
+      "target_path": "backend/apps/tramites/management/commands/__init__.py",
+      "page_type": "file_page",
+      "title": "__init__.py",
+      "depth": 1,
+      "kind": "code",
+      "reason": "The CLI layer's anchor \u2014 its most depended-on file.",
+      "layer_id": "layer:cli"
+    },
+    {
+      "order": 11,
+      "target_path": "frontend/src/modules/catalogo/components/CatalogoView.tsx",
+      "page_type": "file_page",
+      "title": "CatalogoView.tsx",
+      "depth": 1,
+      "kind": "code",
+      "reason": "The UI layer's anchor \u2014 its most depended-on file.",
+      "layer_id": "layer:ui"
+    },
+    {
+      "order": 12,
+      "target_path": "backend/apps/core/models/__init__.py",
+      "page_type": "file_page",
+      "title": "__init__.py",
+      "depth": 2,
+      "kind": "code",
+      "reason": "Reached 2 imports deep \u2014 a supporting building block.",
+      "layer_id": "layer:data"
+    }
+  ],
+  "modules": [
+    {
+      "id": "module:application",
+      "name": "Application",
+      "path": "",
+      "layerId": "layer:application",
+      "nodeIds": [
+        "file:README.md",
+        "file:backend/apps/__init__.py",
+        "file:backend/apps/interoperabilidad/__init__.py",
+        "file:backend/apps/interoperabilidad/adapters/__init__.py",
+        "file:backend/apps/interoperabilidad/views/__init__.py",
+        "file:backend/apps/tramites/__init__.py",
+        "file:backend/apps/tramites/apps.py",
+        "file:backend/apps/tramites/management/__init__.py",
+        "file:backend/apps/tramites/selectors/__init__.py",
+        "file:backend/apps/tramites/selectors/comprobante_selectors.py",
+        "file:backend/apps/tramites/selectors/tramite_selectors.py",
+        "file:backend/apps/tramites/serializers/__init__.py",
+        "file:backend/apps/tramites/serializers/comprobante_serializers.py",
+        "file:backend/apps/tramites/serializers/tramite_serializers.py",
+        "file:backend/apps/tramites/urls.py",
+        "file:backend/apps/tramites/views/__init__.py",
+        "file:backend/apps/tramites/views/backoffice_views.py",
+        "file:backend/apps/tramites/views/catalogo_views.py",
+        "file:backend/apps/tramites/views/prevalidacion_views.py",
+        "file:backend/apps/users/__init__.py",
+        "file:backend/apps/users/apps.py",
+        "file:backend/apps/users/selectors/__init__.py",
+        "file:backend/apps/users/selectors/ubicacion_selectors.py",
+        "file:backend/apps/users/selectors/usuario_selectors.py",
+        "file:backend/apps/users/serializers/__init__.py",
+        "file:backend/apps/users/serializers/auth_serializers.py",
+        "file:backend/apps/users/serializers/ubicacion_serializers.py",
+        "file:backend/apps/users/urls.py",
+        "file:backend/apps/users/views/__init__.py",
+        "file:backend/apps/users/views/auth_views.py",
+        "file:backend/apps/users/views/ubicacion_views.py",
+        "file:backend/manage.py",
+        "file:frontend/.agents/skills/animate-expo/RECIPES.md",
+        "file:frontend/.agents/skills/animate-expo/SKILL.md",
+        "file:frontend/.agents/skills/animate/RECIPES.md",
+        "file:frontend/.agents/skills/animate/SKILL.md",
+        "file:frontend/.agents/skills/animation-performance/SKILL.md",
+        "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
+        "file:frontend/.agents/skills/apple-design/SKILL.md",
+        "file:frontend/.agents/skills/ask-emil/SKILL.md",
+        "file:frontend/.agents/skills/ask-sonner/API.md",
+        "file:frontend/.agents/skills/ask-sonner/SKILL.md",
+        "file:frontend/.agents/skills/break-ui/CATALOG.md",
+        "file:frontend/.agents/skills/break-ui/SKILL.md",
+        "file:frontend/.agents/skills/choreograph/RECIPES.md",
+        "file:frontend/.agents/skills/choreograph/SKILL.md",
+        "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
+        "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
+        "file:frontend/.agents/skills/gestures/SKILL.md",
+        "file:frontend/.agents/skills/improve-animations/AUDIT.md",
+        "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
+        "file:frontend/.agents/skills/improve-animations/SKILL.md",
+        "file:frontend/.agents/skills/learn-taste/SKILL.md",
+        "file:frontend/.agents/skills/mobile-native/SKILL.md",
+        "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
+        "file:frontend/.agents/skills/prototype/PICKER.md",
+        "file:frontend/.agents/skills/prototype/SKILL.md",
+        "file:frontend/.agents/skills/remove-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/SKILL.md",
+        "file:frontend/.agents/skills/review-animations/STANDARDS.md",
+        "file:frontend/.agents/skills/write-swift/SKILL.md",
+        "file:frontend/AGENTS.md",
+        "file:frontend/README.md",
+        "file:frontend/eslint.config.mjs",
+        "file:frontend/next.config.ts",
+        "file:frontend/package.json",
+        "file:frontend/skills-lock.json",
+        "file:frontend/src/app/layout.tsx",
+        "file:frontend/src/app/page.tsx",
+        "file:frontend/tsconfig.json"
+      ],
+      "wholeLayer": true,
+      "language": "markdown"
+    },
+    {
+      "id": "module:backend-config",
+      "name": "Config",
+      "path": "backend/config",
+      "layerId": "layer:config",
+      "nodeIds": [
+        "file:backend/config/__init__.py",
+        "file:backend/config/asgi.py",
+        "file:backend/config/settings.py",
+        "file:backend/config/urls.py",
+        "file:backend/config/wsgi.py"
+      ],
+      "wholeLayer": true,
+      "language": "python"
+    },
+    {
+      "id": "module:service",
+      "name": "Service",
+      "path": "",
+      "layerId": "layer:service",
+      "nodeIds": [
+        "file:backend/apps/core/__init__.py",
+        "file:backend/apps/core/apps.py",
+        "file:backend/apps/core/services/__init__.py",
+        "file:backend/apps/core/services/auditoria.py",
+        "file:backend/apps/core/services/validacion_archivos.py",
+        "file:backend/apps/core/throttles.py",
+        "file:backend/apps/interoperabilidad/services/__init__.py",
+        "file:backend/apps/tramites/services/__init__.py",
+        "file:backend/apps/tramites/services/motor_reglas.py",
+        "file:backend/apps/tramites/services/prevalidacion.py",
+        "file:backend/apps/tramites/services/versionado.py",
+        "file:backend/apps/users/services/__init__.py",
+        "file:backend/apps/users/services/login.py",
+        "file:backend/apps/users/services/registro.py",
+        "file:backend/apps/users/services/sesion.py",
+        "file:frontend/src/core/layout/Navbar.tsx",
+        "file:frontend/src/modules/auth/services/auth.service.ts",
+        "file:frontend/src/modules/catalogo/services/catalogo.service.ts"
+      ],
+      "wholeLayer": true,
+      "language": "python"
+    },
+    {
+      "id": "module:backend-apps",
+      "name": "Data",
+      "path": "backend/apps",
+      "layerId": "layer:data",
+      "nodeIds": [
+        "file:backend/apps/core/models/__init__.py",
+        "file:backend/apps/core/models/auditoria.py",
+        "file:backend/apps/core/models/base.py",
+        "file:backend/apps/tramites/models/__init__.py",
+        "file:backend/apps/tramites/models/comprobante.py",
+        "file:backend/apps/tramites/models/institucion.py",
+        "file:backend/apps/tramites/models/regla.py",
+        "file:backend/apps/tramites/models/requisito.py",
+        "file:backend/apps/tramites/models/tramite.py",
+        "file:backend/apps/users/models/__init__.py",
+        "file:backend/apps/users/models/direccion.py",
+        "file:backend/apps/users/models/perfil.py",
+        "file:backend/apps/users/models/tipo_documento.py",
+        "file:backend/apps/users/models/ubicacion.py"
+      ],
+      "wholeLayer": true,
+      "language": "python"
+    }
+  ]
+}
