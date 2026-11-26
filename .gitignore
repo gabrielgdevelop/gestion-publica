@@ -1,7 +1,14 @@
 # ARCHIVOS FRONTEND
 
 frontend/node_modules/
+frontend/.next/
 
 # ARCHIVOS BACKEND
 
 .venv/
+backend/.venv/
+
+# SECRETOS Y VARIABLES DE ENTORNO
+.env
+backend/.env
+frontend/.env.local
