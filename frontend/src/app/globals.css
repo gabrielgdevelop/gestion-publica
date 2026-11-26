@@ -22,12 +22,20 @@
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Fundamentos mobile-native: sin flash gris al tocar, sin scroll horizontal accidental */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 h1,
@@ -35,6 +43,28 @@ h2,
 h3,
 h4 {
   font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Elimina retardo de 300ms en tap y evita selección accidental al mantener pulsado un botón */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Evita zoom involuntario de iOS Safari en pantallas táctiles */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 /* Aura radial azul luminosa: atrae la mirada al punto de acción sin ruido visual */
@@ -70,20 +100,26 @@ h4 {
   transform: translateY(-1px);
 }
 
-/* Tarjeta limpia que solo resplandece en azul cuando el usuario apunta hacia ella */
+/* Tarjeta limpia con feedback táctil inmediato y hover solo en puntero preciso */
 .card-focus-hover {
   transition:
-    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.22s ease,
-    box-shadow 0.28s ease;
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    box-shadow 0.24s ease;
 }
 
-.card-focus-hover:hover {
-  transform: translateY(-3px);
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow:
-    0 14px 32px -12px rgba(37, 99, 235, 0.16),
-    0 4px 12px -4px rgba(15, 41, 74, 0.04);
+.card-focus-hover:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-focus-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(37, 99, 235, 0.35);
+    box-shadow:
+      0 14px 32px -12px rgba(37, 99, 235, 0.16),
+      0 4px 12px -4px rgba(15, 41, 74, 0.04);
+  }
 }
 
 @keyframes ambient-float {
@@ -153,11 +189,11 @@ h4 {
 }
 
 .reveal-from-left {
-  transform: translate3d(-44px, 0, 0);
+  transform: translate3d(-32px, 0, 0);
 }
 
 .reveal-from-right {
-  transform: translate3d(44px, 0, 0);
+  transform: translate3d(32px, 0, 0);
 }
 
 .reveal-card.is-visible {

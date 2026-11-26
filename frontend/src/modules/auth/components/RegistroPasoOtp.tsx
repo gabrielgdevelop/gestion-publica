@@ -44,7 +44,7 @@ export function RegistroPasoOtp({
         </p>
       )}
 
-      <div className="flex justify-between gap-2" onPaste={onPegarCodigo}>
+      <div className="grid grid-cols-6 gap-1.5 sm:gap-2" onPaste={onPegarCodigo}>
         {digitos.map((d, idx) => (
           <input
             key={idx}
@@ -53,6 +53,7 @@ export function RegistroPasoOtp({
             }}
             type="text"
             inputMode="numeric"
+            autoComplete={idx === 0 ? "one-time-code" : "off"}
             maxLength={1}
             aria-label={`Dígito ${idx + 1} del código`}
             value={d}
@@ -62,7 +63,7 @@ export function RegistroPasoOtp({
                 inputsRef.current[idx - 1]?.focus();
               }
             }}
-            className="h-14 w-12 rounded-xl border border-slate-200 bg-slate-50/80 text-center font-mono text-xl font-bold text-[#0F294A] outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+            className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/80 text-center font-mono text-lg font-bold text-[#0F294A] outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-blue-500/10 sm:h-14 sm:text-xl"
           />
         ))}
       </div>
