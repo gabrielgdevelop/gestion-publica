@@ -166,9 +166,9 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   }
 
   const pasosMeta = [
-    { num: 1, titulo: "Tu caso y reglas" },
-    { num: 2, titulo: "Cruce estatal Once-Only" },
-    { num: 3, titulo: "Recaudos y QR" },
+    { num: 1, titulo: "Tu caso y requisitos" },
+    { num: 2, titulo: "Validación con el ente" },
+    { num: 3, titulo: "Documentos y QR" },
   ];
 
   return (
@@ -373,7 +373,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
                       <span className="text-xs font-semibold text-[#0F294A]">{req.nombre}</span>
                       {req.interoperable ? (
                         <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                          Once-Only · {req.institucion_emisora}
+                          Validado por {req.institucion_emisora}
                         </span>
                       ) : (
                         <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
@@ -421,7 +421,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                   <ShieldCheck className="h-4 w-4" />
-                  Principio de Una Sola Vez (Once-Only) ejecutado
+                  Validación directa con el ente completada
                 </span>
                 <h2 className="mt-3 text-xl font-bold text-[#0F294A]">
                   Expediente <span className="font-mono">{solicitud.codigo_expediente}</span>
@@ -494,7 +494,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
                 Carpeta Digital de Recaudos
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Validamos firma binaria real (magic bytes) y calculamos integridad SHA-256 de cada archivo.
+                Se creará un código único para cada documento que subas, manteniéndolo protegido durante todo el trámite.
               </p>
 
               <div className="mt-5 space-y-3">
@@ -536,7 +536,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
                             {cargadoOAprobado ? (
                               <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
                                 <FileCheck2 className="h-4 w-4" />
-                                {doc.nombre_original} · SHA-256: {doc.sha256_hash.slice(0, 12)}…
+                                {doc.nombre_original} · Código único: {doc.sha256_hash.slice(0, 10).toUpperCase()}
                               </span>
                             ) : (
                               <span>Adjunta el archivo digital correspondiente.</span>

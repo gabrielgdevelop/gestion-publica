@@ -120,7 +120,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Descubre tus requisitos exactos, carga tus documentos con seguridad criptográfica y sigue cada revisión hasta retirar tu documento.
+            Descubre tus requisitos exactos, carga tus documentos de forma segura y sigue cada revisión hasta retirar tu trámite.
           </p>
         </div>
 
@@ -226,7 +226,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
         <div className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            Documentos protegidos con BLAKE2b + HMAC-SHA3
+            Se crea un código único para cada documento
           </span>
           <span className="inline-flex items-center gap-1.5">
             <FolderKanban className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
