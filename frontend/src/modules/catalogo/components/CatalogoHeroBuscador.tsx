@@ -76,14 +76,21 @@ export function CatalogoHeroBuscador({
           SAIME · SAREN · SENIAT
         </p>
 
-        <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.12]">
-          {modoHero === "buscar" ? "¿Por dónde empezamos?" : "Consulta tu trámite"}
+        <h1 className="mt-5 text-3xl font-bold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.1]">
+          {modoHero === "buscar" ? (
+            <>
+              Resuelve tu trámite público{" "}
+              <span className="text-[#2563EB]">sin filas ni dudas</span>
+            </>
+          ) : (
+            "Consulta el estado de tu trámite"
+          )}
         </h1>
 
-        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-slate-500 sm:text-base">
+        <p className="mx-auto mt-3.5 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-base">
           {modoHero === "buscar"
-            ? "Escribe lo que necesitas y presiona Enter para ir directo a tu trámite, sus opciones y recaudos."
-            : "Escribe tu código de expediente o entra a tu panel para ver el estado en tiempo real."}
+            ? "Descubre tus requisitos exactos, carga tus documentos de forma segura y sigue cada revisión hasta retirar tu trámite."
+            : "Escribe tu código de expediente o entra a tu panel para seguir cada avance en tiempo real."}
         </p>
       </div>
 
@@ -118,7 +125,7 @@ export function CatalogoHeroBuscador({
                   setIndiceActivo(0);
                   setAvisoSinResultado(false);
                 }}
-                placeholder="Ej. renovar cédula, extravío, pasaporte, RIF..."
+                placeholder="¿Qué trámite necesitas hoy? Ej. renovar cédula, pasaporte, RIF..."
                 className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-[#0F294A] placeholder:text-slate-400 focus:outline-none sm:px-3.5 sm:py-2.5"
               />
               {busqueda && (
