@@ -28,6 +28,8 @@ export interface DocumentoSolicitud {
   nombre_original: string;
   tamano_bytes: number;
   sha256_hash: string;
+  sello_hmac?: string;
+  algoritmo_hash?: string;
   fecha_emision_doc: string | null;
   fecha_vencimiento_doc: string | null;
   observacion_revision: string;
@@ -55,6 +57,23 @@ export interface CitaTaquilla {
   creado_en: string;
 }
 
+export interface VerificacionRegistro {
+  id: string;
+  tipo_verificacion:
+    | "CRUCE_ENTE_EMISOR"
+    | "AUDITORIA_DOCUMENTAL"
+    | "VERIFICACION_QR_TAQUILLA"
+    | "INTEGRIDAD_CRIPTOGRAFICA";
+  resultado: "VALIDA" | "OBSERVADA" | "RECHAZADA" | "EXPIRADA";
+  institucion_siglas: string | null;
+  verificado_por: string | null;
+  codigo_verificacion: string;
+  sello_hmac: string;
+  observacion: string;
+  vigente_hasta: string | null;
+  creado_en: string;
+}
+
 export interface SolicitudTramite {
   id: string;
   codigo_expediente: string;
@@ -76,6 +95,7 @@ export interface SolicitudTramite {
   respuestas_reglas: Record<string, string>;
   documentos: DocumentoSolicitud[];
   historial_estados: HistorialEstado[];
+  verificaciones?: VerificacionRegistro[];
   cita_taquilla: CitaTaquilla | null;
   creado_en: string;
   actualizado_en: string;
