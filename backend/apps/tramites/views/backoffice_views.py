@@ -29,6 +29,7 @@ from apps.tramites.services.revision_backoffice import (
     revisar_documento_backoffice,
 )
 from apps.tramites.services.versionado import versionar_tramite_backoffice
+from apps.tramites.views.catalogo_views import invalidar_cache_catalogo
 
 
 @api_view(["GET"])
@@ -127,6 +128,7 @@ def post_backoffice_cambiar_estado(request: Request, solicitud_id: str) -> Respo
 def patch_backoffice_versionar_tramite(request: Request, slug: str) -> Response:
     tramite = obtener_tramite_por_slug(slug)
     actualizado = versionar_tramite_backoffice(tramite, request.data, user=request.user)
+    invalidar_cache_catalogo()
     registrar_auditoria(
         request,
         "BACKOFFICE_VERSION_TRAMITE",

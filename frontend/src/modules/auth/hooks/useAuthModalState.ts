@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { guardarSesion } from "@/core/api/apiClient";
+import { establecerUsuarioSesion } from "@/core/api/apiClient";
 import {
   confirmarRegistroCiudadano,
   iniciarRegistroCiudadano,
@@ -106,7 +106,7 @@ export function useAuthModalState(
     setEnviando(true);
     try {
       const res = await confirmarRegistroCiudadano(email.trim().toLowerCase(), codigo);
-      guardarSesion(res.access, res.refresh, res.usuario);
+      establecerUsuarioSesion(res.usuario);
       onAutenticado(res.usuario);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Código incorrecto o expirado.");
@@ -121,7 +121,7 @@ export function useAuthModalState(
     setEnviando(true);
     try {
       const res = await iniciarSesionPorCorreo(emailLogin.trim().toLowerCase(), passwordLogin);
-      guardarSesion(res.access, res.refresh, res.usuario);
+      establecerUsuarioSesion(res.usuario);
       onAutenticado(res.usuario);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Correo o contraseña incorrectos.");

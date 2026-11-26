@@ -27,9 +27,8 @@ class ModeloBaseTramitesVETest(TestCase):
             format="json",
         )
         self.assertEqual(resp.status_code, 200, resp.content)
-        data = resp.json()
-        client.credentials(HTTP_AUTHORIZATION=f"Bearer {data['access']}")
-        return client, data
+        self.assertIn("tramitesve_access", resp.cookies)
+        return client, resp.json()
 
     def _pdf_seguro(self, nombre: str = "recaudo.pdf") -> SimpleUploadedFile:
         contenido = b"%PDF-1.4\n%TramitesVE documento valido\n%%EOF"
