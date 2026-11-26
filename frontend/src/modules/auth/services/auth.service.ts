@@ -1,5 +1,6 @@
 import { apiAuthFetch, apiFetch } from "@/core/api/apiClient";
 import type {
+  ActualizarDireccionPayload,
   AuthResponse,
   IniciarRegistroPayload,
   TipoDocumento,
@@ -25,17 +26,10 @@ export function obtenerParroquias(municipioId: string): Promise<UbicacionItem[]>
   return apiFetch<UbicacionItem[]>(`/auth/ubicaciones/municipios/${municipioId}/parroquias/`);
 }
 
-export interface IniciarRegistroResponse {
-  detail: string;
-  email: string;
-  enviado_por_correo?: boolean;
-  codigo_verificacion_local?: string;
-}
-
 export function iniciarRegistroCiudadano(
   payload: IniciarRegistroPayload
-): Promise<IniciarRegistroResponse> {
-  return apiFetch<IniciarRegistroResponse>("/auth/registro/iniciar/", {
+): Promise<{ detail: string; email: string }> {
+  return apiFetch<{ detail: string; email: string }>("/auth/registro/iniciar/", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -63,4 +57,13 @@ export function iniciarSesionPorCorreo(
 
 export function obtenerMiSesion(): Promise<{ usuario: UsuarioSesion }> {
   return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/me/");
+}
+
+export function actualizarMiDireccion(
+  payload: ActualizarDireccionPayload
+): Promise<{ usuario: UsuarioSesion }> {
+  return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/mi-direccion/", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 }
