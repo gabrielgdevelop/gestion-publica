@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 import {
   SESION_EVENTO,
-  limpiarSesion,
-  obtenerUsuarioGuardado,
+  cerrarSesionServidor,
+  hidratarSesion,
+  obtenerUsuarioActual,
 } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
@@ -30,13 +31,12 @@ function NavbarContenido() {
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
 
   useEffect(() => {
-    const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
+    const sincronizar = () => setUsuario(obtenerUsuarioActual());
     sincronizar();
+    hidratarSesion().then(setUsuario);
     window.addEventListener(SESION_EVENTO, sincronizar);
-    window.addEventListener("storage", sincronizar);
     return () => {
       window.removeEventListener(SESION_EVENTO, sincronizar);
-      window.removeEventListener("storage", sincronizar);
     };
   }, []);
 
@@ -126,7 +126,7 @@ function NavbarContenido() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => limpiarSesion()}
+                  onClick={() => void cerrarSesionServidor()}
                   title="Cerrar sesión"
                   className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                 >
@@ -175,7 +175,7 @@ function NavbarContenido() {
             usuario={usuario}
             siglasInstitucion={asignacionPrincipal?.institucion.siglas}
             onCerrarSesion={() => {
-              limpiarSesion();
+              void cerrarSesionServidor();
               setMenuMovilAbierto(false);
             }}
           />

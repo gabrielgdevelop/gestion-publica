@@ -7,6 +7,11 @@ export const SESION_EVENTO = "tramitesve:sesion-cambiada";
 const MENSAJE_SESION_EXPIRADA =
   "Tu sesión venció. Inicia sesión nuevamente para continuar.";
 
+// Estado en memoria únicamente (cero localStorage / sessionStorage; la fuente de verdad es Django vía cookie HttpOnly)
+let usuarioEnMemoria: UsuarioSesion | null = null;
+let sesionVerificada = false;
+let promesaHidratacion: Promise<UsuarioSesion | null> | null = null;
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -15,69 +20,86 @@ export class ApiError extends Error {
   }
 }
 
-export function obtenerTokenAcceso(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("access_token");
-}
-
-function obtenerTokenRefresh(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("refresh_token");
-}
-
-export function obtenerUsuarioGuardado(): UsuarioSesion | null {
-  if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem("usuario_sesion");
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as UsuarioSesion;
-  } catch {
-    localStorage.removeItem("usuario_sesion");
-    return null;
+function notificarCambioSesion(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SESION_EVENTO));
   }
 }
 
-export function guardarSesion(access: string, refresh: string, usuario: UsuarioSesion): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem("access_token", access);
-  localStorage.setItem("refresh_token", refresh);
-  localStorage.setItem("usuario_sesion", JSON.stringify(usuario));
-  window.dispatchEvent(new Event(SESION_EVENTO));
+export function obtenerUsuarioActual(): UsuarioSesion | null {
+  return usuarioEnMemoria;
 }
 
-export function actualizarUsuarioGuardado(usuario: UsuarioSesion): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem("usuario_sesion", JSON.stringify(usuario));
-  window.dispatchEvent(new Event(SESION_EVENTO));
+export function establecerUsuarioSesion(usuario: UsuarioSesion | null): void {
+  usuarioEnMemoria = usuario;
+  sesionVerificada = true;
+  notificarCambioSesion();
 }
 
-export function limpiarSesion(): void {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
-  localStorage.removeItem("usuario_sesion");
-  window.dispatchEvent(new Event(SESION_EVENTO));
-}
-
-async function renovarTokenSilencioso(): Promise<string | null> {
-  const refresh = obtenerTokenRefresh();
-  if (!refresh) return null;
+async function renovarCookieSilencioso(): Promise<boolean> {
   try {
     const res = await fetch(`${API_BASE_URL}/auth/token/refresh/`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh }),
     });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { access?: string; refresh?: string };
-    if (!data.access) return null;
-    localStorage.setItem("access_token", data.access);
-    if (data.refresh) {
-      localStorage.setItem("refresh_token", data.refresh);
-    }
-    return data.access;
+    return res.ok;
   } catch {
-    return null;
+    return false;
+  }
+}
+
+export async function hidratarSesion(forzar = false): Promise<UsuarioSesion | null> {
+  if (typeof window === "undefined") return null;
+  if (sesionVerificada && !forzar) return usuarioEnMemoria;
+  if (promesaHidratacion && !forzar) return promesaHidratacion;
+
+  promesaHidratacion = (async () => {
+    try {
+      let res = await fetch(`${API_BASE_URL}/auth/me/`, {
+        method: "GET",
+        credentials: "include",
+      });
+      if (res.status === 401) {
+        const renovado = await renovarCookieSilencioso();
+        if (renovado) {
+          res = await fetch(`${API_BASE_URL}/auth/me/`, {
+            method: "GET",
+            credentials: "include",
+          });
+        }
+      }
+      if (res.ok) {
+        const data = (await res.json()) as { usuario: UsuarioSesion };
+        usuarioEnMemoria = data.usuario;
+      } else {
+        usuarioEnMemoria = null;
+      }
+    } catch {
+      usuarioEnMemoria = null;
+    } finally {
+      sesionVerificada = true;
+      promesaHidratacion = null;
+      notificarCambioSesion();
+    }
+    return usuarioEnMemoria;
+  })();
+
+  return promesaHidratacion;
+}
+
+export async function cerrarSesionServidor(): Promise<void> {
+  try {
+    await fetch(`${API_BASE_URL}/auth/logout/`, {
+      method: "POST",
+      credentials: "include",
+    });
+  } catch {
+    // Si el servidor no responde igual limpiamos estado en memoria
+  } finally {
+    usuarioEnMemoria = null;
+    sesionVerificada = true;
+    notificarCambioSesion();
   }
 }
 
@@ -89,7 +111,6 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
   if (!esFormData) {
     headers["Content-Type"] = "application/json";
   }
-
   if (options?.headers) {
     Object.assign(headers, options.headers as Record<string, string>);
   }
@@ -97,6 +118,7 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
   try {
     res = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
+      credentials: "include",
       headers,
     });
   } catch {
@@ -128,28 +150,15 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
 }
 
 export async function apiAuthFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const ejecutarConToken = (token: string | null) => {
-    const authHeaders: Record<string, string> = token
-      ? { Authorization: `Bearer ${token}` }
-      : {};
-    return apiFetch<T>(endpoint, {
-      ...options,
-      headers: {
-        ...authHeaders,
-        ...(options?.headers as Record<string, string> | undefined),
-      },
-    });
-  };
-
   try {
-    return await ejecutarConToken(obtenerTokenAcceso());
+    return await apiFetch<T>(endpoint, options);
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
-      const nuevoToken = await renovarTokenSilencioso();
-      if (nuevoToken) {
-        return await ejecutarConToken(nuevoToken);
+      const renovado = await renovarCookieSilencioso();
+      if (renovado) {
+        return await apiFetch<T>(endpoint, options);
       }
-      limpiarSesion();
+      establecerUsuarioSesion(null);
       throw new ApiError(MENSAJE_SESION_EXPIRADA, 401);
     }
     throw err;

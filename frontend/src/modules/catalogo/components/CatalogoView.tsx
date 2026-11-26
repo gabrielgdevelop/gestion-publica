@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
+import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import type { CategoriaTramite, TramiteResumen } from "../types/catalogo.types";
@@ -30,8 +30,9 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   const [mostrarAuth, setMostrarAuth] = useState(false);
 
   useEffect(() => {
-    const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
+    const sincronizar = () => setUsuario(obtenerUsuarioActual());
     sincronizar();
+    hidratarSesion().then(setUsuario);
     window.addEventListener(SESION_EVENTO, sincronizar);
     return () => window.removeEventListener(SESION_EVENTO, sincronizar);
   }, []);

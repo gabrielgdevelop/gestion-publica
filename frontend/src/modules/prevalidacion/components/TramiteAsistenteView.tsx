@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
-import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
+import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import { ejecutarCruceOnceOnly } from "@/modules/interoperabilidad/services/interoperabilidad.service";
@@ -51,8 +51,9 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   const [pedirUbicacion, setPedirUbicacion] = useState(false);
 
   useEffect(() => {
-    const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
+    const sincronizar = () => setUsuario(obtenerUsuarioActual());
     sincronizar();
+    hidratarSesion().then(setUsuario);
     window.addEventListener(SESION_EVENTO, sincronizar);
     return () => window.removeEventListener(SESION_EVENTO, sincronizar);
   }, []);

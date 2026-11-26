@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
+import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import {
   obtenerDetalleTramite,
@@ -57,12 +57,16 @@ export function useMiPanelState() {
 
   useEffect(() => {
     const sincronizar = () => {
-      const u = obtenerUsuarioGuardado();
+      const u = obtenerUsuarioActual();
       setUsuario(u);
       if (u) cargarSolicitudes();
       else setCargando(false);
     };
-    sincronizar();
+    hidratarSesion().then((u) => {
+      setUsuario(u);
+      if (u) cargarSolicitudes();
+      else setCargando(false);
+    });
     window.addEventListener(SESION_EVENTO, sincronizar);
     return () => window.removeEventListener(SESION_EVENTO, sincronizar);
     // eslint-disable-next-line react-hooks/exhaustive-deps

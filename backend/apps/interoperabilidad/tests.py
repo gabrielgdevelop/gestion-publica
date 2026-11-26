@@ -19,7 +19,7 @@ class InteroperabilidadAdaptadoresTest(TestCase):
             {"email": "ciudadano@tramites.ve", "password": "TramitesVE2026*"},
             format="json",
         )
-        client.credentials(HTTP_AUTHORIZATION=f"Bearer {resp.json()['access']}")
+        self.assertEqual(resp.status_code, 200)
         return client
 
     def test_consulta_entes_saime_seniat_saren(self) -> None:

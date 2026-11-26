@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
+import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import { obtenerTramites } from "@/modules/catalogo/services/catalogo.service";
 import type { TramiteResumen } from "@/modules/catalogo/types/catalogo.types";
@@ -67,8 +67,11 @@ export function useBackofficeState() {
   };
 
   useEffect(() => {
-    const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
-    sincronizar();
+    const sincronizar = () => setUsuario(obtenerUsuarioActual());
+    hidratarSesion().then((u) => {
+      setUsuario(u);
+      if (!u?.es_funcionario) setCargando(false);
+    });
     window.addEventListener(SESION_EVENTO, sincronizar);
     return () => window.removeEventListener(SESION_EVENTO, sincronizar);
   }, []);
