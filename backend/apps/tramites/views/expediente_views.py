@@ -1,6 +1,8 @@
+import mimetypes
 import uuid
 from datetime import date
 
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
@@ -10,9 +12,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.core.services.auditoria import registrar_auditoria
+from apps.core.services.validacion_archivos import verificar_integridad_archivo_disco
 from apps.core.throttles import UploadDocsThrottle
+from apps.tramites.models import DocumentoSolicitud
 from apps.tramites.selectors.expediente_selectors import (
+    es_admin_global,
     listar_solicitudes_ciudadano,
+    obtener_asignaciones_funcionario,
     obtener_solicitud_por_codigo_o_qr,
     obtener_solicitud_por_id,
 )
@@ -155,6 +161,81 @@ def post_agendar_cita(request: Request, solicitud_id: str) -> Response:
         detalle={"solicitud": solicitud.codigo_expediente, "fecha": str(cita.fecha)},
     )
     return Response(CitaTaquillaSerializer(cita).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_descargar_documento_seguro(request: Request, documento_id: str):
+    doc = get_object_or_404(
+        DocumentoSolicitud.objects.select_related(
+            "solicitud__solicitante_perfil",
+            "solicitud__tipo_tramite__institucion",
+            "requisito",
+        ),
+        id=documento_id,
+    )
+    perfil = getattr(request.user, "perfil", None)
+    es_dueno = bool(perfil and doc.solicitud.solicitante_perfil_id == perfil.id)
+
+    asignaciones = list(obtener_asignaciones_funcionario(request.user))
+    es_funcionario_ente = es_admin_global(request.user, asignaciones) or any(
+        a.institucion_id == doc.solicitud.tipo_tramite.institucion_id for a in asignaciones
+    )
+
+    if not es_dueno and not es_funcionario_ente:
+        registrar_auditoria(
+            request,
+            "ACCESO_DENEGADO_DOCUMENTO",
+            "DocumentoSolicitud",
+            entidad_id=doc.id,
+            detalle={"expediente": doc.solicitud.codigo_expediente},
+        )
+        return Response(
+            {"detail": "No tienes autorización para acceder a este documento."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    if not doc.archivo:
+        return Response(
+            {"detail": "Este recaudo no posee archivo físico adjunto."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if not verificar_integridad_archivo_disco(doc.archivo, doc.sha256_hash):
+        registrar_auditoria(
+            request,
+            "DOCUMENTO_INTEGRIDAD_COMPROMETIDA",
+            "DocumentoSolicitud",
+            entidad_id=doc.id,
+            detalle={"expediente": doc.solicitud.codigo_expediente},
+        )
+        return Response(
+            {"detail": "Alerta de seguridad: la integridad SHA-256 del documento no coincide."},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    registrar_auditoria(
+        request,
+        "DOCUMENTO_DESCARGADO_SEGURO",
+        "DocumentoSolicitud",
+        entidad_id=doc.id,
+        detalle={
+            "expediente": doc.solicitud.codigo_expediente,
+            "sha256": doc.sha256_hash,
+        },
+    )
+
+    content_type, _ = mimetypes.guess_type(doc.nombre_original or doc.archivo.name)
+    resp = FileResponse(
+        doc.archivo.open("rb"),
+        as_attachment=True,
+        filename=doc.nombre_original or "documento",
+        content_type=content_type or "application/octet-stream",
+    )
+    resp["X-Content-Type-Options"] = "nosniff"
+    resp["Cache-Control"] = "private, no-store"
+    resp["X-Document-SHA256"] = doc.sha256_hash
+    return resp
 
 
 @api_view(["GET"])

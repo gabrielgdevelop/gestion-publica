@@ -7,7 +7,10 @@ from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.core.services.validacion_archivos import validar_y_hashear_archivo
+from apps.core.services.validacion_archivos import (
+    sanitizar_nombre_archivo,
+    validar_y_hashear_archivo,
+)
 from apps.instituciones.models import Sede
 from apps.tramites.models import (
     CitaTaquilla,
@@ -167,7 +170,7 @@ def adjuntar_documento_solicitud(
         fecha_vencimiento = fecha_emision + timedelta(days=doc.requisito.tipo_recaudo.vigencia_dias)
 
     doc.archivo = archivo
-    doc.nombre_original = archivo.name[:200]
+    doc.nombre_original = sanitizar_nombre_archivo(archivo.name)
     doc.tamano_bytes = archivo.size
     doc.sha256_hash = sha256
     doc.estado = estado_cargado

@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -10,6 +8,5 @@ urlpatterns = [
     path("api/v1/tramites/", include("apps.tramites.urls")),
     path("api/v1/interoperabilidad/", include("apps.interoperabilidad.urls")),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Nota de seguridad: los documentos de expedientes NO se exponen públicamente por /media/.
+# Toda descarga pasa por /api/v1/tramites/documentos/<uuid>/descargar/ con JWT, control de acceso y verificación SHA-256.
