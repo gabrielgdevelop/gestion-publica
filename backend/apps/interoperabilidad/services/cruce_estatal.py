@@ -4,11 +4,12 @@ from rest_framework.exceptions import ValidationError
 
 from apps.instituciones.selectors.institucion_selectors import obtener_institucion_por_siglas
 from apps.interoperabilidad.adapters.registry import obtener_adaptador
-from apps.tramites.models import SolicitudTramite
+from apps.tramites.models import SolicitudTramite, VerificacionRegistro
 from apps.tramites.services.expedientes import (
     evaluar_promocion_prevalidada,
     obtener_estado_documento,
 )
+from apps.tramites.services.verificaciones import registrar_verificacion
 from apps.users.models import Perfil
 
 
@@ -119,6 +120,18 @@ def ejecutar_cruce_once_only_solicitud(
                     "observacion_revision",
                     "actualizado_en",
                 ]
+            )
+            registrar_verificacion(
+                solicitud=solicitud,
+                documento=doc,
+                tipo_verificacion=VerificacionRegistro.TipoVerificacion.CRUCE_ENTE_EMISOR,
+                resultado=VerificacionRegistro.ResultadoVerificacion.VALIDA,
+                institucion_verificadora=emisora,
+                verificado_por_perfil=actor_perfil,
+                codigo_verificacion=res.codigo_verificacion,
+                observacion=res.mensaje,
+                evidencia=res.datos,
+                vigente_hasta=res.fecha_vencimiento,
             )
             exonerados_count += 1
             resultados.append(

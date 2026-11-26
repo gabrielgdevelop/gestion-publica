@@ -14,7 +14,8 @@ from rest_framework.response import Response
 from apps.core.services.auditoria import registrar_auditoria
 from apps.core.services.validacion_archivos import verificar_integridad_archivo_disco
 from apps.core.throttles import UploadDocsThrottle
-from apps.tramites.models import DocumentoSolicitud
+from apps.tramites.models import DocumentoSolicitud, VerificacionRegistro
+from apps.tramites.services.verificaciones import registrar_verificacion
 from apps.tramites.selectors.expediente_selectors import (
     es_admin_global,
     listar_solicitudes_ciudadano,
@@ -200,7 +201,14 @@ def get_descargar_documento_seguro(request: Request, documento_id: str):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    if not verificar_integridad_archivo_disco(doc.archivo, doc.sha256_hash):
+    contexto_firma = f"{doc.solicitud_id}:{doc.requisito_id}"
+    integro = verificar_integridad_archivo_disco(
+        doc.archivo,
+        doc.sha256_hash,
+        contexto_firma=contexto_firma,
+        sello_hmac_esperado=doc.sello_hmac,
+    )
+    if not integro:
         registrar_auditoria(
             request,
             "DOCUMENTO_INTEGRIDAD_COMPROMETIDA",
@@ -208,8 +216,17 @@ def get_descargar_documento_seguro(request: Request, documento_id: str):
             entidad_id=doc.id,
             detalle={"expediente": doc.solicitud.codigo_expediente},
         )
+        registrar_verificacion(
+            solicitud=doc.solicitud,
+            documento=doc,
+            tipo_verificacion=VerificacionRegistro.TipoVerificacion.INTEGRIDAD_CRIPTOGRAFICA,
+            resultado=VerificacionRegistro.ResultadoVerificacion.RECHAZADA,
+            institucion_verificadora=doc.solicitud.tipo_tramite.institucion,
+            verificado_por_perfil=perfil,
+            observacion="Fallo en verificación BLAKE2b-256 + HMAC-SHA3-256 al descargar.",
+        )
         return Response(
-            {"detail": "Alerta de seguridad: la integridad SHA-256 del documento no coincide."},
+            {"detail": "Alerta de seguridad: la firma criptográfica BLAKE2b+HMAC del documento no coincide."},
             status=status.HTTP_409_CONFLICT,
         )
 
@@ -220,8 +237,19 @@ def get_descargar_documento_seguro(request: Request, documento_id: str):
         entidad_id=doc.id,
         detalle={
             "expediente": doc.solicitud.codigo_expediente,
-            "sha256": doc.sha256_hash,
+            "algoritmo": doc.algoritmo_hash,
+            "digest": doc.sha256_hash,
         },
+    )
+    registrar_verificacion(
+        solicitud=doc.solicitud,
+        documento=doc,
+        tipo_verificacion=VerificacionRegistro.TipoVerificacion.INTEGRIDAD_CRIPTOGRAFICA,
+        resultado=VerificacionRegistro.ResultadoVerificacion.VALIDA,
+        institucion_verificadora=doc.solicitud.tipo_tramite.institucion,
+        verificado_por_perfil=perfil,
+        observacion="Integridad BLAKE2b-256 y sello HMAC-SHA3-256 verificados al descargar.",
+        evidencia={"algoritmo": doc.algoritmo_hash, "digest": doc.sha256_hash},
     )
 
     content_type, _ = mimetypes.guess_type(doc.nombre_original or doc.archivo.name)
@@ -234,6 +262,8 @@ def get_descargar_documento_seguro(request: Request, documento_id: str):
     resp["X-Content-Type-Options"] = "nosniff"
     resp["Cache-Control"] = "private, no-store"
     resp["X-Document-SHA256"] = doc.sha256_hash
+    resp["X-Document-HMAC"] = doc.sello_hmac
+    resp["X-Document-Algorithm"] = doc.algoritmo_hash
     return resp
 
 
