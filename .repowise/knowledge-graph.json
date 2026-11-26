@@ -4,7 +4,7 @@
   "project": {
     "name": "hackathon",
     "is_monorepo": false,
-    "total_files": 50,
+    "total_files": 52,
     "entry_points": [
       "backend/manage.py",
       "backend/config/asgi.py",
@@ -43,11 +43,10 @@
       "symbolCount": 0,
       "lineCount": 51,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 4,
+      "pagerank": 0.012103,
+      "communityId": 5,
       "tags": [],
-      "summary": "Project overview and entry point for new readers.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Project overview and entry point for new readers."
     },
     {
       "id": "file:backend/config/__init__.py",
@@ -57,11 +56,10 @@
       "symbolCount": 0,
       "lineCount": 0,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 5,
+      "pagerank": 0.012103,
+      "communityId": 6,
       "tags": [],
-      "summary": "Config module __init__.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Config module __init__."
     },
     {
       "id": "file:backend/config/asgi.py",
@@ -71,13 +69,12 @@
       "symbolCount": 1,
       "lineCount": 9,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 6,
+      "pagerank": 0.012103,
+      "communityId": 7,
       "tags": [
         "entry_point"
       ],
-      "summary": "Config module asgi (1 symbols).",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Config module asgi (1 symbols)."
     },
     {
       "id": "file:backend/config/settings.py",
@@ -87,11 +84,10 @@
       "symbolCount": 17,
       "lineCount": 80,
       "complexity": "complex",
-      "pagerank": 0.012536,
-      "communityId": 7,
+      "pagerank": 0.012103,
+      "communityId": 8,
       "tags": [],
-      "summary": "Config module settings (17 symbols).",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Config module settings (17 symbols)."
     },
     {
       "id": "file:backend/config/urls.py",
@@ -101,11 +97,10 @@
       "symbolCount": 1,
       "lineCount": 19,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 8,
+      "pagerank": 0.012103,
+      "communityId": 9,
       "tags": [],
-      "summary": "Config module urls (1 symbols).",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Config module urls (1 symbols)."
     },
     {
       "id": "file:backend/config/wsgi.py",
@@ -115,13 +110,12 @@
       "symbolCount": 1,
       "lineCount": 9,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 9,
+      "pagerank": 0.012103,
+      "communityId": 10,
       "tags": [
         "entry_point"
       ],
-      "summary": "Config module wsgi (1 symbols).",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Config module wsgi (1 symbols)."
     },
     {
       "id": "file:backend/manage.py",
@@ -131,13 +125,12 @@
       "symbolCount": 1,
       "lineCount": 16,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 10,
+      "pagerank": 0.012103,
+      "communityId": 11,
       "tags": [
         "entry_point"
       ],
-      "summary": "Application module manage defining main.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Application module manage defining main."
     },
     {
       "id": "file:frontend/.agents/skills/animate-expo/RECIPES.md",
@@ -147,10 +140,11 @@
       "symbolCount": 0,
       "lineCount": 423,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 11,
+      "pagerank": 0.012103,
+      "communityId": 12,
       "tags": [],
-      "summary": "Documentation: RECIPES.md."
+      "summary": "Documentation: RECIPES.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/animate-expo/SKILL.md",
@@ -160,10 +154,11 @@
       "symbolCount": 0,
       "lineCount": 451,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 12,
+      "pagerank": 0.012103,
+      "communityId": 13,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/animate/RECIPES.md",
@@ -173,10 +168,11 @@
       "symbolCount": 0,
       "lineCount": 201,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 13,
+      "pagerank": 0.012103,
+      "communityId": 14,
       "tags": [],
-      "summary": "Documentation: RECIPES.md."
+      "summary": "Documentation: RECIPES.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/animate/SKILL.md",
@@ -186,10 +182,11 @@
       "symbolCount": 0,
       "lineCount": 303,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 14,
+      "pagerank": 0.012103,
+      "communityId": 15,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/animation-performance/SKILL.md",
@@ -199,10 +196,11 @@
       "symbolCount": 0,
       "lineCount": 350,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 15,
+      "pagerank": 0.012103,
+      "communityId": 16,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/animation-vocabulary/SKILL.md",
@@ -212,10 +210,11 @@
       "symbolCount": 0,
       "lineCount": 334,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 16,
+      "pagerank": 0.012103,
+      "communityId": 17,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/apple-design/SKILL.md",
@@ -225,10 +224,11 @@
       "symbolCount": 0,
       "lineCount": 571,
       "complexity": "complex",
-      "pagerank": 0.012536,
-      "communityId": 17,
+      "pagerank": 0.012103,
+      "communityId": 18,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/ask-emil/SKILL.md",
@@ -238,10 +238,11 @@
       "symbolCount": 0,
       "lineCount": 123,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 18,
+      "pagerank": 0.012103,
+      "communityId": 19,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/ask-sonner/API.md",
@@ -251,10 +252,11 @@
       "symbolCount": 0,
       "lineCount": 116,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 19,
+      "pagerank": 0.012103,
+      "communityId": 20,
       "tags": [],
-      "summary": "Documentation: API.md."
+      "summary": "Documentation: API.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/ask-sonner/SKILL.md",
@@ -264,10 +266,11 @@
       "symbolCount": 0,
       "lineCount": 183,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 20,
+      "pagerank": 0.012103,
+      "communityId": 21,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/break-ui/CATALOG.md",
@@ -277,10 +280,11 @@
       "symbolCount": 0,
       "lineCount": 205,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 21,
+      "pagerank": 0.012103,
+      "communityId": 22,
       "tags": [],
-      "summary": "Documentation: CATALOG.md."
+      "summary": "Documentation: CATALOG.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/break-ui/SKILL.md",
@@ -290,10 +294,11 @@
       "symbolCount": 0,
       "lineCount": 366,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 22,
+      "pagerank": 0.012103,
+      "communityId": 23,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/choreograph/RECIPES.md",
@@ -303,10 +308,11 @@
       "symbolCount": 0,
       "lineCount": 251,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 23,
+      "pagerank": 0.012103,
+      "communityId": 24,
       "tags": [],
-      "summary": "Documentation: RECIPES.md."
+      "summary": "Documentation: RECIPES.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/choreograph/SKILL.md",
@@ -316,10 +322,11 @@
       "symbolCount": 0,
       "lineCount": 391,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 24,
+      "pagerank": 0.012103,
+      "communityId": 25,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/emil-design-eng/SKILL.md",
@@ -329,10 +336,11 @@
       "symbolCount": 0,
       "lineCount": 706,
       "complexity": "complex",
-      "pagerank": 0.012536,
-      "communityId": 25,
+      "pagerank": 0.012103,
+      "communityId": 26,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/find-animation-opportunities/SKILL.md",
@@ -342,10 +350,11 @@
       "symbolCount": 0,
       "lineCount": 247,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 26,
+      "pagerank": 0.012103,
+      "communityId": 27,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/gestures/SKILL.md",
@@ -355,10 +364,11 @@
       "symbolCount": 0,
       "lineCount": 220,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 27,
+      "pagerank": 0.012103,
+      "communityId": 28,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/improve-animations/AUDIT.md",
@@ -368,10 +378,11 @@
       "symbolCount": 0,
       "lineCount": 201,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 28,
+      "pagerank": 0.012103,
+      "communityId": 29,
       "tags": [],
-      "summary": "Documentation: AUDIT.md."
+      "summary": "Documentation: AUDIT.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/improve-animations/PLAN-TEMPLATE.md",
@@ -381,10 +392,11 @@
       "symbolCount": 0,
       "lineCount": 72,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 29,
+      "pagerank": 0.012103,
+      "communityId": 30,
       "tags": [],
-      "summary": "Documentation: PLAN-TEMPLATE.md."
+      "summary": "Documentation: PLAN-TEMPLATE.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/improve-animations/SKILL.md",
@@ -394,10 +406,11 @@
       "symbolCount": 0,
       "lineCount": 216,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 30,
+      "pagerank": 0.012103,
+      "communityId": 31,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/learn-taste/SKILL.md",
@@ -407,10 +420,11 @@
       "symbolCount": 0,
       "lineCount": 231,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 31,
+      "pagerank": 0.012103,
+      "communityId": 32,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/mobile-native/SKILL.md",
@@ -420,10 +434,11 @@
       "symbolCount": 0,
       "lineCount": 422,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 32,
+      "pagerank": 0.012103,
+      "communityId": 33,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/pick-ui-library/SKILL.md",
@@ -433,10 +448,11 @@
       "symbolCount": 0,
       "lineCount": 117,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 33,
+      "pagerank": 0.012103,
+      "communityId": 34,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/prototype/PICKER.md",
@@ -446,10 +462,11 @@
       "symbolCount": 0,
       "lineCount": 192,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 34,
+      "pagerank": 0.012103,
+      "communityId": 35,
       "tags": [],
-      "summary": "Documentation: PICKER.md."
+      "summary": "Documentation: PICKER.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/prototype/SKILL.md",
@@ -459,10 +476,11 @@
       "symbolCount": 0,
       "lineCount": 202,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 35,
+      "pagerank": 0.012103,
+      "communityId": 36,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/remove-animations/SKILL.md",
@@ -472,10 +490,11 @@
       "symbolCount": 0,
       "lineCount": 288,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 36,
+      "pagerank": 0.012103,
+      "communityId": 37,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/review-animations/SKILL.md",
@@ -485,10 +504,11 @@
       "symbolCount": 0,
       "lineCount": 207,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 37,
+      "pagerank": 0.012103,
+      "communityId": 38,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/review-animations/STANDARDS.md",
@@ -498,10 +518,11 @@
       "symbolCount": 0,
       "lineCount": 258,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 38,
+      "pagerank": 0.012103,
+      "communityId": 39,
       "tags": [],
-      "summary": "Documentation: STANDARDS.md."
+      "summary": "Documentation: STANDARDS.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/.agents/skills/write-swift/SKILL.md",
@@ -511,10 +532,11 @@
       "symbolCount": 0,
       "lineCount": 1069,
       "complexity": "complex",
-      "pagerank": 0.012536,
-      "communityId": 39,
+      "pagerank": 0.012103,
+      "communityId": 40,
       "tags": [],
-      "summary": "Documentation: SKILL.md."
+      "summary": "Documentation: SKILL.md.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/AGENTS.md",
@@ -524,11 +546,10 @@
       "symbolCount": 0,
       "lineCount": 16,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 40,
+      "pagerank": 0.012103,
+      "communityId": 41,
       "tags": [],
-      "summary": "Documentation: AGENTS.md.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Documentation: AGENTS.md."
     },
     {
       "id": "file:frontend/README.md",
@@ -538,11 +559,10 @@
       "symbolCount": 0,
       "lineCount": 36,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 41,
+      "pagerank": 0.012103,
+      "communityId": 42,
       "tags": [],
-      "summary": "Project overview and entry point for new readers.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Project overview and entry point for new readers."
     },
     {
       "id": "file:frontend/eslint.config.mjs",
@@ -552,11 +572,10 @@
       "symbolCount": 1,
       "lineCount": 11,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 42,
+      "pagerank": 0.012103,
+      "communityId": 43,
       "tags": [],
-      "summary": "Application module eslint.config (1 symbols).",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Application module eslint.config (1 symbols)."
     },
     {
       "id": "file:frontend/next.config.ts",
@@ -566,11 +585,10 @@
       "symbolCount": 1,
       "lineCount": 7,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 43,
+      "pagerank": 0.012103,
+      "communityId": 44,
       "tags": [],
-      "summary": "Application module next.config (1 symbols).",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Application module next.config (1 symbols)."
     },
     {
       "id": "file:frontend/package.json",
@@ -580,13 +598,12 @@
       "symbolCount": 0,
       "lineCount": 14,
       "complexity": "simple",
-      "pagerank": 0.012536,
-      "communityId": 44,
+      "pagerank": 0.012103,
+      "communityId": 45,
       "tags": [
         "config"
       ],
-      "summary": "Node package manifest: dependencies, scripts, and metadata.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Node package manifest: dependencies, scripts, and metadata."
     },
     {
       "id": "file:frontend/skills-lock.json",
@@ -596,12 +613,13 @@
       "symbolCount": 0,
       "lineCount": 151,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 45,
+      "pagerank": 0.012103,
+      "communityId": 46,
       "tags": [
         "config"
       ],
-      "summary": "Configuration file: skills-lock.json."
+      "summary": "Configuration file: skills-lock.json.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/src/app/layout.tsx",
@@ -611,11 +629,10 @@
       "symbolCount": 5,
       "lineCount": 26,
       "complexity": "moderate",
-      "pagerank": 0.012536,
-      "communityId": 46,
+      "pagerank": 0.012103,
+      "communityId": 47,
       "tags": [],
-      "summary": "Application module layout defining RootLayout.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "Application module layout defining RootLayout."
     },
     {
       "id": "file:frontend/src/app/page.tsx",
@@ -625,7 +642,7 @@
       "symbolCount": 1,
       "lineCount": 10,
       "complexity": "simple",
-      "pagerank": 0.012536,
+      "pagerank": 0.012103,
       "communityId": 1,
       "tags": [],
       "summary": "Application module page defining HomePage.",
@@ -639,10 +656,11 @@
       "symbolCount": 4,
       "lineCount": 21,
       "complexity": "moderate",
-      "pagerank": 0.019373,
+      "pagerank": 0.018704,
       "communityId": 2,
       "tags": [],
-      "summary": "API module apiClient defining ApiError, constructor, apiFetch."
+      "summary": "API module apiClient defining ApiError, constructor, apiFetch.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/src/core/layout/Navbar.tsx",
@@ -650,25 +668,54 @@
       "filePath": "frontend/src/core/layout/Navbar.tsx",
       "language": "typescript",
       "symbolCount": 1,
-      "lineCount": 47,
+      "lineCount": 35,
       "complexity": "simple",
-      "pagerank": 0.016087,
+      "pagerank": 0.015532,
       "communityId": 1,
       "tags": [],
-      "summary": "Service module Navbar defining Navbar."
+      "summary": "Service module Navbar defining Navbar.",
+      "primaryOwner": "Gabriel Gonzalez"
+    },
+    {
+      "id": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "type": "file",
+      "filePath": "frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "language": "typescript",
+      "symbolCount": 3,
+      "lineCount": 296,
+      "complexity": "moderate",
+      "pagerank": 0.012103,
+      "communityId": 3,
+      "tags": [],
+      "summary": "UI module AuthGateModal defining AuthGateModalProps, AuthGateModal."
+    },
+    {
+      "id": "file:frontend/src/modules/auth/types/auth.types.ts",
+      "type": "file",
+      "filePath": "frontend/src/modules/auth/types/auth.types.ts",
+      "language": "typescript",
+      "symbolCount": 3,
+      "lineCount": 9,
+      "complexity": "simple",
+      "pagerank": 0.015532,
+      "communityId": 3,
+      "tags": [],
+      "summary": "Types module auth.types defining UsuarioSesion, RegistroPasoAPasoPayload.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/src/modules/catalogo/components/CatalogoView.tsx",
       "type": "file",
       "filePath": "frontend/src/modules/catalogo/components/CatalogoView.tsx",
       "language": "typescript",
-      "symbolCount": 3,
-      "lineCount": 152,
+      "symbolCount": 4,
+      "lineCount": 179,
       "complexity": "moderate",
-      "pagerank": 0.016087,
-      "communityId": 3,
+      "pagerank": 0.015532,
+      "communityId": 4,
       "tags": [],
-      "summary": "UI module CatalogoView defining CatalogoViewProps, CatalogoView."
+      "summary": "UI module CatalogoView defining CatalogoViewProps, CatalogoView.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/src/modules/catalogo/services/catalogo.service.ts",
@@ -678,10 +725,11 @@
       "symbolCount": 3,
       "lineCount": 46,
       "complexity": "simple",
-      "pagerank": 0.016087,
+      "pagerank": 0.015532,
       "communityId": 2,
       "tags": [],
-      "summary": "Service module catalogo.service defining obtenerTramites."
+      "summary": "Service module catalogo.service defining obtenerTramites.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/src/modules/catalogo/types/catalogo.types.ts",
@@ -691,10 +739,11 @@
       "symbolCount": 3,
       "lineCount": 12,
       "complexity": "simple",
-      "pagerank": 0.022791,
-      "communityId": 3,
+      "pagerank": 0.022005,
+      "communityId": 4,
       "tags": [],
-      "summary": "Types module catalogo.types defining Institucion, TramiteResumen."
+      "summary": "Types module catalogo.types defining Institucion, TramiteResumen.",
+      "primaryOwner": "Gabriel Gonzalez"
     },
     {
       "id": "file:frontend/tsconfig.json",
@@ -704,13 +753,12 @@
       "symbolCount": 0,
       "lineCount": 16,
       "complexity": "simple",
-      "pagerank": 0.012536,
+      "pagerank": 0.012103,
       "communityId": 0,
       "tags": [
         "config"
       ],
-      "summary": "TypeScript compiler configuration.",
-      "primaryOwner": "Gabriel Gonzalez"
+      "summary": "TypeScript compiler configuration."
     },
     {
       "id": "function:frontend/src/core/api/apiClient.ts:apiFetch",
@@ -1071,13 +1119,6 @@
     },
     {
       "source": "file:frontend/src/core/layout/Navbar.tsx",
-      "target": "file:external:lucide-react",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 1.0
-    },
-    {
-      "source": "file:frontend/src/core/layout/Navbar.tsx",
       "target": "file:external:next/image",
       "type": "imports",
       "direction": "forward",
@@ -1086,6 +1127,27 @@
     {
       "source": "file:frontend/src/core/layout/Navbar.tsx",
       "target": "file:external:next/link",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "target": "file:external:lucide-react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "target": "file:external:react",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
+      "target": "file:frontend/src/modules/auth/types/auth.types.ts",
       "type": "imports",
       "direction": "forward",
       "weight": 1.0
@@ -1196,6 +1258,7 @@
       "name": "UI",
       "description": "",
       "nodeIds": [
+        "file:frontend/src/modules/auth/components/AuthGateModal.tsx",
         "file:frontend/src/modules/catalogo/components/CatalogoView.tsx"
       ],
       "display_order": 1,
@@ -1241,6 +1304,7 @@
       "name": "Types",
       "description": "",
       "nodeIds": [
+        "file:frontend/src/modules/auth/types/auth.types.ts",
         "file:frontend/src/modules/catalogo/types/catalogo.types.ts"
       ],
       "display_order": 5,
@@ -1256,8 +1320,7 @@
       "depth": 0,
       "kind": "overview",
       "reason": "Start here for the end-to-end picture before diving into the code.",
-      "layer_id": "layer:application",
-      "wikiPageIds": []
+      "layer_id": "layer:application"
     },
     {
       "order": 2,
@@ -1267,8 +1330,7 @@
       "depth": 0,
       "kind": "code",
       "reason": "An entry point \u2014 execution and imports fan out from here.",
-      "layer_id": "layer:application",
-      "wikiPageIds": []
+      "layer_id": "layer:application"
     },
     {
       "order": 3,
@@ -1278,8 +1340,7 @@
       "depth": 0,
       "kind": "code",
       "reason": "An entry point \u2014 execution and imports fan out from here.",
-      "layer_id": "layer:config",
-      "wikiPageIds": []
+      "layer_id": "layer:config"
     },
     {
       "order": 4,
@@ -1289,8 +1350,7 @@
       "depth": 0,
       "kind": "code",
       "reason": "An entry point \u2014 execution and imports fan out from here.",
-      "layer_id": "layer:config",
-      "wikiPageIds": []
+      "layer_id": "layer:config"
     },
     {
       "order": 5,
@@ -1300,8 +1360,7 @@
       "depth": 0,
       "kind": "code",
       "reason": "The walk's anchor \u2014 the entry point above only wires the app together, so the tour follows the file whose imports fan out the widest.",
-      "layer_id": "layer:application",
-      "wikiPageIds": []
+      "layer_id": "layer:application"
     },
     {
       "order": 6,
@@ -1311,8 +1370,7 @@
       "depth": 1,
       "kind": "code",
       "reason": "Directly imported by the anchor above; a core collaborator.",
-      "layer_id": "layer:service",
-      "wikiPageIds": []
+      "layer_id": "layer:service"
     },
     {
       "order": 7,
@@ -1322,8 +1380,7 @@
       "depth": 1,
       "kind": "code",
       "reason": "Directly imported by the anchor above; a core collaborator.",
-      "layer_id": "layer:ui",
-      "wikiPageIds": []
+      "layer_id": "layer:ui"
     },
     {
       "order": 8,
@@ -1333,8 +1390,7 @@
       "depth": 1,
       "kind": "code",
       "reason": "Directly imported by the anchor above; a core collaborator.",
-      "layer_id": "layer:service",
-      "wikiPageIds": []
+      "layer_id": "layer:service"
     },
     {
       "order": 9,
@@ -1344,8 +1400,7 @@
       "depth": 2,
       "kind": "code",
       "reason": "Reached 2 imports deep \u2014 a supporting building block.",
-      "layer_id": "layer:types",
-      "wikiPageIds": []
+      "layer_id": "layer:types"
     },
     {
       "order": 10,
@@ -1355,30 +1410,27 @@
       "depth": 2,
       "kind": "code",
       "reason": "Reached 2 imports deep \u2014 a supporting building block.",
-      "layer_id": "layer:api",
-      "wikiPageIds": []
+      "layer_id": "layer:api"
     },
     {
       "order": 11,
+      "target_path": "frontend/src/modules/auth/types/auth.types.ts",
+      "page_type": "file_page",
+      "title": "auth.types.ts",
+      "depth": 3,
+      "kind": "code",
+      "reason": "Off the import path from the entry points \u2014 a standalone or supporting file.",
+      "layer_id": "layer:types"
+    },
+    {
+      "order": 12,
       "target_path": "frontend/eslint.config.mjs",
       "page_type": "file_page",
       "title": "eslint.config.mjs",
       "depth": 3,
       "kind": "code",
       "reason": "Off the import path from the entry points \u2014 a standalone or supporting file.",
-      "layer_id": "layer:application",
-      "wikiPageIds": []
-    },
-    {
-      "order": 12,
-      "target_path": "frontend/next.config.ts",
-      "page_type": "file_page",
-      "title": "next.config.ts",
-      "depth": 3,
-      "kind": "code",
-      "reason": "Off the import path from the entry points \u2014 a standalone or supporting file.",
-      "layer_id": "layer:application",
-      "wikiPageIds": []
+      "layer_id": "layer:application"
     }
   ],
   "modules": [

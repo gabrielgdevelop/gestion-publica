@@ -1,0 +1,1 @@
+{"version": 2, "resolved_at": 1795711297.7970204, "newest": {"model": "claude-sonnet-4-6", "currency": "USD", "pricing_source": "session_model:unknown", "pricing_version": "pricing:b5538b94cc97", "input_rate_usd_per_million": 3.0, "output_rate_usd_per_million": 15.0}, "agents": {}}

@@ -1,0 +1,51 @@
+
+--- post-commit hook fired at jue 26 nov 2026 12:17:52 -04 for HEAD a99550ab9af72a2c445c88682298af4699ac494f ---
+repowise update · hackathon
+912c9a43..a99550ab
+104 changed · 1 modified, 103 added
+       added  .agents/skills/computer-use-automation
+       added  .claude/CLAUDE.md
+       added  .github/copilot-instructions.md
+       added  .repowise/.gitignore
+       added  .repowise/centrality_cache.pkl
+       added  .repowise/cleanup-debt.json
+       added  .repowise/commit_window_cache.json
+       added  .repowise/config.yaml
+       added  .repowise/dead_code_token_cache.pkl
+       added  .repowise/doc_drift_extract_cache.pkl
+  +94 more (use -v to list all)
+Full graph rebuild: detected changes include unparsed files or do not match the parse cache
+Dynamic hint edges added: 1
+Files with no page yet: 2
+Pages from an older renderer: 2
+
+⚠ Cascade budget of 50 pages was reached. 54 dependent files were skipped and their pages marked stale.
+  Run repowise update --full to refresh them: 3 pages written by a model, priced before they are rewritten.
+
+Pages to regenerate: 51
+Pages to decay: 54
+Health analysis (partial): 104 changed, 37 performance-affected, 2 findings
+Dead code findings: 4 repo-wide, every kind
+Knowledge graph refreshed: 6 layers, 12 tour steps
+  ✓ Rebuilt 13 documentation pages from code
+Related pages refreshed on 4 pages
+
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── {^,^}  Index updated, documentation built from code ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                                                                                                                                                                                                                              │
+│   Files changed           104                                                                                                                                                                                                                                                                                                                                                                                │
+│   Graph                   172 nodes · 162 edges                                                                                                                                                                                                                                                                                                                                                              │
+│   Dead code               0 unreachable · 1 unused exports in changed files · 4 findings repo-wide                                                                                                                                                                                                                                                                                                           │
+│   Documentation           13 pages rebuilt from code                                                                                                                                                                                                                                                                                                                                                         │
+│   Git history             39 files refreshed                                                                                                                                                                                                                                                                                                                                                                 │
+│   Elapsed                 3.2s                                                                                                                                                                                                                                                                                                                                                                               │
+│                                                                                                                                                                                                                                                                                                                                                                                                              │
+│   What's next:                                                                                                                                                                                                                                                                                                                                                                                               │
+│   repowise serve              dashboard at http://localhost:3000 or the next free port                                                                                                                                                                                                                                                                                                                       │
+│                               (needs Node 20+; the first run downloads the UI)                                                                                                                                                                                                                                                                                                                               │
+│   repowise generate           write the documentation with a model (needs a key)                                                                                                                                                                                                                                                                                                                             │
+│                                                                                                                                                                                                                                                                                                                                                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+  ✓ VS Code MCP configured (/home/participante/Escritorio/hackathon/.vscode/mcp.json)
+  ✓ VS Code extension recommended (/home/participante/Escritorio/hackathon/.vscode/extensions.json)
+  ✓ Copilot instructions updated (/home/participante/Escritorio/hackathon/.github/copilot-instructions.md)

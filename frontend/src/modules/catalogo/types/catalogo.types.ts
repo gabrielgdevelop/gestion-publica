@@ -13,9 +13,5 @@ export interface TramiteResumen {
   descripcionCorta: string;
   categoria: CategoriaTramite;
   institucion: Institucion;
-  tiempoEstimado: string;
-  costo: string;
-  vigencia: string;
-  canal: "En línea" | "Presencial" | "Mixto";
   version: string;
 }
