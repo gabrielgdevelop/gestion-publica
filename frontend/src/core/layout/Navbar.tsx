@@ -75,6 +75,13 @@ function NavbarContenido() {
               Catálogo
             </Link>
 
+            <Link
+              href="/como-funciona"
+              className={navLinkClass(pathname.startsWith("/como-funciona"))}
+            >
+              Cómo funciona
+            </Link>
+
             {usuario && (
               <Link
                 href="/mi-panel"

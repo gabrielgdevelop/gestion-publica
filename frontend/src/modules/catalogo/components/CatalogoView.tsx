@@ -12,12 +12,12 @@ import {
   ShieldCheck,
   QrCode,
   FolderKanban,
+  HelpCircle,
 } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import type { CategoriaTramite, TramiteResumen } from "../types/catalogo.types";
-import { RecorridoExplicativo } from "./RecorridoExplicativo";
 
 const CATEGORIAS: ("Todas" | CategoriaTramite)[] = [
   "Todas",
@@ -37,6 +37,38 @@ const SUGERENCIAS_RAPIDAS = [
   "Acta Mercantil",
 ];
 
+const CONECTORES = new Set(["de", "del", "la", "las", "el", "los", "mi", "mis", "para", "en", "o", "y"]);
+
+function normalizar(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function coincideBusqueda(tramite: TramiteResumen, query: string): boolean {
+  const limpio = normalizar(query);
+  if (!limpio) return true;
+
+  const base = normalizar(
+    `${tramite.titulo} ${tramite.descripcionCorta} ${tramite.categoria} ${tramite.institucion.siglas} ${tramite.institucion.nombre} ${tramite.slug.replaceAll("-", " ")}`
+  );
+
+  if (base.includes(limpio)) return true;
+
+  const tokens = limpio
+    .split(/\s+/)
+    .filter((tok) => tok.length > 1 && !CONECTORES.has(tok));
+
+  if (tokens.length === 0) return true;
+
+  return tokens.every((tok) => {
+    const raiz = tok.length >= 6 ? tok.slice(0, tok.length - 2) : tok;
+    return base.includes(tok) || base.includes(raiz);
+  });
+}
+
 interface CatalogoViewProps {
   tramitesIniciales: TramiteResumen[];
 }
@@ -50,7 +82,6 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
 
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
-  const [busquedaPendiente, setBusquedaPendiente] = useState("");
 
   useEffect(() => {
     const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
@@ -58,15 +89,6 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
     window.addEventListener(SESION_EVENTO, sincronizar);
     return () => window.removeEventListener(SESION_EVENTO, sincronizar);
   }, []);
-
-  const handleIntentarBuscar = (valor: string) => {
-    if (!usuario && valor.trim().length > 0) {
-      setBusquedaPendiente(valor);
-      setMostrarAuth(true);
-      return;
-    }
-    setBusqueda(valor);
-  };
 
   const handleRastrear = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,14 +105,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   };
 
   const tramitesFiltrados = tramitesIniciales.filter((t) => {
-    const q = busqueda.trim().toLowerCase();
-    const coincideTexto =
-      !q ||
-      t.titulo.toLowerCase().includes(q) ||
-      t.descripcionCorta.toLowerCase().includes(q) ||
-      t.institucion.siglas.toLowerCase().includes(q) ||
-      t.institucion.nombre.toLowerCase().includes(q) ||
-      t.categoria.toLowerCase().includes(q);
+    const coincideTexto = coincideBusqueda(t, busqueda);
     const coincideCat = categoriaActiva === "Todas" || t.categoria === categoriaActiva;
     const coincideEnte =
       enteActivo === "Todos" || t.institucion.siglas.toUpperCase() === enteActivo;
@@ -106,7 +121,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
         Saltar al catálogo de trámites
       </a>
 
-      {/* Hero institucional limpio con distribución equilibrada */}
+      {/* Hero institucional limpio */}
       <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-white via-[#F8FAFC] to-[#F8FAFC] px-4 pb-12 pt-14 text-center sm:px-6 sm:pt-20">
         <div className="animate-fade-up mx-auto max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-[#0F294A] shadow-2xs">
@@ -147,7 +162,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 id="buscador-tramites"
                 type="text"
                 value={busqueda}
-                onChange={(e) => handleIntentarBuscar(e.target.value)}
+                onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="¿Qué necesitas hoy? Ej. «Renovar cédula», «RIF» o «Título SAREN»"
                 className="w-full bg-transparent px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-lg"
               />
@@ -169,7 +184,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
               <button
                 key={item}
                 type="button"
-                onClick={() => handleIntentarBuscar(item)}
+                onClick={() => setBusqueda(item)}
                 className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/70 hover:text-[#0F294A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 {item}
@@ -178,7 +193,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
           </div>
         </div>
 
-        {/* División clara: Rastrear / Ver tu trámite */}
+        {/* División clara: Ver / Rastrear tu trámite */}
         <div
           className="animate-fade-up mx-auto mt-8 max-w-3xl rounded-2xl border border-slate-200/90 bg-white/90 p-3.5 shadow-xs sm:p-4"
           style={{ animationDelay: "140ms" }}
@@ -194,7 +209,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
               <div>
                 <p className="text-xs font-bold text-[#0F294A]">¿Ya iniciaste un trámite?</p>
                 <p className="text-[11px] text-slate-500">
-                  Consulta el estado con tu código de expediente o entra a tu panel.
+                  Consulta el estado con tu código de expediente o entra a tu panel personal.
                 </p>
               </div>
             </div>
@@ -208,7 +223,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 type="text"
                 value={codigoRastreo}
                 onChange={(e) => setCodigoRastreo(e.target.value)}
-                placeholder="Ej. EXP-2026-SAREN-A1B2"
+                placeholder="Ej. EXP-2026-SAIME-A1B2"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15"
               />
               <button
@@ -222,7 +237,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
           </form>
         </div>
 
-        {/* 3 señales sobrias de confianza */}
+        {/* Garantías sobrias + enlace a guía paso a paso */}
         <div className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
@@ -232,10 +247,13 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
             <FolderKanban className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
             Atención directa por ente competente
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <QrCode className="h-4 w-4 text-[#0F294A]" aria-hidden="true" />
-            Comprobante QR verificable en taquilla
-          </span>
+          <Link
+            href="/como-funciona"
+            className="inline-flex items-center gap-1.5 font-semibold text-[#2563EB] hover:underline"
+          >
+            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+            ¿Cómo funciona paso a paso?
+          </Link>
         </div>
       </section>
 
@@ -251,7 +269,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
               Trámites disponibles
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Filtra por categoría o selecciona directamente la institución encargada.
+              Selecciona el trámite para conocer tus recaudos, subir tu documentación y seguir cada estado en tu cuenta.
             </p>
           </div>
 
@@ -363,16 +381,13 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
         )}
       </main>
 
-      {/* Sección Explicativa con tarjetas horizontales alternadas izquierda <-> derecha al bajar */}
-      <RecorridoExplicativo />
-
       <AuthGateModal
         abierto={mostrarAuth}
         onCerrar={() => setMostrarAuth(false)}
         onAutenticado={(u) => {
           setUsuario(u);
           setMostrarAuth(false);
-          if (busquedaPendiente) setBusqueda(busquedaPendiente);
+          router.push("/mi-panel");
         }}
       />
     </div>
