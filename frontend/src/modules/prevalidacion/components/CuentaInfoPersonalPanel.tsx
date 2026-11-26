@@ -214,9 +214,9 @@ export function CuentaInfoPersonalPanel({
         </div>
 
         {editandoUbicacion && (
-          <div className="mt-4">
+          <div className="mt-4 border-t border-slate-100 pt-4">
             <UbicacionPerfilForm
-              titulo={usuario.direccion ? "Actualizar ubicación" : "Registrar ubicación"}
+              embebido
               onGuardado={(u) => {
                 onUsuarioActualizado(u);
                 setEditandoUbicacion(false);
