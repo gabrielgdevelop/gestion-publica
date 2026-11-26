@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -20,7 +20,7 @@ import {
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 
-export function Navbar() {
+function NavbarContenido() {
   const pathname = usePathname();
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
@@ -153,5 +153,17 @@ export function Navbar() {
         }}
       />
     </>
+  );
+}
+
+export function Navbar() {
+  return (
+    <Suspense
+      fallback={
+        <header className="sticky top-0 z-40 h-16 border-b border-slate-200/80 bg-white/90 backdrop-blur-md" />
+      }
+    >
+      <NavbarContenido />
+    </Suspense>
   );
 }
