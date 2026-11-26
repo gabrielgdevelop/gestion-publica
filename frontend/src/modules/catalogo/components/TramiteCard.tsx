@@ -34,12 +34,11 @@ export function TramiteCard({ tramite }: TramiteCardProps) {
         </p>
 
         {tramite.tiempo_estimado && (
-          <div className="mt-4 flex items-center gap-3 text-xs text-slate-400">
+          <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1">
               <Clock aria-hidden="true" className="h-3.5 w-3.5" />
               {tramite.tiempo_estimado}
             </span>
-            <span className="font-mono text-[11px]">{tramite.version}</span>
           </div>
         )}
       </div>

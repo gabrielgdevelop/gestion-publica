@@ -32,7 +32,6 @@ export function AsistenteCabecera({ tramite, solicitud, paso }: AsistenteCabecer
                 {tramite.institucion.tipo_entidad.nombre}
               </span>
             )}
-            <span className="font-mono text-xs text-slate-400">{tramite.version}</span>
           </div>
 
           {solicitud && (
