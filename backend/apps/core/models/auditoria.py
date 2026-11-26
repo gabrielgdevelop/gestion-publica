@@ -20,5 +20,5 @@ class AuditLog(models.Model):
     creado_en = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        db_table = "audit_log"
+        db_table = '"seguridad"."audit_log"'
         ordering = ["-creado_en"]

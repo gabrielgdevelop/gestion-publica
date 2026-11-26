@@ -14,7 +14,7 @@ class Institucion(TimeStampedUUIDModel):
     soporta_interoperabilidad = models.BooleanField(default=False)
 
     class Meta:
-        db_table = "instituciones"
+        db_table = '"institucional"."instituciones"'
         ordering = ["siglas"]
 
     def __str__(self) -> str:

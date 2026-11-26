@@ -39,7 +39,7 @@ class Perfil(TimeStampedUUIDModel):
     firma_personal = models.CharField(max_length=150, blank=True)
 
     class Meta:
-        db_table = "perfiles"
+        db_table = '"identidad"."perfiles"'
         constraints = [
             models.UniqueConstraint(
                 fields=["tipo_documento", "numero_documento"],

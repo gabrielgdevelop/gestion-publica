@@ -51,7 +51,7 @@ class SolicitudTramite(TimeStampedUUIDModel):
     qr_token_hash = models.CharField(max_length=64, unique=True)
 
     class Meta:
-        db_table = "solicitudes_tramite"
+        db_table = '"expedientes"."solicitudes_tramite"'
         ordering = ["-creado_en"]
 
     def __str__(self) -> str:
@@ -90,7 +90,7 @@ class DocumentoSolicitud(TimeStampedUUIDModel):
     )
 
     class Meta:
-        db_table = "documentos_solicitud"
+        db_table = '"expedientes"."documentos_solicitud"'
         ordering = ["requisito__nombre"]
         constraints = [
             models.UniqueConstraint(
@@ -138,7 +138,7 @@ class HistorialEstadosSolicitud(TimeStampedUUIDModel):
     observacion = models.TextField(blank=True, default="")
 
     class Meta:
-        db_table = "historial_estados_solicitud"
+        db_table = '"expedientes"."historial_estados_solicitud"'
         ordering = ["creado_en"]
 
     def __str__(self) -> str:
@@ -179,7 +179,7 @@ class CitaTaquilla(TimeStampedUUIDModel):
     )
 
     class Meta:
-        db_table = "citas_taquilla"
+        db_table = '"expedientes"."citas_taquilla"'
         ordering = ["fecha", "bloque_horario"]
 
     def __str__(self) -> str:

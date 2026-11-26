@@ -10,7 +10,7 @@ class TipoRecaudo(TimeStampedUUIDModel):
     requiere_vencimiento = models.BooleanField(default=False)
 
     class Meta:
-        db_table = "tipos_recaudo"
+        db_table = '"catalogo"."tipos_recaudo"'
         ordering = ["nombre"]
 
     def __str__(self) -> str:
@@ -36,7 +36,7 @@ class Requisito(TimeStampedUUIDModel):
     tamano_max_mb = models.PositiveSmallIntegerField(default=5)
 
     class Meta:
-        db_table = "requisitos"
+        db_table = '"catalogo"."requisitos"'
         ordering = ["nombre"]
 
     def __str__(self) -> str:

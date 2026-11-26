@@ -15,7 +15,7 @@ class ReglaCondicional(TimeStampedUUIDModel):
     orden = models.PositiveSmallIntegerField(default=1)
 
     class Meta:
-        db_table = "reglas_condicionales"
+        db_table = '"catalogo"."reglas_condicionales"'
         ordering = ["orden"]
         constraints = [
             models.UniqueConstraint(
@@ -39,7 +39,7 @@ class OpcionRegla(TimeStampedUUIDModel):
     orden = models.PositiveSmallIntegerField(default=1)
 
     class Meta:
-        db_table = "opciones_regla"
+        db_table = '"catalogo"."opciones_regla"'
         ordering = ["orden"]
         constraints = [
             models.UniqueConstraint(
@@ -75,7 +75,7 @@ class TramiteRequisito(TimeStampedUUIDModel):
     es_obligatorio = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "tramite_requisitos"
+        db_table = '"catalogo"."tramite_requisitos"'
         constraints = [
             models.UniqueConstraint(
                 fields=["tipo_tramite", "requisito", "opcion_activadora"],
@@ -110,7 +110,7 @@ class ConceptoPago(TimeStampedUUIDModel):
     es_exoneracion = models.BooleanField(default=False)
 
     class Meta:
-        db_table = "conceptos_pago"
+        db_table = '"catalogo"."conceptos_pago"'
         ordering = ["codigo"]
         constraints = [
             models.UniqueConstraint(

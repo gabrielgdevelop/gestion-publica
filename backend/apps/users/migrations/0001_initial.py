@@ -11,6 +11,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
+        ('core', '0001_initial'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
@@ -24,7 +25,7 @@ class Migration(migrations.Migration):
                 ('nombre', models.CharField(max_length=80, unique=True)),
             ],
             options={
-                'db_table': 'estados',
+                'db_table': '"identidad"."estados"',
                 'ordering': ['nombre'],
             },
         ),
@@ -42,7 +43,7 @@ class Migration(migrations.Migration):
                 ('puede_versionar_tramites', models.BooleanField(default=False)),
             ],
             options={
-                'db_table': 'roles_funcionario',
+                'db_table': '"identidad"."roles_funcionario"',
                 'ordering': ['codigo'],
             },
         ),
@@ -59,7 +60,7 @@ class Migration(migrations.Migration):
                 ('activo', models.BooleanField(default=True)),
             ],
             options={
-                'db_table': 'tipos_documento_identidad',
+                'db_table': '"identidad"."tipos_documento_identidad"',
                 'ordering': ['codigo'],
             },
         ),
@@ -73,7 +74,7 @@ class Migration(migrations.Migration):
                 ('estado', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='municipios', to='users.estado')),
             ],
             options={
-                'db_table': 'municipios',
+                'db_table': '"identidad"."municipios"',
                 'ordering': ['nombre'],
             },
         ),
@@ -87,7 +88,7 @@ class Migration(migrations.Migration):
                 ('municipio', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='parroquias', to='users.municipio')),
             ],
             options={
-                'db_table': 'parroquias',
+                'db_table': '"identidad"."parroquias"',
                 'ordering': ['nombre'],
             },
         ),
@@ -102,7 +103,7 @@ class Migration(migrations.Migration):
                 ('parroquia', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='direcciones', to='users.parroquia')),
             ],
             options={
-                'db_table': 'direcciones',
+                'db_table': '"identidad"."direcciones"',
             },
         ),
         migrations.CreateModel(
@@ -123,7 +124,7 @@ class Migration(migrations.Migration):
                 ('tipo_documento', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='perfiles', to='users.tipodocumentoidentidad')),
             ],
             options={
-                'db_table': 'perfiles',
+                'db_table': '"identidad"."perfiles"',
             },
         ),
         migrations.AddConstraint(

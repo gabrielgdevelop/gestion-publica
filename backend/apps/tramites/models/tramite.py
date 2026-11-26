@@ -28,7 +28,7 @@ class TipoTramite(TimeStampedUUIDModel):
     activo = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "tipo_tramites"
+        db_table = '"catalogo"."tipo_tramites"'
         ordering = ["titulo"]
 
     def __str__(self) -> str:

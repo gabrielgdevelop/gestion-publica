@@ -19,7 +19,7 @@ class TipoDocumentoIdentidad(TimeStampedUUIDModel):
     activo = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "tipos_documento_identidad"
+        db_table = '"identidad"."tipos_documento_identidad"'
         ordering = ["codigo"]
 
     def __str__(self) -> str:

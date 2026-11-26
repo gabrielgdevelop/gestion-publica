@@ -32,7 +32,7 @@ class AsignacionFuncionario(TimeStampedUUIDModel):
     activo = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "asignaciones_funcionario"
+        db_table = '"identidad"."asignaciones_funcionario"'
         ordering = ["-activo", "institucion__siglas"]
         constraints = [
             models.UniqueConstraint(

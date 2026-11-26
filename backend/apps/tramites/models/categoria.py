@@ -8,7 +8,7 @@ class CategoriaTramite(TimeStampedUUIDModel):
     icono = models.CharField(max_length=60, blank=True, default="")
 
     class Meta:
-        db_table = "categorias_tramite"
+        db_table = '"catalogo"."categorias_tramite"'
         ordering = ["nombre"]
 
     def __str__(self) -> str:
