@@ -69,10 +69,12 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
       </a>
 
       <CatalogoHeroBuscador
+        tramites={tramitesIniciales}
         busqueda={busqueda}
         codigoRastreo={codigoRastreo}
         onBusquedaChange={setBusqueda}
         onCodigoRastreoChange={setCodigoRastreo}
+        onAbrirTramite={(slug) => router.push(`/tramites/${slug}`)}
         onRastrearSubmit={handleRastrear}
       />
 
