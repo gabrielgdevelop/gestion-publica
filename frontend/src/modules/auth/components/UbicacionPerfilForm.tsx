@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, MapPin } from "lucide-react";
-import { actualizarUsuarioGuardado } from "@/core/api/apiClient";
+import { establecerUsuarioSesion } from "@/core/api/apiClient";
 import { CustomSelect } from "@/core/ui/CustomSelect";
 import {
   actualizarMiDireccion,
@@ -73,7 +73,7 @@ export function UbicacionPerfilForm({
         detalle: detalle.trim(),
         punto_referencia: puntoReferencia.trim(),
       });
-      actualizarUsuarioGuardado(res.usuario);
+      establecerUsuarioSesion(res.usuario);
       setExito(true);
       onGuardado?.(res.usuario);
     } catch (err: unknown) {

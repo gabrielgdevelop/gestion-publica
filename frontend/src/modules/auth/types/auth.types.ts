@@ -71,8 +71,6 @@ export interface UsuarioSesion {
 }
 
 export interface AuthResponse {
-  access: string;
-  refresh: string;
   usuario: UsuarioSesion;
 }
 

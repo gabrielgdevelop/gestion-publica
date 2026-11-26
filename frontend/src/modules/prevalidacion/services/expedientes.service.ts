@@ -1,4 +1,4 @@
-import { apiAuthFetch, apiFetch, obtenerTokenAcceso } from "@/core/api/apiClient";
+import { apiAuthFetch, apiFetch } from "@/core/api/apiClient";
 import type {
   CitaTaquilla,
   DocumentoSolicitud,
@@ -63,9 +63,8 @@ export async function descargarDocumentoSeguro(
   nombreArchivo = "documento.pdf"
 ): Promise<void> {
   const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
-  const token = obtenerTokenAcceso();
   const res = await fetch(`${apiBase}/tramites/documentos/${documentoId}/descargar/`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: "include",
   });
 
   if (!res.ok) {
