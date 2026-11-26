@@ -1,17 +1,32 @@
 from typing import Any
 from rest_framework import serializers
-from apps.users.models import Perfil, TipoDocumento
+from apps.users.models import Perfil, RolFuncionario, TipoDocumentoIdentidad
 
 
 class TipoDocumentoSerializer(serializers.ModelSerializer):
     class Meta:
-        model = TipoDocumento
-        fields = ["id", "codigo", "nombre"]
+        model = TipoDocumentoIdentidad
+        fields = ["id", "codigo", "nombre", "regex_validacion", "aplica_a"]
+
+
+class RolFuncionarioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RolFuncionario
+        fields = [
+            "id",
+            "codigo",
+            "nombre",
+            "descripcion",
+            "puede_aprobar_docs",
+            "puede_emitir_resolucion",
+            "puede_versionar_tramites",
+        ]
 
 
 class DireccionInputSerializer(serializers.Serializer):
     parroquia_id = serializers.UUIDField()
     detalle = serializers.CharField(max_length=255)
+    punto_referencia = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
 
 
 class IniciarRegistroSerializer(serializers.Serializer):
@@ -19,7 +34,8 @@ class IniciarRegistroSerializer(serializers.Serializer):
     password = serializers.CharField(min_length=8, write_only=True)
     tipo_persona = serializers.ChoiceField(choices=Perfil.TipoPersona.choices)
     tipo_documento_id = serializers.UUIDField()
-    numero_documento = serializers.RegexField(regex=r"^\d{6,15}$")
+    numero_documento = serializers.CharField(max_length=20)
+    telefono = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
 
     nombres = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     apellidos = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")

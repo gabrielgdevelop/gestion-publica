@@ -1,27 +1,40 @@
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.core.services.auditoria import registrar_auditoria
 from apps.core.throttles import AuthBurstThrottle
-from apps.users.selectors.usuario_selectors import listar_tipos_documento_activos
+from apps.users.selectors.usuario_selectors import (
+    listar_roles_funcionario,
+    listar_tipos_documento_activos,
+    obtener_perfil_por_user,
+)
 from apps.users.serializers.auth_serializers import (
     ConfirmarRegistroSerializer,
     IniciarRegistroSerializer,
     LoginEmailSerializer,
+    RolFuncionarioSerializer,
     TipoDocumentoSerializer,
 )
 from apps.users.services.login import autenticar_por_correo
 from apps.users.services.registro import confirmar_registro_otp, iniciar_registro_otp
+from apps.users.services.sesion import serializar_usuario_sesion
 
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def get_tipos_documento(request: Request) -> Response:
-    tipos = listar_tipos_documento_activos()
+    tipo_persona = request.query_params.get("tipo_persona")
+    tipos = listar_tipos_documento_activos(tipo_persona=tipo_persona)
     return Response(TipoDocumentoSerializer(tipos, many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_roles_funcionario(request: Request) -> Response:
+    return Response(RolFuncionarioSerializer(listar_roles_funcionario(), many=True).data)
 
 
 @api_view(["POST"])
@@ -60,3 +73,12 @@ def post_login(request: Request) -> Response:
     payload = autenticar_por_correo(email=data["email"], password=data["password"])
     registrar_auditoria(request, "LOGIN_EXITOSO", "Perfil", entidad_id=payload["usuario"]["uuid"])
     return Response(payload)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_mi_sesion(request: Request) -> Response:
+    perfil = obtener_perfil_por_user(request.user)
+    if not perfil:
+        return Response({"detail": "Perfil no encontrado."}, status=status.HTTP_404_NOT_FOUND)
+    return Response({"usuario": serializar_usuario_sesion(request.user, perfil)})
