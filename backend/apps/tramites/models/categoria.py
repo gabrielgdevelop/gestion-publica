@@ -3,7 +3,9 @@ from apps.core.models import TimeStampedUUIDModel
 
 
 class CategoriaTramite(TimeStampedUUIDModel):
-    nombre = models.CharField(max_length=60, unique=True)
+    nombre = models.CharField(max_length=80, unique=True)
+    slug = models.SlugField(max_length=90, unique=True)
+    icono = models.CharField(max_length=60, blank=True, default="")
 
     class Meta:
         db_table = "categorias_tramite"
