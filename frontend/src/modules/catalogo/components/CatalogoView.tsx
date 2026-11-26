@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowRight, Building2, Sparkles, UserCheck, LogOut } from "lucide-react";
+import { Search, ArrowRight, Building2, Home, Clock } from "lucide-react";
+import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import type { CategoriaTramite, TramiteResumen } from "../types/catalogo.types";
@@ -11,17 +12,19 @@ const CATEGORIAS: ("Todas" | CategoriaTramite)[] = [
   "Todas",
   "Identidad",
   "Tributario",
+  "Inmobiliario",
   "Registros",
-  "Salud",
   "Vivienda",
+  "Salud",
 ];
 
 const SUGERENCIAS_RAPIDAS = [
   "Renovar cédula",
+  "Compra-Venta Inmueble",
+  "Cédula Catastral",
   "Actualizar RIF",
-  "Registrar título",
   "SAIME",
-  "SAREN",
+  "REG_INMOB",
 ];
 
 interface CatalogoViewProps {
@@ -37,14 +40,10 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   const [busquedaPendiente, setBusquedaPendiente] = useState("");
 
   useEffect(() => {
-    const guardado = localStorage.getItem("usuario_sesion");
-    if (guardado) {
-      try {
-        setUsuario(JSON.parse(guardado));
-      } catch {
-        localStorage.removeItem("usuario_sesion");
-      }
-    }
+    const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
+    sincronizar();
+    window.addEventListener(SESION_EVENTO, sincronizar);
+    return () => window.removeEventListener(SESION_EVENTO, sincronizar);
   }, []);
 
   const handleIntentarBuscar = (valor: string) => {
@@ -56,14 +55,6 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
     setBusqueda(valor);
   };
 
-  const handleCerrarSesion = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("usuario_sesion");
-    setUsuario(null);
-    setBusqueda("");
-  };
-
   const tramitesFiltrados = tramitesIniciales.filter((t) => {
     const q = busqueda.trim().toLowerCase();
     const coincideTexto =
@@ -71,7 +62,8 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
       t.titulo.toLowerCase().includes(q) ||
       t.descripcionCorta.toLowerCase().includes(q) ||
       t.institucion.siglas.toLowerCase().includes(q) ||
-      t.institucion.nombre.toLowerCase().includes(q);
+      t.institucion.nombre.toLowerCase().includes(q) ||
+      t.categoria.toLowerCase().includes(q);
     const coincideCat = categoriaActiva === "Todas" || t.categoria === categoriaActiva;
     return coincideTexto && coincideCat;
   });
@@ -81,13 +73,12 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
       {/* Hero estilo Claude */}
       <section className="relative mx-auto max-w-4xl overflow-hidden px-4 pb-12 pt-16 text-center sm:px-6 sm:pt-24">
         <div className="animate-fade-up">
-
           <h1 className="mx-auto max-w-2xl text-4xl font-bold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.12]">
             ¿Qué trámite necesitas resolver hoy?
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Cuéntanos qué buscas. Identificamos tu caso exacto y validamos con el Estado qué documentos ya no tienes que llevar en físico.
+            Desde renovar tu cédula hasta protocolizar un inmueble. Identificamos tu caso exacto y validamos con el Estado qué recaudos ya no tienes que llevar en físico.
           </p>
         </div>
 
@@ -105,7 +96,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 type="text"
                 value={busqueda}
                 onChange={(e) => handleIntentarBuscar(e.target.value)}
-                placeholder="Escribe el trámite o ente... ej. «Renovar mi cédula» o «RIF»"
+                placeholder="Escribe el trámite o ente... ej. «Compra-Venta Inmueble», «Catastro» o «RIF»"
                 className="w-full bg-transparent px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:py-3.5 sm:text-lg"
               />
               {busqueda && (
@@ -136,7 +127,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
         </div>
       </section>
 
-      {/* Catálogo Unificado minimalista */}
+      {/* Catálogo Unificado */}
       <main className="animate-fade-up mx-auto max-w-6xl px-4 pt-4 sm:px-6 lg:px-8" style={{ animationDelay: "160ms" }}>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -167,7 +158,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
               No encontramos trámites para «{busqueda}»
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Prueba buscando por institución (SAIME, SENIAT, SAREN) o selecciona «Todas».
+              Prueba buscando por institución (SAIME, SENIAT, REG_INMOB, CATASTRO_CARONI) o selecciona «Todas».
             </p>
           </div>
         ) : (
@@ -179,14 +170,22 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg hover:shadow-slate-200/70"
               >
                 <div>
-                  <div className="mb-4 flex items-center justify-between">
+                  <div className="mb-4 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-[#0F294A] transition-colors group-hover:bg-blue-50">
                       <Building2 className="h-3.5 w-3.5 text-slate-500 group-hover:text-[#2563EB]" />
                       {tramite.institucion.siglas}
                     </span>
-                    <span className="text-xs font-medium text-slate-400">
-                      {tramite.categoria}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {tramite.requiere_inmueble && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                          <Home className="h-3 w-3" />
+                          Inmueble
+                        </span>
+                      )}
+                      <span className="text-xs font-medium text-slate-400">
+                        {tramite.categoria}
+                      </span>
+                    </div>
                   </div>
 
                   <h2 className="text-lg font-bold tracking-tight text-[#0F294A] transition-colors group-hover:text-[#2563EB]">
@@ -195,6 +194,18 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
                     {tramite.descripcionCorta}
                   </p>
+
+                  {tramite.tiempo_estimado && (
+                    <div className="mt-4 flex items-center gap-3 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-slate-400" />
+                        {tramite.tiempo_estimado}
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-400">
+                        {tramite.version}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-[#2563EB]">

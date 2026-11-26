@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X, ArrowRight, ArrowLeft, Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
+import { guardarSesion } from "@/core/api/apiClient";
 import {
   obtenerTiposDocumento,
   obtenerEstados,
@@ -163,9 +164,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
     setEnviando(true);
     try {
       const res = await confirmarRegistroCiudadano(email.trim().toLowerCase(), codigo);
-      localStorage.setItem("access_token", res.access);
-      localStorage.setItem("refresh_token", res.refresh);
-      localStorage.setItem("usuario_sesion", JSON.stringify(res.usuario));
+      guardarSesion(res.access, res.refresh, res.usuario);
       onAutenticado(res.usuario);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Código incorrecto o expirado.");
@@ -180,9 +179,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
     setEnviando(true);
     try {
       const res = await iniciarSesionPorCorreo(emailLogin.trim().toLowerCase(), passwordLogin);
-      localStorage.setItem("access_token", res.access);
-      localStorage.setItem("refresh_token", res.refresh);
-      localStorage.setItem("usuario_sesion", JSON.stringify(res.usuario));
+      guardarSesion(res.access, res.refresh, res.usuario);
       onAutenticado(res.usuario);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Correo o contraseña incorrectos.");

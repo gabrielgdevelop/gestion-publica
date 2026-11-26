@@ -1,13 +1,16 @@
-import { apiFetch } from "@/core/api/apiClient";
+import { apiAuthFetch, apiFetch } from "@/core/api/apiClient";
 import type {
   AuthResponse,
   IniciarRegistroPayload,
   TipoDocumento,
+  TipoPersona,
   UbicacionItem,
+  UsuarioSesion,
 } from "../types/auth.types";
 
-export function obtenerTiposDocumento(): Promise<TipoDocumento[]> {
-  return apiFetch<TipoDocumento[]>("/auth/tipos-documento/");
+export function obtenerTiposDocumento(tipoPersona?: TipoPersona): Promise<TipoDocumento[]> {
+  const qs = tipoPersona ? `?tipo_persona=${tipoPersona}` : "";
+  return apiFetch<TipoDocumento[]>(`/auth/tipos-documento/${qs}`);
 }
 
 export function obtenerEstados(): Promise<UbicacionItem[]> {
@@ -49,4 +52,8 @@ export function iniciarSesionPorCorreo(
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
+}
+
+export function obtenerMiSesion(): Promise<{ usuario: UsuarioSesion }> {
+  return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/me/");
 }
