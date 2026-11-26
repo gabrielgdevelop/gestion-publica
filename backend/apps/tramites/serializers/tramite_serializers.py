@@ -47,7 +47,6 @@ class TramiteResumenSerializer(serializers.ModelSerializer):
             "institucion",
             "tiempo_estimado",
             "costo_base",
-            "requiere_inmueble",
             "requiere_cita",
             "version",
         ]
@@ -94,7 +93,6 @@ class TramiteDetalleSerializer(serializers.ModelSerializer):
             "costo_base",
             "vigencia",
             "canal",
-            "requiere_inmueble",
             "requiere_cita",
             "version",
             "reglas",

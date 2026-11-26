@@ -7,7 +7,6 @@ from apps.tramites.models import (
     EstadoDocumento,
     EstadoSolicitud,
     HistorialEstadosSolicitud,
-    Inmueble,
     OpcionRegla,
     ReglaCondicional,
     Requisito,
@@ -37,8 +36,8 @@ class RequisitoAdmin(admin.ModelAdmin):
 
 @admin.register(TipoTramite)
 class TipoTramiteAdmin(admin.ModelAdmin):
-    list_display = ("titulo", "institucion", "categoria", "version", "requiere_inmueble", "requiere_cita", "activo")
-    list_filter = ("institucion", "categoria", "requiere_inmueble", "activo")
+    list_display = ("titulo", "institucion", "categoria", "version", "requiere_cita", "activo")
+    list_filter = ("institucion", "categoria", "activo")
     search_fields = ("titulo", "slug")
 
 
@@ -75,11 +74,7 @@ class EstadoDocumentoAdmin(admin.ModelAdmin):
     list_display = ("codigo", "nombre")
 
 
-@admin.register(Inmueble)
-class InmuebleAdmin(admin.ModelAdmin):
-    list_display = ("tipo_inmueble", "ficha_catastral", "matricula_registral", "propietario_perfil")
-    list_filter = ("tipo_inmueble",)
-    search_fields = ("ficha_catastral", "matricula_registral")
+# [FASE 2] InmuebleAdmin comentado temporalmente en modelo base SAIME/SAREN/SENIAT
 
 
 @admin.register(SolicitudTramite)

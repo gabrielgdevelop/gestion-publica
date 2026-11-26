@@ -1,22 +1,12 @@
 from .base import BaseAdapter
-from .inmobiliarios import (
-    BanavihAdapter,
-    CatastroMunicipalAdapter,
-    IntuAdapter,
-    RegistroInmobiliarioAdapter,
-)
-from .nacionales import MppsAdapter, SaimeAdapter, SarenAdapter, SeniatAdapter
+from .nacionales import SaimeAdapter, SarenAdapter, SeniatAdapter
 
+# Modelo Base: SAIME, SAREN y SENIAT activos.
+# [FASE 2] Adaptadores inmobiliarios comentados temporalmente hasta definir nomenclatura oficial.
 _ADAPTADORES: dict[str, BaseAdapter] = {
     "SAIME": SaimeAdapter(),
     "SENIAT": SeniatAdapter(),
     "SAREN": SarenAdapter(),
-    "MPPS": MppsAdapter(),
-    "REG_INMOB": RegistroInmobiliarioAdapter(),
-    "CATASTRO_CARONI": CatastroMunicipalAdapter(),
-    "CATASTRO_MUNICIPAL": CatastroMunicipalAdapter(),
-    "BANAVIH": BanavihAdapter(),
-    "INTU": IntuAdapter(),
 }
 
 

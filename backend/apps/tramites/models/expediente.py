@@ -5,7 +5,7 @@ from apps.core.models import TimeStampedUUIDModel
 from apps.instituciones.models import Institucion, Sede
 from apps.users.models import Perfil
 from .estado import EstadoDocumento, EstadoSolicitud
-from .inmueble import Inmueble
+# from .inmueble import Inmueble  # [FASE 2]
 from .recaudo import Requisito
 from .tramite import TipoTramite
 
@@ -40,13 +40,7 @@ class SolicitudTramite(TimeStampedUUIDModel):
         blank=True,
         related_name="solicitudes",
     )
-    inmueble = models.ForeignKey(
-        Inmueble,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="solicitudes",
-    )
+    # inmueble = models.ForeignKey(Inmueble, on_delete=models.PROTECT, null=True, blank=True, related_name="solicitudes")  # [FASE 2]
     respuestas_reglas = models.JSONField(default=dict)
     qr_token_hash = models.CharField(max_length=64, unique=True)
 

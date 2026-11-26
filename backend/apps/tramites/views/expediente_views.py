@@ -64,7 +64,6 @@ def post_crear_solicitud(request: Request, slug: str) -> Response:
         tramite,
         respuestas_reglas=data.get("respuestas_reglas", {}),
         sede_asignada_id=str(data["sede_asignada_id"]) if data.get("sede_asignada_id") else None,
-        inmueble_id=str(data["inmueble_id"]) if data.get("inmueble_id") else None,
     )
     solicitud_completa = obtener_solicitud_por_id(str(solicitud.id))
 

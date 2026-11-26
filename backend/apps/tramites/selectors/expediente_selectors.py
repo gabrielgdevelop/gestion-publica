@@ -13,7 +13,6 @@ def _base_solicitud_qs() -> QuerySet[SolicitudTramite]:
         "tipo_tramite__categoria",
         "estado_actual",
         "sede_asignada__direccion__parroquia__municipio__estado",
-        "inmueble__direccion__parroquia__municipio__estado",
         "cita_taquilla__sede__direccion__parroquia__municipio__estado",
         "cita_taquilla__atendido_por_perfil",
     ).prefetch_related(

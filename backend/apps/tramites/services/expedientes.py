@@ -17,7 +17,6 @@ from apps.tramites.models import (
     DocumentoSolicitud,
     EstadoDocumento,
     HistorialEstadosSolicitud,
-    Inmueble,
     SolicitudTramite,
     TipoTramite,
 )
@@ -53,22 +52,8 @@ def crear_solicitud_tramite(
     *,
     respuestas_reglas: dict[str, Any] | None = None,
     sede_asignada_id: str | None = None,
-    inmueble_id: str | None = None,
 ) -> SolicitudTramite:
     respuestas = respuestas_reglas or {}
-
-    inmueble: Inmueble | None = None
-    if tramite.requiere_inmueble:
-        if not inmueble_id:
-            raise ValidationError(
-                {"detail": "Este trámite requiere asociar un inmueble registrado."}
-            )
-        try:
-            inmueble = Inmueble.objects.get(id=inmueble_id, propietario_perfil=perfil)
-        except Inmueble.DoesNotExist:
-            raise ValidationError({"detail": "El inmueble indicado no pertenece al solicitante."})
-    elif inmueble_id:
-        inmueble = Inmueble.objects.filter(id=inmueble_id, propietario_perfil=perfil).first()
 
     sede: Sede | None = None
     if sede_asignada_id:
@@ -92,7 +77,6 @@ def crear_solicitud_tramite(
         version_tramite=tramite.version,
         estado_actual=estado_borrador,
         sede_asignada=sede,
-        inmueble=inmueble,
         respuestas_reglas=respuestas,
         qr_token_hash=qr_hash,
     )

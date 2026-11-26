@@ -11,7 +11,6 @@ from apps.interoperabilidad.services.cruce_estatal import (
     ejecutar_cruce_once_only_solicitud,
 )
 from apps.tramites.selectors.expediente_selectors import obtener_solicitud_por_id
-from apps.tramites.selectors.inmueble_selectors import obtener_inmueble_de_perfil
 
 
 @api_view(["POST"])
@@ -26,12 +25,7 @@ def post_consultar_ente(request: Request) -> Response:
     if not ente_siglas:
         return Response({"detail": "Debes indicar ente_siglas."}, status=status.HTTP_400_BAD_REQUEST)
 
-    inmueble = None
-    inmueble_id = request.data.get("inmueble_id")
-    if inmueble_id:
-        inmueble = obtener_inmueble_de_perfil(str(inmueble_id), perfil)
-
-    respuesta = consultar_ente_individual(ente_siglas, perfil, inmueble=inmueble)
+    respuesta = consultar_ente_individual(ente_siglas, perfil)
     registrar_auditoria(
         request,
         "INTEROPERABILIDAD_CONSULTA_ENTE",

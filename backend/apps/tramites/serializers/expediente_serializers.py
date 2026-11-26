@@ -6,7 +6,6 @@ from apps.tramites.models import (
     HistorialEstadosSolicitud,
     SolicitudTramite,
 )
-from .inmueble_serializers import InmuebleSerializer
 from .tramite_serializers import EstadoDocumentoSerializer, EstadoSolicitudSerializer
 
 
@@ -100,7 +99,6 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
     solicitante = serializers.SerializerMethodField()
     estado_actual = EstadoSolicitudSerializer(read_only=True)
     sede_asignada = SedeSerializer(read_only=True)
-    inmueble = InmuebleSerializer(read_only=True)
     documentos = DocumentoSolicitudSerializer(many=True, read_only=True)
     historial_estados = HistorialEstadoSerializer(many=True, read_only=True)
     cita_taquilla = serializers.SerializerMethodField()
@@ -119,7 +117,6 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             "solicitante",
             "estado_actual",
             "sede_asignada",
-            "inmueble",
             "respuestas_reglas",
             "documentos",
             "historial_estados",
@@ -145,7 +142,6 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
 class CrearSolicitudSerializer(serializers.Serializer):
     respuestas_reglas = serializers.DictField(child=serializers.CharField(), required=False, default=dict)
     sede_asignada_id = serializers.UUIDField(required=False, allow_null=True)
-    inmueble_id = serializers.UUIDField(required=False, allow_null=True)
 
 
 class AgendarCitaSerializer(serializers.Serializer):

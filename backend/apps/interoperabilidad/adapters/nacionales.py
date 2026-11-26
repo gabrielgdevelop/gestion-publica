@@ -2,7 +2,6 @@ import hashlib
 from datetime import date, timedelta
 from typing import Any
 
-from apps.tramites.models import Inmueble
 from apps.users.models import Perfil
 from .base import BaseAdapter, ResultadoInteroperabilidad
 
@@ -19,7 +18,6 @@ class SaimeAdapter(BaseAdapter):
         self,
         perfil: Perfil,
         *,
-        inmueble: Inmueble | None = None,
         extra: dict[str, Any] | None = None,
     ) -> ResultadoInteroperabilidad:
         hoy = date.today()
@@ -56,7 +54,6 @@ class SeniatAdapter(BaseAdapter):
         self,
         perfil: Perfil,
         *,
-        inmueble: Inmueble | None = None,
         extra: dict[str, Any] | None = None,
     ) -> ResultadoInteroperabilidad:
         hoy = date.today()
@@ -85,7 +82,6 @@ class SarenAdapter(BaseAdapter):
         self,
         perfil: Perfil,
         *,
-        inmueble: Inmueble | None = None,
         extra: dict[str, Any] | None = None,
     ) -> ResultadoInteroperabilidad:
         hoy = date.today()
@@ -101,32 +97,5 @@ class SarenAdapter(BaseAdapter):
                 "titular": perfil.nombre_mostrar,
                 "documento": perfil.documento_formateado,
                 "estado_registral": "CONFORME",
-            },
-        )
-
-
-class MppsAdapter(BaseAdapter):
-    siglas = "MPPS"
-
-    def consultar(
-        self,
-        perfil: Perfil,
-        *,
-        inmueble: Inmueble | None = None,
-        extra: dict[str, Any] | None = None,
-    ) -> ResultadoInteroperabilidad:
-        hoy = date.today()
-        return ResultadoInteroperabilidad(
-            ente_siglas=self.siglas,
-            verificado=True,
-            vigente=True,
-            codigo_verificacion=_codigo_traza("MPPS", perfil.documento_formateado),
-            mensaje="Registro sanitario y esquema de vacunación validados en red MPPS.",
-            fecha_emision=hoy - timedelta(days=15),
-            fecha_vencimiento=hoy + timedelta(days=350),
-            datos={
-                "ciudadano": perfil.nombre_mostrar,
-                "documento": perfil.documento_formateado,
-                "certificado_sanitario": "VIGENTE",
             },
         )
