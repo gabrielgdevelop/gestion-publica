@@ -14,7 +14,7 @@ from apps.users.selectors.usuario_selectors import existe_correo, existe_documen
 from .sesion import construir_payload_sesion
 
 
-def iniciar_registro_otp(datos: dict[str, Any]) -> str:
+def iniciar_registro_otp(datos: dict[str, Any]) -> dict[str, Any]:
     email = datos["email"].strip().lower()
     numero_doc = datos["numero_documento"].strip()
     tipo_persona = datos["tipo_persona"]
@@ -64,18 +64,34 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
         timeout=600,
     )
 
-    send_mail(
-        subject="Código de verificación · TrámitesVE",
-        message=f"Tu código de verificación es: {codigo}. Expira en 10 minutos.",
-        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@tramites.gob.ve"),
-        recipient_list=[email],
-        fail_silently=True,
-    )
+    smtp_activo = bool(getattr(settings, "EMAIL_HOST", ""))
+    try:
+        send_mail(
+            subject="Código de verificación · TrámitesVE",
+            message=(
+                f"Hola,\n\nTu código de verificación para TrámitesVE es: {codigo}\n"
+                "Expira en 10 minutos. Si no solicitaste este registro, ignora este mensaje."
+            ),
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@tramites.gob.ve"),
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except Exception as exc:
+        if smtp_activo:
+            raise ValidationError(
+                {"detail": f"No pudimos enviar el correo de verificación ({exc}). Verifica tu configuración SMTP."}
+            )
 
     if settings.DEBUG:
-        print(f"\n[OTP {email}] -> {codigo}\n")
+        print(f"\n[TrámitesVE · OTP {email}] -> {codigo}\n", flush=True)
 
-    return email
+    resultado: dict[str, Any] = {
+        "email": email,
+        "enviado_por_correo": smtp_activo,
+    }
+    if settings.DEBUG and not smtp_activo:
+        resultado["codigo_verificacion_local"] = codigo
+    return resultado
 
 
 def confirmar_registro_otp(email: str, codigo: str) -> dict[str, Any]:
