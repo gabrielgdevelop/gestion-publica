@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
@@ -14,6 +15,9 @@ class ModeloBaseTramitesVETest(TestCase):
     def setUpTestData(cls) -> None:
         call_command("seed_data")
         call_command("seed_data")
+
+    def setUp(self) -> None:
+        cache.clear()
 
     def _login(self, email: str) -> tuple[APIClient, dict]:
         client = APIClient()
