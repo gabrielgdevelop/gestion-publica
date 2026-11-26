@@ -71,11 +71,6 @@ function NavbarContenido() {
           </Link>
 
           <nav className="flex items-center gap-1.5 sm:gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Interoperabilidad activa
-            </span>
-
             <Link href="/" className={navLinkClass(pathname === "/")}>
               Catálogo
             </Link>

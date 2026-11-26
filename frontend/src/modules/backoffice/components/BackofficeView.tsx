@@ -5,6 +5,7 @@ import {
   AlertCircle,
   Building2,
   CheckCircle2,
+  Download,
   FileCheck2,
   GitBranch,
   History,
@@ -22,6 +23,7 @@ import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import { obtenerTramites } from "@/modules/catalogo/services/catalogo.service";
 import type { TramiteResumen } from "@/modules/catalogo/types/catalogo.types";
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
+import { descargarDocumentoSeguro } from "@/modules/prevalidacion/services/expedientes.service";
 import {
   cambiarEstadoExpedienteBackoffice,
   listarSolicitudesBackoffice,
@@ -523,10 +525,29 @@ export function BackofficeView() {
                                   {doc.requisito_nombre}
                                 </p>
                                 {doc.nombre_original && (
-                                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-600">
-                                    <FileCheck2 className="h-3.5 w-3.5 text-blue-600" />
-                                    {doc.nombre_original}
-                                  </p>
+                                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                                    <span className="flex items-center gap-1 text-[11px] text-slate-600">
+                                      <FileCheck2 className="h-3.5 w-3.5 text-blue-600" />
+                                      {doc.nombre_original}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        descargarDocumentoSeguro(doc.id, doc.nombre_original).catch(
+                                          (err: unknown) =>
+                                            setError(
+                                              err instanceof Error
+                                                ? err.message
+                                                : "Error descargando recaudo."
+                                            )
+                                        )
+                                      }
+                                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0F294A] hover:bg-slate-50"
+                                    >
+                                      <Download className="h-3 w-3 text-[#2563EB]" />
+                                      Ver / Descargar seguro
+                                    </button>
+                                  </div>
                                 )}
                                 {doc.sha256_hash && (
                                   <p className="mt-0.5 font-mono text-[10px] text-slate-400 break-all">

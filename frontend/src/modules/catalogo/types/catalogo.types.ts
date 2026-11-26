@@ -1,10 +1,4 @@
-export type CategoriaTramite =
-  | "Identidad"
-  | "Tributario"
-  | "Registros"
-  | "Inmobiliario"
-  | "Vivienda"
-  | "Salud";
+export type CategoriaTramite = "Identidad" | "Tributario" | "Registros";
 
 export interface TipoEntidadResumen {
   id: string;
@@ -30,7 +24,6 @@ export interface TramiteResumen {
   institucion: Institucion;
   tiempo_estimado?: string;
   costo_base?: string;
-  requiere_inmueble?: boolean;
   requiere_cita?: boolean;
   version: string;
 }

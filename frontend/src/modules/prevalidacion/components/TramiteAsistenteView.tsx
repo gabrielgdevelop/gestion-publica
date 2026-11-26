@@ -37,7 +37,7 @@ import {
   subirDocumentoSolicitud,
 } from "../services/expedientes.service";
 import type { SolicitudTramite } from "../types/expediente.types";
-import { InmuebleSelector } from "./InmuebleSelector";
+// import { InmuebleSelector } from "./InmuebleSelector"; // [FASE 2] Comentado temporalmente en modelo base SAIME/SAREN/SENIAT
 
 interface TramiteAsistenteViewProps {
   slug: string;
@@ -55,7 +55,6 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   const [respuestas, setRespuestas] = useState<Record<string, string>>({});
   const [evaluacion, setEvaluacion] = useState<EvaluacionCasoResponse | null>(null);
   const [evaluando, setEvaluando] = useState(false);
-  const [inmuebleId, setInmuebleId] = useState("");
 
   const [solicitud, setSolicitud] = useState<SolicitudTramite | null>(null);
   const [cruce, setCruce] = useState<ResumenCruceOnceOnly | null>(null);
@@ -104,17 +103,12 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
       setMostrarAuth(true);
       return;
     }
-    if (tramite.requiere_inmueble && !inmuebleId) {
-      setError("Selecciona o registra el inmueble antes de continuar.");
-      return;
-    }
 
     setError(null);
     setProcesandoPaso(true);
     try {
       const nuevaSolicitud = await crearSolicitudTramite(tramite.slug, {
         respuestas_reglas: respuestas,
-        inmueble_id: tramite.requiere_inmueble ? inmuebleId : null,
       });
       setSolicitud(nuevaSolicitud);
       setPaso(2);
@@ -336,14 +330,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
               </div>
             )}
 
-            {tramite.requiere_inmueble && (
-              <InmuebleSelector
-                autenticado={Boolean(usuario)}
-                inmuebleIdSeleccionado={inmuebleId}
-                onSeleccionar={setInmuebleId}
-                onSolicitarLogin={() => setMostrarAuth(true)}
-              />
-            )}
+            {/* [FASE 2] InmuebleSelector comentado temporalmente en modelo base SAIME/SAREN/SENIAT */}
 
             <button
               type="button"
