@@ -1,4 +1,4 @@
-import { apiAuthFetch, apiFetch } from "@/core/api/apiClient";
+import { apiAuthFetch, apiFetch, obtenerTokenAcceso } from "@/core/api/apiClient";
 import type {
   CitaTaquilla,
   DocumentoSolicitud,
@@ -56,4 +56,30 @@ export function verificarQrPublico(identificador: string): Promise<VerificacionQ
   return apiFetch<VerificacionQrPublica>(
     `/tramites/verificar/${encodeURIComponent(identificador)}/`
   );
+}
+
+export async function descargarDocumentoSeguro(
+  documentoId: string,
+  nombreArchivo = "documento.pdf"
+): Promise<void> {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+  const token = obtenerTokenAcceso();
+  const res = await fetch(`${apiBase}/tramites/documentos/${documentoId}/descargar/`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "No se pudo descargar el documento de forma segura.");
+  }
+
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombreArchivo;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
 }

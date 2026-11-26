@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowRight, Building2, Home, Clock } from "lucide-react";
+import { Search, ArrowRight, Building2, Clock } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
@@ -12,19 +12,16 @@ const CATEGORIAS: ("Todas" | CategoriaTramite)[] = [
   "Todas",
   "Identidad",
   "Tributario",
-  "Inmobiliario",
   "Registros",
-  "Vivienda",
-  "Salud",
 ];
 
 const SUGERENCIAS_RAPIDAS = [
   "Renovar cédula",
-  "Compra-Venta Inmueble",
-  "Cédula Catastral",
+  "Pasaporte SAIME",
   "Actualizar RIF",
-  "SAIME",
-  "REG_INMOB",
+  "Solvencia SENIAT",
+  "Título SAREN",
+  "Acta Mercantil",
 ];
 
 interface CatalogoViewProps {
@@ -70,7 +67,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
 
   return (
     <div className="pb-20">
-      {/* Hero estilo Claude */}
+      {/* Hero buscador */}
       <section className="relative mx-auto max-w-4xl overflow-hidden px-4 pb-12 pt-16 text-center sm:px-6 sm:pt-24">
         <div className="animate-fade-up">
           <h1 className="mx-auto max-w-2xl text-4xl font-bold tracking-tight text-[#0F294A] sm:text-5xl sm:leading-[1.12]">
@@ -78,7 +75,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Desde renovar tu cédula hasta protocolizar un inmueble. Identificamos tu caso exacto y validamos con el Estado qué recaudos ya no tienes que llevar en físico.
+            Conoce exactamente por dónde pasa tu documentación, carga tus recaudos de forma segura ante SAIME, SAREN o SENIAT y sigue cada etapa hasta su entrega.
           </p>
         </div>
 
@@ -96,7 +93,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 type="text"
                 value={busqueda}
                 onChange={(e) => handleIntentarBuscar(e.target.value)}
-                placeholder="Escribe el trámite o ente... ej. «Compra-Venta Inmueble», «Catastro» o «RIF»"
+                placeholder="Escribe el trámite o ente... ej. «Renovar cédula», «RIF» o «SAREN»"
                 className="w-full bg-transparent px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:py-3.5 sm:text-lg"
               />
               {busqueda && (
@@ -158,7 +155,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
               No encontramos trámites para «{busqueda}»
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Prueba buscando por institución (SAIME, SENIAT, REG_INMOB, CATASTRO_CARONI) o selecciona «Todas».
+              Prueba buscando por institución (SAIME, SENIAT, SAREN) o selecciona «Todas».
             </p>
           </div>
         ) : (
@@ -175,17 +172,9 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                       <Building2 className="h-3.5 w-3.5 text-slate-500 group-hover:text-[#2563EB]" />
                       {tramite.institucion.siglas}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {tramite.requiere_inmueble && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                          <Home className="h-3 w-3" />
-                          Inmueble
-                        </span>
-                      )}
-                      <span className="text-xs font-medium text-slate-400">
-                        {tramite.categoria}
-                      </span>
-                    </div>
+                    <span className="text-xs font-medium text-slate-400">
+                      {tramite.categoria}
+                    </span>
                   </div>
 
                   <h2 className="text-lg font-bold tracking-tight text-[#0F294A] transition-colors group-hover:text-[#2563EB]">
@@ -209,7 +198,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 </div>
 
                 <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-[#2563EB]">
-                  <span>Consultar mi caso</span>
+                  <span>Iniciar o consultar trámite</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1.5" />
                 </div>
               </Link>

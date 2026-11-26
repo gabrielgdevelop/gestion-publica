@@ -7,12 +7,11 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Download,
   FileCheck2,
   FileUp,
   History,
-  Home,
   Loader2,
-  MapPin,
   Plus,
 } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
@@ -27,6 +26,7 @@ import {
 import type { SedeInstitucion } from "@/modules/motor-reglas/types/reglas.types";
 import {
   agendarCitaTaquilla,
+  descargarDocumentoSeguro,
   obtenerDetalleSolicitud,
   obtenerMisSolicitudes,
   subirDocumentoSolicitud,
@@ -281,28 +281,7 @@ export function MiPanelView() {
                 institucionSiglas={activa.institucion}
               />
 
-              {activa.inmueble && (
-                <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-indigo-900">
-                    <Home className="h-4 w-4 text-indigo-600" />
-                    Inmueble vinculado ({activa.inmueble.tipo_inmueble.replaceAll("_", " ")})
-                  </div>
-                  <p className="mt-1 text-xs text-slate-700">
-                    Ficha catastral:{" "}
-                    <span className="font-mono font-semibold">
-                      {activa.inmueble.ficha_catastral || "En trámite"}
-                    </span>
-                    {activa.inmueble.matricula_registral && (
-                      <> · Matrícula: <span className="font-mono">{activa.inmueble.matricula_registral}</span></>
-                    )}
-                  </p>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {activa.inmueble.direccion.detalle}, {activa.inmueble.direccion.parroquia},{" "}
-                    {activa.inmueble.direccion.municipio} ({activa.inmueble.direccion.estado})
-                  </p>
-                </div>
-              )}
+              {/* [FASE 2] Bloque de inmueble comentado temporalmente en modelo base SAIME/SAREN/SENIAT */}
 
               {/* Agendamiento de Cita en Sede */}
               {(activa.cita_taquilla ||
@@ -408,8 +387,28 @@ export function MiPanelView() {
                           <EstadoBadge codigo={doc.estado.codigo} nombre={doc.estado.nombre} />
                         </div>
 
-                        {requiereCarga && !activa.estado_actual.es_estado_final && (
-                          <div className="mt-3">
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {doc.nombre_original && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                descargarDocumentoSeguro(doc.id, doc.nombre_original).catch(
+                                  (err: unknown) =>
+                                    setError(
+                                      err instanceof Error
+                                        ? err.message
+                                        : "Error en descarga segura."
+                                    )
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+                            >
+                              <Download className="h-3.5 w-3.5 text-[#2563EB]" />
+                              Descargar (SHA-256)
+                            </button>
+                          )}
+
+                          {requiereCarga && !activa.estado_actual.es_estado_final && (
                             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700">
                               {subiendoDocId === doc.requisito_id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -428,8 +427,8 @@ export function MiPanelView() {
                                 }
                               />
                             </label>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     );
                   })}
