@@ -4,9 +4,29 @@ from django.conf import settings
 from django.core.mail import send_mail
 
 
-def construir_html_otp(codigo: str, nombre: str = "") -> str:
+def construir_html_otp(
+    codigo: str,
+    nombre: str = "",
+    para_cambio_correo: bool = False,
+) -> str:
     saludo = f"Hola, {escape(nombre)}" if nombre.strip() else "Hola"
     codigo_espaciado = " ".join(escape(codigo))
+    titulo = (
+        "confirma el nuevo correo de tu cuenta"
+        if para_cambio_correo
+        else "confirma tu correo electrónico"
+    )
+    descripcion = (
+        "Ingresa este código de un solo uso para confirmar que tienes acceso al nuevo correo de tu cuenta TrámitesVE:"
+        if para_cambio_correo
+        else "Ingresa el siguiente código de un solo uso para activar tu cuenta y gestionar tus trámites en línea con SAIME, SAREN y SENIAT:"
+    )
+    aviso = (
+        "Si no solicitaste cambiar el correo, ignora este mensaje. Tu correo actual no cambiará sin este código."
+        if para_cambio_correo
+        else "Si no solicitaste crear una cuenta en TrámitesVE, puedes ignorar este mensaje."
+    )
+    asunto = "Confirmación de correo electrónico" if para_cambio_correo else "Verificación de cuenta"
     return f"""<!DOCTYPE html>
 <html lang="es">
   <head>
@@ -41,13 +61,13 @@ def construir_html_otp(codigo: str, nombre: str = "") -> str:
             <tr>
               <td style="padding:36px 32px 28px 32px;">
                 <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#2563EB;">
-                  Verificación de cuenta
+                  {asunto}
                 </p>
                 <h1 style="margin:8px 0 0 0;font-size:22px;line-height:1.25;font-weight:700;color:#0F294A;">
-                  {saludo}, confirma tu correo electrónico
+                  {saludo}, {titulo}
                 </h1>
                 <p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:#475569;">
-                  Ingresa el siguiente código de un solo uso para activar tu cuenta y gestionar tus trámites en línea con SAIME, SAREN y SENIAT:
+                  {descripcion}
                 </p>
 
                 <!-- Caja principal del código -->
@@ -68,7 +88,7 @@ def construir_html_otp(codigo: str, nombre: str = "") -> str:
                 </table>
 
                 <p style="margin:0;font-size:13px;line-height:1.6;color:#64748B;">
-                  Por tu seguridad, no compartas este código con nadie. Si no solicitaste crear una cuenta en TrámitesVE, puedes ignorar este mensaje.
+                  Por tu seguridad, no compartas este código con nadie. {aviso}
                 </p>
               </td>
             </tr>
@@ -90,18 +110,37 @@ def construir_html_otp(codigo: str, nombre: str = "") -> str:
 </html>"""
 
 
-def enviar_correo_otp(email: str, codigo: str, nombre: str = "") -> None:
+def enviar_correo_otp(
+    email: str,
+    codigo: str,
+    nombre: str = "",
+    para_cambio_correo: bool = False,
+) -> None:
     saludo = f"Hola, {nombre}" if nombre.strip() else "Hola"
+    proposito = (
+        "Tu código para confirmar el nuevo correo de tu cuenta TrámitesVE"
+        if para_cambio_correo
+        else "Tu código de verificación para TrámitesVE"
+    )
+    instrucciones = (
+        "Si no solicitaste cambiar el correo, ignora este mensaje. Tu correo actual no cambiará sin este código."
+        if para_cambio_correo
+        else "Si no solicitaste crear una cuenta, ignora este mensaje."
+    )
     texto_plano = (
         f"{saludo},\n\n"
-        f"Tu código de verificación para TrámitesVE es: {codigo}\n"
+        f"{proposito}: {codigo}\n"
         "Válido durante 10 minutos. No compartas este código con nadie.\n"
-        "Si no solicitaste este registro, ignora este mensaje."
+        f"{instrucciones}"
     )
     send_mail(
-        subject=f"{codigo} es tu código de verificación · TrámitesVE",
+        subject=f"{codigo} · {proposito}",
         message=texto_plano,
-        html_message=construir_html_otp(codigo, nombre=nombre),
+        html_message=construir_html_otp(
+            codigo,
+            nombre=nombre,
+            para_cambio_correo=para_cambio_correo,
+        ),
         from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@tramites.gob.ve"),
         recipient_list=[email],
         fail_silently=False,

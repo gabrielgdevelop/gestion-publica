@@ -5,8 +5,9 @@ import { AlertCircle, CheckCircle2, KeyRound, Loader2, LogOut, Mail } from "luci
 import { cerrarSesionServidor, establecerUsuarioSesion } from "@/core/api/apiClient";
 import { AUTH_INPUT_CLASS, AUTH_LABEL_CLASS } from "@/modules/auth/components/authFormStyles";
 import {
-  cambiarCorreoCuenta,
   cambiarPasswordCuenta,
+  confirmarCambioCorreoOtp,
+  iniciarCambioCorreoOtp,
 } from "@/modules/auth/services/auth.service";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 
@@ -21,6 +22,8 @@ export function CuentaSeguridadPanel({
 }: CuentaSeguridadPanelProps) {
   const [nuevoEmail, setNuevoEmail] = useState("");
   const [passCorreo, setPassCorreo] = useState("");
+  const [correoPendiente, setCorreoPendiente] = useState<string | null>(null);
+  const [codigoCorreo, setCodigoCorreo] = useState("");
   const [guardandoCorreo, setGuardandoCorreo] = useState(false);
   const [msgCorreo, setMsgCorreo] = useState<{ tipo: "ok" | "err"; texto: string } | null>(null);
 
@@ -30,24 +33,46 @@ export function CuentaSeguridadPanel({
   const [guardandoPass, setGuardandoPass] = useState(false);
   const [msgPass, setMsgPass] = useState<{ tipo: "ok" | "err"; texto: string } | null>(null);
 
-  const handleCambiarCorreo = async (e: React.FormEvent) => {
+  const handleIniciarCambioCorreo = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsgCorreo(null);
     setGuardandoCorreo(true);
     try {
-      const res = await cambiarCorreoCuenta({
+      const res = await iniciarCambioCorreoOtp({
         password_actual: passCorreo,
         nuevo_email: nuevoEmail.trim().toLowerCase(),
       });
-      establecerUsuarioSesion(res.usuario);
-      onUsuarioActualizado(res.usuario);
-      setNuevoEmail("");
-      setPassCorreo("");
-      setMsgCorreo({ tipo: "ok", texto: "Tu correo electrónico fue actualizado." });
+      setCorreoPendiente(res.nuevo_email);
+      setCodigoCorreo("");
+      setMsgCorreo({ tipo: "ok", texto: res.detail });
     } catch (err: unknown) {
       setMsgCorreo({
         tipo: "err",
-        texto: err instanceof Error ? err.message : "No se pudo actualizar el correo.",
+        texto: err instanceof Error ? err.message : "No se pudo enviar el código de verificación.",
+      });
+    } finally {
+      setGuardandoCorreo(false);
+    }
+  };
+
+  const handleConfirmarCambioCorreo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (codigoCorreo.length !== 6) return;
+    setMsgCorreo(null);
+    setGuardandoCorreo(true);
+    try {
+      const res = await confirmarCambioCorreoOtp(codigoCorreo);
+      establecerUsuarioSesion(res.usuario);
+      onUsuarioActualizado(res.usuario);
+      setCorreoPendiente(null);
+      setNuevoEmail("");
+      setPassCorreo("");
+      setCodigoCorreo("");
+      setMsgCorreo({ tipo: "ok", texto: "Tu correo electrónico fue verificado y actualizado." });
+    } catch (err: unknown) {
+      setMsgCorreo({
+        tipo: "err",
+        texto: err instanceof Error ? err.message : "Código incorrecto o expirado.",
       });
     } finally {
       setGuardandoCorreo(false);
@@ -86,17 +111,14 @@ export function CuentaSeguridadPanel({
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-[#0F294A]">Seguridad de la cuenta</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Actualiza tu correo de acceso, cambia tu contraseña o cierra tu sesión activa.
+          Actualiza tu correo de acceso con verificación por código, cambia tu contraseña o cierra tu sesión.
         </p>
       </div>
 
-      {/* Cambiar correo electrónico */}
-      <form
-        onSubmit={handleCambiarCorreo}
-        className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs"
-      >
+      {/* Cambiar correo con OTP */}
+      <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#2563EB]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
             <Mail className="h-4 w-4" />
           </div>
           <div>
@@ -124,46 +146,90 @@ export function CuentaSeguridadPanel({
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="seg-nuevo-email" className={AUTH_LABEL_CLASS}>
-              Nuevo correo electrónico
-            </label>
-            <input
-              id="seg-nuevo-email"
-              type="email"
-              required
-              value={nuevoEmail}
-              onChange={(e) => setNuevoEmail(e.target.value)}
-              placeholder="nuevo@correo.com"
-              className={AUTH_INPUT_CLASS}
-            />
-          </div>
-          <div>
-            <label htmlFor="seg-pass-correo" className={AUTH_LABEL_CLASS}>
-              Contraseña actual
-            </label>
-            <input
-              id="seg-pass-correo"
-              type="password"
-              required
-              value={passCorreo}
-              onChange={(e) => setPassCorreo(e.target.value)}
-              placeholder="Confirma tu contraseña"
-              className={AUTH_INPUT_CLASS}
-            />
-          </div>
-        </div>
+        {!correoPendiente ? (
+          <form onSubmit={handleIniciarCambioCorreo} className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="seg-nuevo-email" className={AUTH_LABEL_CLASS}>
+                  Nuevo correo electrónico
+                </label>
+                <input
+                  id="seg-nuevo-email"
+                  type="email"
+                  required
+                  value={nuevoEmail}
+                  onChange={(e) => setNuevoEmail(e.target.value)}
+                  placeholder="nuevo@correo.com"
+                  className={AUTH_INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label htmlFor="seg-pass-correo" className={AUTH_LABEL_CLASS}>
+                  Contraseña actual
+                </label>
+                <input
+                  id="seg-pass-correo"
+                  type="password"
+                  required
+                  value={passCorreo}
+                  onChange={(e) => setPassCorreo(e.target.value)}
+                  placeholder="Confirma tu contraseña"
+                  className={AUTH_INPUT_CLASS}
+                />
+              </div>
+            </div>
 
-        <button
-          type="submit"
-          disabled={guardandoCorreo}
-          className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.26)] transition hover:bg-blue-700 disabled:opacity-50"
-        >
-          {guardandoCorreo && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Actualizar correo
-        </button>
-      </form>
+            <button
+              type="submit"
+              disabled={guardandoCorreo}
+              className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.26)] transition hover:bg-blue-700 disabled:opacity-50"
+            >
+              {guardandoCorreo && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Enviar código al nuevo correo
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleConfirmarCambioCorreo} className="space-y-4">
+            <div className="max-w-xs">
+              <label htmlFor="seg-otp-correo" className={AUTH_LABEL_CLASS}>
+                Código de 6 dígitos enviado a {correoPendiente}
+              </label>
+              <input
+                id="seg-otp-correo"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                required
+                autoFocus
+                value={codigoCorreo}
+                onChange={(e) => setCodigoCorreo(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                className={`${AUTH_INPUT_CLASS} font-mono tracking-[0.25em]`}
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={guardandoCorreo || codigoCorreo.length !== 6}
+                className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+              >
+                {guardandoCorreo && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Confirmar nuevo correo
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCorreoPendiente(null);
+                  setMsgCorreo(null);
+                }}
+                className="rounded-full border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
 
       {/* Cambiar contraseña */}
       <form

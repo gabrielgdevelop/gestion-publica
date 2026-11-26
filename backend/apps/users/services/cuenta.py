@@ -1,10 +1,14 @@
+import secrets
+from smtplib import SMTPException
 from typing import Any
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from apps.users.models import Perfil
+from .correo_otp import enviar_correo_otp
 
 
 @transaction.atomic
@@ -34,8 +38,7 @@ def actualizar_datos_perfil(user: User, perfil: Perfil, datos: dict[str, Any]) -
     return perfil
 
 
-@transaction.atomic
-def cambiar_correo_cuenta(user: User, password_actual: str, nuevo_email: str) -> User:
+def iniciar_cambio_correo_otp(user: User, perfil: Perfil, password_actual: str, nuevo_email: str) -> str:
     if not user.check_password(password_actual):
         raise ValidationError({"detail": "La contraseña actual es incorrecta."})
 
@@ -46,8 +49,44 @@ def cambiar_correo_cuenta(user: User, password_actual: str, nuevo_email: str) ->
     if User.objects.filter(email__iexact=correo_limpio).exclude(id=user.id).exists():
         raise ValidationError({"detail": "Ese correo electrónico ya está asociado a otra cuenta."})
 
-    user.email = correo_limpio
+    codigo = f"{secrets.randbelow(1_000_000):06d}"
+    clave = f"cambio_correo_otp:{user.id}"
+    cache.set(
+        clave,
+        {"nuevo_email": correo_limpio, "codigo": codigo},
+        timeout=600,
+    )
+
+    try:
+        enviar_correo_otp(
+            correo_limpio,
+            codigo,
+            nombre=perfil.nombre_mostrar,
+            para_cambio_correo=True,
+        )
+    except (OSError, SMTPException) as exc:
+        cache.delete(clave)
+        raise ValidationError(
+            {"detail": "No pudimos enviar el código al nuevo correo. Intenta nuevamente."}
+        ) from exc
+
+    return correo_limpio
+
+
+@transaction.atomic
+def confirmar_cambio_correo_otp(user: User, codigo: str) -> User:
+    clave = f"cambio_correo_otp:{user.id}"
+    pendiente = cache.get(clave)
+    if not pendiente or pendiente["codigo"] != codigo.strip():
+        raise ValidationError({"detail": "Código incorrecto o expirado."})
+
+    nuevo_email = pendiente["nuevo_email"]
+    if User.objects.filter(email__iexact=nuevo_email).exclude(id=user.id).exists():
+        raise ValidationError({"detail": "Ese correo electrónico ya fue registrado por otra cuenta."})
+
+    user.email = nuevo_email
     user.save(update_fields=["email"])
+    cache.delete(clave)
     return user
 
 

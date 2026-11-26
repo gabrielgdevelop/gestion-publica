@@ -12,9 +12,10 @@ from apps.users.views.auth_views import (
     post_refresh_sesion,
 )
 from apps.users.views.cuenta_views import (
-    patch_cambiar_correo,
     patch_cambiar_password,
     patch_mi_perfil,
+    post_confirmar_cambio_correo,
+    post_iniciar_cambio_correo,
 )
 from apps.users.views.ubicacion_views import (
     get_estados,
@@ -32,7 +33,8 @@ urlpatterns = [
     path("me/", get_mi_sesion),
     path("mi-perfil/", patch_mi_perfil),
     path("mi-direccion/", patch_mi_direccion),
-    path("seguridad/correo/", patch_cambiar_correo),
+    path("seguridad/correo/iniciar/", post_iniciar_cambio_correo),
+    path("seguridad/correo/confirmar/", post_confirmar_cambio_correo),
     path("seguridad/password/", patch_cambiar_password),
     path("token/refresh/", post_refresh_sesion),
     path("ubicaciones/estados/", get_estados),

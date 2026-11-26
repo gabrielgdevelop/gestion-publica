@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, ShieldCheck } from "lucide-react";
+import { Check, CircleAlert, Copy, ExternalLink, ShieldCheck, X } from "lucide-react";
 
 interface QrExpedienteCardProps {
   codigoExpediente: string;
@@ -59,8 +59,44 @@ export function QrExpedienteCard({
   institucionSiglas,
 }: QrExpedienteCardProps) {
   const [copiado, setCopiado] = useState(false);
+  const [mostrarInfo, setMostrarInfo] = useState(false);
+  const botonInfoRef = useRef<HTMLButtonElement>(null);
+  const cerrarInfoRef = useRef<HTMLButtonElement>(null);
+  const dialogoInfoRef = useRef<HTMLElement>(null);
   const matriz = generarMatrizQr(qrTokenHash || codigoExpediente);
   const rutaVerificacion = `/verificar/${encodeURIComponent(codigoExpediente)}`;
+
+  useEffect(() => {
+    if (!mostrarInfo) return;
+    const botonInfo = botonInfoRef.current;
+    cerrarInfoRef.current?.focus();
+    const cerrarConEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMostrarInfo(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const elementosEnfocables =
+        dialogoInfoRef.current?.querySelectorAll<HTMLElement>(
+          "button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex='-1'])"
+        ) || [];
+      const primero = elementosEnfocables[0];
+      const ultimo = elementosEnfocables[elementosEnfocables.length - 1];
+      if (event.shiftKey && document.activeElement === primero) {
+        event.preventDefault();
+        ultimo?.focus();
+      } else if (!event.shiftKey && document.activeElement === ultimo) {
+        event.preventDefault();
+        primero?.focus();
+      }
+    };
+    window.addEventListener("keydown", cerrarConEscape);
+    return () => {
+      window.removeEventListener("keydown", cerrarConEscape);
+      botonInfo?.focus();
+    };
+  }, [mostrarInfo]);
 
   const handleCopiar = async () => {
     const url = `${window.location.origin}${rutaVerificacion}`;
@@ -74,7 +110,17 @@ export function QrExpedienteCard({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    <div className="relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <button
+        ref={botonInfoRef}
+        type="button"
+        onClick={() => setMostrarInfo(true)}
+        aria-label="Ver información del código QR"
+        aria-haspopup="dialog"
+        className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-blue-50 hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+      >
+        <CircleAlert className="h-4 w-4" />
+      </button>
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         <div className="shrink-0 rounded-xl border border-slate-200 bg-white p-3">
           <svg
@@ -100,7 +146,7 @@ export function QrExpedienteCard({
           </svg>
         </div>
 
-        <div className="flex-1 text-center sm:text-left">
+        <div className="flex-1 pt-1 text-center sm:pr-5 sm:text-left">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
             <ShieldCheck className="h-3.5 w-3.5" />
             Comprobante Digital Verificable
@@ -144,6 +190,72 @@ export function QrExpedienteCard({
           </div>
         </div>
       </div>
+
+      {mostrarInfo && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4"
+          onClick={() => setMostrarInfo(false)}
+        >
+          <section
+            ref={dialogoInfoRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qr-info-title"
+            className="animate-modal-enter w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#2563EB]">
+                  Comprobante digital
+                </p>
+                <h2 id="qr-info-title" className="mt-1 text-lg font-bold text-[#0F294A]">
+                  Información de tu código QR
+                </h2>
+              </div>
+              <button
+                ref={cerrarInfoRef}
+                type="button"
+                onClick={() => setMostrarInfo(false)}
+                aria-label="Cerrar información del código QR"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Presenta este código para consultar los datos verificables de tu expediente en
+              taquilla. No reemplaza los documentos originales.
+            </p>
+            <dl className="mt-5 space-y-3 rounded-2xl bg-slate-50 p-4 text-xs">
+              <div>
+                <dt className="text-slate-500">Número de expediente</dt>
+                <dd className="mt-0.5 font-mono font-bold text-[#0F294A]">{codigoExpediente}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-500">Trámite e institución</dt>
+                <dd className="mt-0.5 font-semibold text-[#0F294A]">
+                  {tramiteTitulo} · {institucionSiglas}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-slate-500">Código único de respaldo</dt>
+                <dd className="mt-0.5 break-all font-mono font-semibold text-[#0F294A]">
+                  {qrTokenHash.slice(0, 16).toUpperCase()}
+                </dd>
+              </div>
+            </dl>
+            <Link
+              href={rutaVerificacion}
+              onClick={() => setMostrarInfo(false)}
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F294A] px-4 py-3 text-xs font-semibold text-white transition hover:bg-slate-800"
+            >
+              <ExternalLink className="h-4 w-4" />
+              Ver datos de validación
+            </Link>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
