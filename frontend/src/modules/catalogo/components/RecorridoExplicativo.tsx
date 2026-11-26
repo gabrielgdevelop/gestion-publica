@@ -33,7 +33,7 @@ const PASOS: PasoRecorrido[] = [
     titulo: "Conoce exactamente qué te aplica en 30 segundos",
     descripcion:
       "Responde dos preguntas simples sobre tu caso real en SAIME, SAREN o SENIAT. El sistema filtra tus recaudos exactos, tiempos y aranceles antes de que muevas un solo papel.",
-    detalleTecnico: "Motor de reglas versionado por institución",
+    detalleTecnico: "Requisitos actualizados por cada institución",
     icono: "reglas",
     preview: {
       encabezado: "SAREN · Protocolización de Título",

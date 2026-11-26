@@ -105,7 +105,7 @@ export function VerificarQrView({ identificador }: VerificarQrViewProps) {
             </span>
             <p className="mt-1 text-sm font-bold text-[#0F294A]">{datos.tramite}</p>
             <p className="text-xs text-slate-600">
-              {datos.institucion} · {datos.tipo_entidad} · Reglas {datos.version_reglas}
+              {datos.institucion} · {datos.tipo_entidad}
             </p>
           </div>
         </div>
