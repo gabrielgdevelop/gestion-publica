@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from django.db.models import Q, QuerySet
-from apps.users.models import Perfil, RolFuncionario, TipoDocumentoIdentidad
+from apps.users.models import AsignacionFuncionario, Perfil, RolFuncionario, TipoDocumentoIdentidad
 
 
 def listar_tipos_documento_activos(tipo_persona: str | None = None) -> QuerySet[TipoDocumentoIdentidad]:
@@ -14,6 +14,17 @@ def listar_tipos_documento_activos(tipo_persona: str | None = None) -> QuerySet[
 
 def listar_roles_funcionario() -> QuerySet[RolFuncionario]:
     return RolFuncionario.objects.all()
+
+
+def listar_asignaciones_activas_perfil(perfil: Perfil) -> QuerySet[AsignacionFuncionario]:
+    return (
+        AsignacionFuncionario.objects.filter(perfil=perfil, activo=True)
+        .select_related(
+            "institucion__tipo_entidad",
+            "sede__direccion__parroquia__municipio__estado",
+            "rol",
+        )
+    )
 
 
 def existe_correo(email: str) -> bool:

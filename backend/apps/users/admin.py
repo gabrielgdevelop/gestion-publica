@@ -1,5 +1,6 @@
 from django.contrib import admin
 from apps.users.models import (
+    AsignacionFuncionario,
     Direccion,
     Estado,
     Municipio,
@@ -58,3 +59,10 @@ class RolFuncionarioAdmin(admin.ModelAdmin):
         "puede_emitir_resolucion",
         "puede_versionar_tramites",
     )
+
+
+@admin.register(AsignacionFuncionario)
+class AsignacionFuncionarioAdmin(admin.ModelAdmin):
+    list_display = ("perfil", "institucion", "sede", "rol", "codigo_empleado", "activo")
+    list_filter = ("activo", "institucion", "rol")
+    search_fields = ("perfil__numero_documento", "codigo_empleado", "institucion__siglas")

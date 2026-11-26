@@ -1,3 +1,4 @@
+from .asignacion_funcionario import AsignacionFuncionario
 from .direccion import Direccion
 from .perfil import Perfil
 from .rol_funcionario import RolFuncionario
@@ -13,4 +14,5 @@ __all__ = [
     "Direccion",
     "Perfil",
     "RolFuncionario",
+    "AsignacionFuncionario",
 ]

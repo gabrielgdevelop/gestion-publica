@@ -1,4 +1,5 @@
-from .institucion import CategoriaTramite, Institucion
+from apps.instituciones.models import Institucion
+from .institucion import CategoriaTramite
 from .tramite import TipoTramite
 from .regla import OpcionRegla, ReglaCondicional
 from .requisito import Requisito, TramiteRequisito

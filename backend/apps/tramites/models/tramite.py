@@ -1,6 +1,7 @@
 from django.db import models
 from apps.core.models import TimeStampedUUIDModel
-from .institucion import CategoriaTramite, Institucion
+from apps.instituciones.models import Institucion
+from .institucion import CategoriaTramite
 
 
 class TipoTramite(TimeStampedUUIDModel):

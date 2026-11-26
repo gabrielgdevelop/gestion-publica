@@ -1,6 +1,6 @@
 from django.db import models
 from apps.core.models import TimeStampedUUIDModel
-from .institucion import Institucion
+from apps.instituciones.models import Institucion
 from .regla import OpcionRegla
 from .tramite import TipoTramite
 

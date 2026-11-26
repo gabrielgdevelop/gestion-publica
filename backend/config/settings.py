@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "apps.core",
     "apps.users",
+    "apps.instituciones",
     "apps.tramites",
     "apps.interoperabilidad",
 ]
