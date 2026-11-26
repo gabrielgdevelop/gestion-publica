@@ -49,11 +49,15 @@ class RegistroYPerfilUsersTest(TestCase):
         )
         self.assertEqual(conf_resp.status_code, 201, conf_resp.content)
         data = conf_resp.json()
+        # Seguridad: JWT viaja solo en cookie HttpOnly, jamás en JSON
+        self.assertNotIn("access", data)
+        self.assertNotIn("refresh", data)
+        self.assertIn("tramitesve_access", conf_resp.cookies)
+        self.assertTrue(conf_resp.cookies["tramitesve_access"]["httponly"])
         self.assertIsNone(data["usuario"]["direccion"])
         self.assertEqual(data["usuario"]["rol_contexto"], "CIUDADANO")
 
-        # 3. Registrar ubicación posteriormente desde su cuenta
-        client.credentials(HTTP_AUTHORIZATION=f"Bearer {data['access']}")
+        # 3. Registrar ubicación posteriormente usando la cookie HttpOnly emitida por Django
         parroquia = Parroquia.objects.first()
         dir_resp = client.patch(
             "/api/v1/auth/mi-direccion/",
@@ -70,6 +74,14 @@ class RegistroYPerfilUsersTest(TestCase):
             dir_resp.json()["usuario"]["direccion"]["parroquia"],
             parroquia.nombre,
         )
+
+        # 4. Logout revoca el token en caché/Redis e invalida llamadas posteriores
+        token_previo = conf_resp.cookies["tramitesve_access"].value
+        logout_resp = client.post("/api/v1/auth/logout/")
+        self.assertEqual(logout_resp.status_code, 200)
+        client.cookies["tramitesve_access"] = token_previo
+        me_revocado = client.get("/api/v1/auth/me/")
+        self.assertEqual(me_revocado.status_code, 401)
 
     def test_validacion_tipo_documento_por_tipo_persona(self) -> None:
         client = APIClient()
