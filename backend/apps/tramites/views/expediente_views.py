@@ -226,7 +226,7 @@ def get_descargar_documento_seguro(request: Request, documento_id: str):
             observacion="Fallo en verificación BLAKE2b-256 + HMAC-SHA3-256 al descargar.",
         )
         return Response(
-            {"detail": "Alerta de seguridad: la firma criptográfica BLAKE2b+HMAC del documento no coincide."},
+            {"detail": "No pudimos validar la integridad de este documento. Contacta a soporte de tu entidad."},
             status=status.HTTP_409_CONFLICT,
         )
 
@@ -261,9 +261,7 @@ def get_descargar_documento_seguro(request: Request, documento_id: str):
     )
     resp["X-Content-Type-Options"] = "nosniff"
     resp["Cache-Control"] = "private, no-store"
-    resp["X-Document-SHA256"] = doc.sha256_hash
-    resp["X-Document-HMAC"] = doc.sello_hmac
-    resp["X-Document-Algorithm"] = doc.algoritmo_hash
+    resp["X-Document-Code"] = doc.sha256_hash[:16].upper()
     return resp
 
 

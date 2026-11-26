@@ -48,18 +48,18 @@ const PASOS: PasoRecorrido[] = [
   {
     numero: "02",
     direccion: "right",
-    etiqueta: "Bóveda documental privada",
-    titulo: "Sube tus documentos con sello criptográfico al ente correcto",
+    etiqueta: "Resguardo privado",
+    titulo: "Sube tus documentos de forma segura al ente correcto",
     descripcion:
-      "Cada archivo pasa por verificación binaria anti-manipulación y queda protegido con huella BLAKE2b-256 + firma HMAC-SHA3. Solo tú y el funcionario asignado de ese ente pueden revisarlo.",
-    detalleTecnico: "Cero exposición pública · Auditoría inmutable",
+      "Se creará un código único para cada documento que adjuntes, protegiendo tu información de principio a fin. Solo tú y el funcionario asignado de esa institución podrán revisarlo.",
+    detalleTecnico: "Acceso privado por institución · Respaldo con código único",
     icono: "boveda",
     preview: {
       encabezado: "Carpeta segura · EXP-2026-SAREN-8F2A",
-      estado: "BLAKE2b + HMAC-SHA3",
+      estado: "Protegido",
       items: [
-        { texto: "Firma binaria PDF verificada", ok: true, tag: "Íntegro" },
-        { texto: "Acceso aislado por institución", ok: true, tag: "Solo SAREN" },
+        { texto: "Código único generado para tu archivo", ok: true, tag: "Verificado" },
+        { texto: "Acceso privado solo para la institución", ok: true, tag: "Solo SAREN" },
         { texto: "Reemplazo inmediato si hay observación", ok: true, tag: "Sin reiniciar" },
       ],
     },
@@ -71,11 +71,11 @@ const PASOS: PasoRecorrido[] = [
     titulo: "Sigue cada etapa en vivo y llega a taquilla con QR pre-aprobado",
     descripcion:
       "Ves quién revisó tu expediente, cuándo cambió de estado y agendas tu cita presencial solo cuando todo está aprobado. En sede, escanean tu QR y cierran tu entrega sin repetir colas.",
-    detalleTecnico: "Historial jurídico de verificaciones y estados",
+    detalleTecnico: "Seguimiento en tiempo real de cada etapa",
     icono: "tracking",
     preview: {
-      encabezado: "Línea de tiempo auditable",
-      estado: "PREVALIDADA_QR",
+      encabezado: "Seguimiento de tu expediente",
+      estado: "Listo con QR",
       items: [
         { texto: "Revisión documental aprobada", ok: true, tag: "Funcionario SAREN" },
         { texto: "Comprobante QR habilitado", ok: true, tag: "Verificable" },

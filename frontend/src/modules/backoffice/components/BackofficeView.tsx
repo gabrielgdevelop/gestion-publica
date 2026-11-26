@@ -403,7 +403,7 @@ export function BackofficeView() {
                 No hay expedientes que coincidan con tu filtro
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Solo visualizas expedientes de tu institución asignada según tus permisos en 3FN.
+                Solo visualizas expedientes correspondientes a tu institución asignada.
               </p>
             </div>
           ) : (
@@ -499,10 +499,10 @@ export function BackofficeView() {
                     )}
                   </div>
 
-                  {/* Revisión documental con verificación SHA-256 */}
+                  {/* Revisión documental */}
                   <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                     <h3 className="text-sm font-bold text-[#0F294A]">
-                      Auditoría Documental (Integridad SHA-256)
+                      Revisión Documental
                     </h3>
                     <div className="mt-3 space-y-3">
                       {activa.documentos.map((doc) => {
@@ -551,7 +551,7 @@ export function BackofficeView() {
                                 )}
                                 {doc.sha256_hash && (
                                   <p className="mt-0.5 font-mono text-[10px] text-slate-400 break-all">
-                                    SHA-256: {doc.sha256_hash}
+                                    Código único: {doc.sha256_hash.slice(0, 16).toUpperCase()}
                                   </p>
                                 )}
                                 {doc.observacion_revision && (

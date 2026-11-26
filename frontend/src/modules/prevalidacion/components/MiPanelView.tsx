@@ -219,7 +219,7 @@ export function MiPanelView() {
         <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white py-16 text-center">
           <p className="text-base font-bold text-[#0F294A]">Aún no tienes expedientes activos</p>
           <p className="mt-1 text-sm text-slate-500">
-            Explora el catálogo e inicia tu primer trámite con interoperabilidad Once-Only.
+            Explora el catálogo e inicia tu primer trámite en línea.
           </p>
           <Link
             href="/"
@@ -375,7 +375,7 @@ export function MiPanelView() {
                             {doc.nombre_original && (
                               <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
                                 <FileCheck2 className="h-3.5 w-3.5 text-blue-600" />
-                                {doc.nombre_original} · SHA-256: {doc.sha256_hash.slice(0, 12)}…
+                                {doc.nombre_original} · Código único: {doc.sha256_hash.slice(0, 10).toUpperCase()}
                               </p>
                             )}
                             {doc.observacion_revision && (
@@ -404,7 +404,7 @@ export function MiPanelView() {
                               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
                             >
                               <Download className="h-3.5 w-3.5 text-[#2563EB]" />
-                              Descargar (SHA-256)
+                              Descargar documento
                             </button>
                           )}
 

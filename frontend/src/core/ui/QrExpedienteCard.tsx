@@ -113,7 +113,7 @@ export function QrExpedienteCard({
             {institucionSiglas} · {tramiteTitulo}
           </p>
           <p className="mt-1 font-mono text-[10px] text-slate-400 break-all">
-            SHA-256 Token: {qrTokenHash.slice(0, 24)}…
+            Código único de respaldo: {qrTokenHash.slice(0, 16).toUpperCase()}
           </p>
 
           <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
