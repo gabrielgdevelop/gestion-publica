@@ -12,6 +12,7 @@ import {
   FileUp,
   History,
   Loader2,
+  MapPin,
   Plus,
 } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
@@ -19,6 +20,7 @@ import { CustomSelect } from "@/core/ui/CustomSelect";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
+import { UbicacionPerfilForm } from "@/modules/auth/components/UbicacionPerfilForm";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import {
   obtenerDetalleTramite,
@@ -69,6 +71,7 @@ export function MiPanelView() {
   const [fechaCita, setFechaCita] = useState("");
   const [bloqueHorario, setBloqueHorario] = useState(BLOQUES_HORARIOS[1]);
   const [agendando, setAgendando] = useState(false);
+  const [editarUbicacion, setEditarUbicacion] = useState(false);
 
   const cargarSolicitudes = async () => {
     setCargando(true);
@@ -203,6 +206,55 @@ export function MiPanelView() {
           Nuevo trámite
         </Link>
       </div>
+
+      {/* Mi ubicación (opcional, administrable desde la cuenta en cualquier momento) */}
+      {usuario && (
+        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0F294A]">
+                <MapPin className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#0F294A]">Mi ubicación</p>
+                {usuario.direccion ? (
+                  <p className="text-xs text-slate-600">
+                    {usuario.direccion.detalle}, {usuario.direccion.parroquia},{" "}
+                    {usuario.direccion.municipio} ({usuario.direccion.estado})
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    Aún no has registrado tu ubicación. Puedes agregarla ahora o cuando un trámite la solicite.
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditarUbicacion((v) => !v)}
+              className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+            >
+              {editarUbicacion
+                ? "Cerrar"
+                : usuario.direccion
+                  ? "Actualizar ubicación"
+                  : "Registrar ubicación"}
+            </button>
+          </div>
+
+          {editarUbicacion && (
+            <div className="mt-4">
+              <UbicacionPerfilForm
+                titulo={usuario.direccion ? "Actualizar tu ubicación" : "Registra tu ubicación"}
+                onGuardado={(u) => {
+                  setUsuario(u);
+                  setEditarUbicacion(false);
+                }}
+              />
+            </div>
+          )}
+        </section>
+      )}
 
       {error && (
         <div className="mt-4 flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">

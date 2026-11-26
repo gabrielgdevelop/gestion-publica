@@ -19,6 +19,7 @@ import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
+import { UbicacionPerfilForm } from "@/modules/auth/components/UbicacionPerfilForm";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import { ejecutarCruceOnceOnly } from "@/modules/interoperabilidad/services/interoperabilidad.service";
 import type { ResumenCruceOnceOnly } from "@/modules/interoperabilidad/types/interoperabilidad.types";
@@ -59,6 +60,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   const [cruce, setCruce] = useState<ResumenCruceOnceOnly | null>(null);
   const [procesandoPaso, setProcesandoPaso] = useState(false);
   const [subiendoDocId, setSubiendoDocId] = useState<string | null>(null);
+  const [pedirUbicacion, setPedirUbicacion] = useState(false);
 
   useEffect(() => {
     const sincronizar = () => setUsuario(obtenerUsuarioGuardado());
@@ -100,6 +102,12 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
     if (!tramite) return;
     if (!usuario) {
       setMostrarAuth(true);
+      return;
+    }
+
+    if (tramite.requiere_cita && !usuario.direccion) {
+      setPedirUbicacion(true);
+      setError("Registra tu ubicación para continuar con este trámite y asignarte una sede cercana.");
       return;
     }
 
@@ -330,6 +338,18 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
             )}
 
             {/* [FASE 2] InmuebleSelector comentado temporalmente en modelo base SAIME/SAREN/SENIAT */}
+
+            {pedirUbicacion && usuario && !usuario.direccion && (
+              <UbicacionPerfilForm
+                titulo="Registra tu ubicación"
+                descripcion="Este trámite requiere conocer tu ubicación para asignarte atención y sede cercana."
+                onGuardado={(actualizado) => {
+                  setUsuario(actualizado);
+                  setPedirUbicacion(false);
+                  setError(null);
+                }}
+              />
+            )}
 
             <button
               type="button"

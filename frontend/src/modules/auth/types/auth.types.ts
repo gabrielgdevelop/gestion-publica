@@ -87,9 +87,15 @@ export interface IniciarRegistroPayload {
   apellidos?: string;
   nombre_organizacion?: string;
   firma_personal?: string;
-  direccion: {
+  direccion?: {
     parroquia_id: string;
     detalle: string;
     punto_referencia?: string;
-  };
+  } | null;
+}
+
+export interface ActualizarDireccionPayload {
+  parroquia_id: string;
+  detalle: string;
+  punto_referencia?: string;
 }
