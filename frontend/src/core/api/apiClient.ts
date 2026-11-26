@@ -4,6 +4,9 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/a
 
 export const SESION_EVENTO = "tramitesve:sesion-cambiada";
 
+const MENSAJE_SESION_EXPIRADA =
+  "Tu sesión venció. Inicia sesión nuevamente para continuar.";
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -15,6 +18,11 @@ export class ApiError extends Error {
 export function obtenerTokenAcceso(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem("access_token");
+}
+
+function obtenerTokenRefresh(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("refresh_token");
 }
 
 export function obtenerUsuarioGuardado(): UsuarioSesion | null {
@@ -51,6 +59,28 @@ export function limpiarSesion(): void {
   window.dispatchEvent(new Event(SESION_EVENTO));
 }
 
+async function renovarTokenSilencioso(): Promise<string | null> {
+  const refresh = obtenerTokenRefresh();
+  if (!refresh) return null;
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/token/refresh/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { access?: string; refresh?: string };
+    if (!data.access) return null;
+    localStorage.setItem("access_token", data.access);
+    if (data.refresh) {
+      localStorage.setItem("refresh_token", data.refresh);
+    }
+    return data.access;
+  } catch {
+    return null;
+  }
+}
+
 export async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
   let res: Response;
   const esFormData = typeof FormData !== "undefined" && options?.body instanceof FormData;
@@ -82,6 +112,9 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
+    if (res.status === 401 || errorData?.code === "token_not_valid") {
+      throw new ApiError(MENSAJE_SESION_EXPIRADA, 401);
+    }
     const mensaje =
       errorData.detail ||
       (typeof errorData === "object" && errorData !== null
@@ -95,16 +128,30 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
 }
 
 export async function apiAuthFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const token = obtenerTokenAcceso();
-  const authHeaders: Record<string, string> = token
-    ? { Authorization: `Bearer ${token}` }
-    : {};
+  const ejecutarConToken = (token: string | null) => {
+    const authHeaders: Record<string, string> = token
+      ? { Authorization: `Bearer ${token}` }
+      : {};
+    return apiFetch<T>(endpoint, {
+      ...options,
+      headers: {
+        ...authHeaders,
+        ...(options?.headers as Record<string, string> | undefined),
+      },
+    });
+  };
 
-  return apiFetch<T>(endpoint, {
-    ...options,
-    headers: {
-      ...authHeaders,
-      ...(options?.headers as Record<string, string> | undefined),
-    },
-  });
+  try {
+    return await ejecutarConToken(obtenerTokenAcceso());
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      const nuevoToken = await renovarTokenSilencioso();
+      if (nuevoToken) {
+        return await ejecutarConToken(nuevoToken);
+      }
+      limpiarSesion();
+      throw new ApiError(MENSAJE_SESION_EXPIRADA, 401);
+    }
+    throw err;
+  }
 }
