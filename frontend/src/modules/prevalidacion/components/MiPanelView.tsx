@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Loader2, Plus, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Plus, RefreshCw } from "lucide-react";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
@@ -37,18 +37,29 @@ export function MiPanelView() {
 
   if (!s.usuario && !s.cargando) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-[#0F294A]">Tu cuenta y expedientes</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Inicia sesión para consultar el seguimiento en tiempo real de tus trámites, administrar tu información personal y gestionar la seguridad de tu cuenta.
-        </p>
-        <button
-          type="button"
-          onClick={() => s.setMostrarAuth(true)}
-          className="mt-6 rounded-full bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.28)] transition hover:bg-blue-700"
-        >
-          Iniciar sesión
-        </button>
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F8FAFC] px-4 text-center">
+        <div className="max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xs">
+          <h1 className="text-2xl font-bold text-[#0F294A]">Tu cuenta y expedientes</h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Inicia sesión para consultar el seguimiento en tiempo real de tus trámites, administrar tu información personal y gestionar la seguridad de tu cuenta.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+            <button
+              type="button"
+              onClick={() => s.setMostrarAuth(true)}
+              className="rounded-full bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.28)] transition hover:bg-blue-700"
+            >
+              Iniciar sesión
+            </button>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-[#0F294A] hover:bg-slate-50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Volver al portal
+            </Link>
+          </div>
+        </div>
         <AuthGateModal
           abierto={s.mostrarAuth}
           onCerrar={() => s.setMostrarAuth(false)}
@@ -58,13 +69,13 @@ export function MiPanelView() {
             s.cargarSolicitudes();
           }}
         />
-      </main>
+      </div>
     );
   }
 
   if (!s.usuario) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-sm text-slate-500">
+      <div className="flex min-h-dvh items-center justify-center gap-2 bg-[#F8FAFC] text-sm text-slate-500">
         <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
         Cargando tu espacio personal...
       </div>
@@ -72,23 +83,21 @@ export function MiPanelView() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-3">
-          <CuentaSidebar
-            usuario={s.usuario}
-            seccionActiva={seccion}
-            totalExpedientes={s.solicitudes.length}
-            onCambiarSeccion={setSeccion}
-          />
-        </div>
+    <div className="flex min-h-dvh flex-col bg-[#F8FAFC] lg:flex-row">
+      <CuentaSidebar
+        usuario={s.usuario}
+        seccionActiva={seccion}
+        totalExpedientes={s.solicitudes.length}
+        onCambiarSeccion={setSeccion}
+      />
 
-        <div className="lg:col-span-9">
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+        <div className="mx-auto max-w-5xl">
           {seccion === "tramites" && (
             <div className="animate-step-enter">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold tracking-tight text-[#0F294A]">
+                  <h1 className="text-2xl font-bold tracking-tight text-[#0F294A] sm:text-3xl">
                     Mis trámites y seguimiento
                   </h1>
                   <p className="mt-1 text-sm text-slate-500">
@@ -99,7 +108,7 @@ export function MiPanelView() {
                   <button
                     type="button"
                     onClick={s.cargarSolicitudes}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Actualizar
@@ -142,7 +151,7 @@ export function MiPanelView() {
                   </Link>
                 </div>
               ) : (
-                <div className="mt-6 grid gap-5 xl:grid-cols-12">
+                <div className="mt-6 grid gap-6 xl:grid-cols-12">
                   <div className="space-y-3 xl:col-span-5">
                     {s.solicitudes.map((sol) => (
                       <button
@@ -229,7 +238,7 @@ export function MiPanelView() {
             />
           )}
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -17,6 +17,7 @@ interface CustomSelectProps {
   disabled?: boolean;
   searchable?: boolean;
   compact?: boolean;
+  highlighted?: boolean;
   ariaLabel?: string;
   className?: string;
 }
@@ -29,6 +30,7 @@ export function CustomSelect({
   disabled = false,
   searchable = false,
   compact = false,
+  highlighted = false,
   ariaLabel,
   className = "",
 }: CustomSelectProps) {
@@ -131,18 +133,22 @@ export function CustomSelect({
           compact ? "h-9 px-3 text-xs" : "h-12 px-3.5 text-[15px]"
         } ${
           disabled
-            ? "cursor-not-allowed border-slate-200/80 bg-slate-100/70 text-slate-400"
+            ? "cursor-not-allowed border-slate-200/70 bg-slate-100/70 text-slate-400 opacity-75"
             : abierto
-              ? "border-[#2563EB] bg-white text-[#0F294A] shadow-xs ring-4 ring-blue-500/10"
-              : "border-slate-200 bg-slate-50/80 text-slate-900 hover:border-slate-300 hover:bg-white"
+              ? "cursor-pointer border-[#2563EB] bg-white text-[#0F294A] shadow-xs ring-4 ring-blue-500/15"
+              : highlighted
+                ? "cursor-pointer border-[#2563EB]/70 bg-blue-50/40 text-[#0F294A] shadow-xs ring-4 ring-blue-500/12 hover:border-[#2563EB] hover:bg-white"
+                : "cursor-pointer border-slate-200 bg-slate-50/80 text-slate-900 hover:border-[#2563EB]/45 hover:bg-white"
         }`}
       >
-        <span className={`truncate ${opcionSeleccionada ? "font-medium text-[#0F294A]" : "text-slate-400"}`}>
+        <span className={`truncate ${opcionSeleccionada ? "font-medium text-[#0F294A]" : highlighted ? "font-medium text-[#2563EB]" : "text-slate-400"}`}>
           {opcionSeleccionada ? opcionSeleccionada.label : placeholder}
         </span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+            highlighted && !disabled ? "text-[#2563EB]" : "text-slate-400"
+          } ${
             abierto ? "rotate-180 text-[#2563EB]" : ""
           }`}
         />
