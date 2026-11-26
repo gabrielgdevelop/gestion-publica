@@ -64,10 +64,11 @@ export function CatalogoHeroBuscador({
             <input
               id="buscador-tramites"
               type="text"
+              enterKeyHint="search"
               value={busqueda}
               onChange={(e) => onBusquedaChange(e.target.value)}
-              placeholder="Busca un trámite: renovar cédula, RIF, título SAREN..."
-              className="w-full bg-transparent px-3.5 py-2.5 text-[15px] text-[#0F294A] placeholder:text-slate-400 focus:outline-none sm:text-base"
+              placeholder="Busca: renovar cédula, RIF, título..."
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-[#0F294A] placeholder:text-slate-400 focus:outline-none sm:px-3.5 sm:py-2.5"
             />
             {busqueda ? (
               <button
@@ -104,14 +105,17 @@ export function CatalogoHeroBuscador({
               id="codigo-expediente-rastreo"
               type="text"
               autoFocus
+              autoCapitalize="characters"
+              autoCorrect="off"
+              enterKeyHint="search"
               value={codigoRastreo}
               onChange={(e) => onCodigoRastreoChange(e.target.value)}
               placeholder="Ej. EXP-2026-SAIME-A1B2"
-              className="w-full bg-transparent px-3.5 py-2.5 font-mono text-sm text-[#0F294A] placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-[15px]"
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-base text-[#0F294A] placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:px-3.5 sm:py-2.5 sm:text-[15px]"
             />
             <button
               type="submit"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.3)] transition hover:bg-blue-700"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.3)] transition hover:bg-blue-700 sm:px-4"
             >
               {codigoRastreo.trim() ? "Rastrear" : "Ver mi panel"}
               <ArrowRight className="h-3.5 w-3.5" />

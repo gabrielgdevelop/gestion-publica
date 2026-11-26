@@ -51,7 +51,7 @@ export function AsistenteCabecera({ tramite, solicitud, paso }: AsistenteCabecer
           {tramite.descripcion_corta}
         </p>
 
-        <div className="mt-6 grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-4">
           <div className="rounded-xl bg-slate-50 p-3">
             <span className="block text-[11px] font-medium text-slate-400">Tiempo estimado</span>
             <span className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
@@ -77,7 +77,7 @@ export function AsistenteCabecera({ tramite, solicitud, paso }: AsistenteCabecer
         </div>
       </section>
 
-      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
+      <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4">
         {PASOS_META.map((p) => {
           const activo = paso === p.num;
           const completado = paso > p.num;
