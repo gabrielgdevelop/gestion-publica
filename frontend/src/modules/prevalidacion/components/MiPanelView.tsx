@@ -9,7 +9,7 @@ import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import { useMiPanelState } from "../hooks/useMiPanelState";
 import { CuentaInfoPersonalPanel } from "./CuentaInfoPersonalPanel";
 import { CuentaSeguridadPanel } from "./CuentaSeguridadPanel";
-import { CuentaSidebar, type SeccionCuenta } from "./CuentaSidebar";
+import { CuentaSidebar, TEMA_SECCION, type SeccionCuenta } from "./CuentaSidebar";
 import { ExpedienteCitaCard } from "./ExpedienteCitaCard";
 import { ExpedienteDocumentosCard } from "./ExpedienteDocumentosCard";
 import { ExpedienteHistorialCard } from "./ExpedienteHistorialCard";
@@ -82,8 +82,12 @@ export function MiPanelView() {
     );
   }
 
+  const temaActual = TEMA_SECCION[seccion];
+
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F8FAFC] lg:flex-row">
+    <div
+      className={`flex min-h-dvh flex-col transition-colors duration-500 ease-out lg:flex-row ${temaActual.fondoCanvas}`}
+    >
       <CuentaSidebar
         usuario={s.usuario}
         seccionActiva={seccion}

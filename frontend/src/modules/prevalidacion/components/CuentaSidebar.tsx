@@ -18,6 +18,39 @@ import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 
 export type SeccionCuenta = "tramites" | "perfil" | "seguridad";
 
+export const TEMA_SECCION: Record<
+  SeccionCuenta,
+  {
+    fondoCanvas: string;
+    pildoraActiva: string;
+    iconoFondo: string;
+    iconoActivoFondo: string;
+    badgeActivo: string;
+  }
+> = {
+  tramites: {
+    fondoCanvas: "bg-[#F0F5FF]",
+    pildoraActiva: "bg-[#D3E3FD] text-[#0F294A]",
+    iconoFondo: "bg-blue-100 text-[#2563EB]",
+    iconoActivoFondo: "bg-[#2563EB] text-white",
+    badgeActivo: "bg-[#2563EB] text-white",
+  },
+  perfil: {
+    fondoCanvas: "bg-[#F1FAF5]",
+    pildoraActiva: "bg-[#D1F5E0] text-[#064E3B]",
+    iconoFondo: "bg-emerald-100 text-emerald-700",
+    iconoActivoFondo: "bg-emerald-600 text-white",
+    badgeActivo: "bg-emerald-600 text-white",
+  },
+  seguridad: {
+    fondoCanvas: "bg-[#F2F3FE]",
+    pildoraActiva: "bg-[#DCE0FF] text-[#1E1B4B]",
+    iconoFondo: "bg-indigo-100 text-indigo-600",
+    iconoActivoFondo: "bg-indigo-600 text-white",
+    badgeActivo: "bg-indigo-600 text-white",
+  },
+};
+
 interface CuentaSidebarProps {
   usuario: UsuarioSesion;
   seccionActiva: SeccionCuenta;
@@ -51,12 +84,12 @@ export function CuentaSidebar({
 
   return (
     <>
-      {/* Cabecera móvil dedicada al panel personal (< lg) */}
-      <div className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
+      {/* Cabecera móvil sin límites rígidos (< lg) */}
+      <div className="sticky top-0 z-30 bg-white/70 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] shadow-2xs ring-1 ring-slate-200/70 transition hover:bg-slate-50"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Portal
@@ -66,30 +99,34 @@ export function CuentaSidebar({
             type="button"
             onClick={() => void cerrarSesionServidor()}
             aria-label="Cerrar sesión"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:text-red-600"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-500 shadow-2xs ring-1 ring-slate-200/70 hover:text-red-600"
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
         </div>
-        <nav
-          aria-label="Secciones de mi cuenta"
-          className="flex gap-1.5 overflow-x-auto px-4 pb-3"
-        >
+        <nav aria-label="Secciones de mi cuenta" className="flex gap-2 overflow-x-auto px-4 pb-3">
           {items.map((item) => {
             const Icono = item.icono;
             const activa = seccionActiva === item.id;
+            const tema = TEMA_SECCION[item.id];
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onCambiarSeccion(item.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
                   activa
-                    ? "bg-[#2563EB] text-white shadow-xs"
-                    : "bg-slate-100/80 text-slate-600 hover:text-[#0F294A]"
+                    ? tema.pildoraActiva
+                    : "bg-white/80 text-slate-600 hover:bg-white hover:text-[#0F294A]"
                 }`}
               >
-                <Icono className="h-3.5 w-3.5" />
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full ${
+                    activa ? tema.iconoActivoFondo : tema.iconoFondo
+                  }`}
+                >
+                  <Icono className="h-3 w-3" />
+                </span>
                 {item.etiqueta}
               </button>
             );
@@ -97,66 +134,65 @@ export function CuentaSidebar({
         </nav>
       </div>
 
-      {/* Sidebar completo anclado a la izquierda en escritorio (lg+) */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-72 lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-slate-200/80 lg:bg-white">
-        <div className="p-6">
-          <div className="flex items-center justify-between gap-2">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200/70">
-                <Image
-                  src="/imgs/logo-mincyt.png"
-                  alt="Logo MINCYT"
-                  width={28}
-                  height={28}
-                  className="object-contain"
-                />
-              </div>
-              <div className="leading-tight">
-                <span className="block text-sm font-bold tracking-tight text-[#0F294A]">
-                  Trámites<span className="text-[#2563EB]">VE</span>
-                </span>
-                <span className="block text-[11px] font-medium text-slate-400">
-                  Mi Espacio Personal
-                </span>
-              </div>
-            </Link>
-          </div>
+      {/* Rail izquierdo abierto estilo Google Cuenta (mismo fondo, cero borde pared) */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-72 lg:shrink-0 lg:flex-col lg:justify-between">
+        <div className="px-5 py-7">
+          <Link href="/" className="flex items-center gap-2.5 px-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-2xs ring-1 ring-slate-200/60">
+              <Image
+                src="/imgs/logo-mincyt.png"
+                alt="Logo MINCYT"
+                width={26}
+                height={26}
+                className="object-contain"
+              />
+            </div>
+            <div className="leading-tight">
+              <span className="block text-base font-bold tracking-tight text-[#0F294A]">
+                Trámites<span className="text-[#2563EB]">VE</span>{" "}
+                <span className="font-normal text-slate-500">Cuenta</span>
+              </span>
+            </div>
+          </Link>
 
           <Link
             href="/"
-            className="mt-5 inline-flex w-full items-center gap-2 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-[#2563EB]/30 hover:bg-blue-50/40 hover:text-[#2563EB]"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-2xs ring-1 ring-slate-200/60 transition hover:bg-white hover:text-[#2563EB]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al portal principal
+            Volver al portal
           </Link>
 
-          <p className="mt-7 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Mi cuenta
-          </p>
-
-          <nav aria-label="Menú personal" className="mt-2 space-y-1">
+          <nav aria-label="Menú personal" className="mt-7 space-y-1.5">
             {items.map((item) => {
               const Icono = item.icono;
               const activa = seccionActiva === item.id;
+              const tema = TEMA_SECCION[item.id];
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onCambiarSeccion(item.id)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-full px-3 py-2.5 text-sm font-semibold transition-all duration-300 ${
                     activa
-                      ? "bg-[#2563EB]/10 text-[#2563EB]"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-[#0F294A]"
+                      ? tema.pildoraActiva
+                      : "text-slate-700 hover:bg-white/70 hover:text-[#0F294A]"
                   }`}
                 >
                   <span className="inline-flex items-center gap-3">
-                    <Icono className="h-4 w-4 shrink-0" />
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+                        activa ? tema.iconoActivoFondo : tema.iconoFondo
+                      }`}
+                    >
+                      <Icono className="h-4 w-4" />
+                    </span>
                     {item.etiqueta}
                   </span>
                   {typeof item.badge === "number" && item.badge > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
-                        activa ? "bg-[#2563EB] text-white" : "bg-slate-100 text-slate-600"
+                        activa ? tema.badgeActivo : "bg-white/90 text-slate-600"
                       }`}
                     >
                       {item.badge}
@@ -169,18 +205,20 @@ export function CuentaSidebar({
             {usuario.es_funcionario && (
               <Link
                 href="/backoffice"
-                className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0F294A]"
+                className="flex w-full items-center gap-3 rounded-full px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-white/70 hover:text-[#0F294A]"
               >
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#2563EB]" />
-                Backoffice Institucional
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                Backoffice
               </Link>
             )}
           </nav>
 
-          <div className="mt-6">
+          <div className="mt-7 px-1">
             <Link
               href="/"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-4 py-3 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(37,99,235,0.26)] transition hover:bg-blue-700"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-4 py-3 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(37,99,235,0.24)] transition hover:bg-blue-700"
             >
               <Plus className="h-4 w-4" />
               Iniciar nuevo trámite
@@ -188,21 +226,21 @@ export function CuentaSidebar({
           </div>
         </div>
 
-        {/* Pie del sidebar con titular + salir */}
-        <div className="border-t border-slate-100 p-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#2563EB]/10 text-xs font-bold text-[#2563EB]">
+        {/* Pie discreto con titular + salir */}
+        <div className="px-5 pb-6">
+          <div className="flex items-center gap-3 rounded-full bg-white/80 p-2 pr-3 shadow-2xs ring-1 ring-slate-200/60">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/10 text-xs font-bold text-[#2563EB]">
               {obtenerIniciales(usuario.nombre_mostrar)}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-bold text-[#0F294A]">
                 {usuario.nombre_mostrar}
               </p>
-              <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-slate-500">
+              <p className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-500">
                 {usuario.tipo_persona === "ORGANIZACION" ? (
-                  <Building2 className="h-3 w-3 shrink-0" />
+                  <Building2 className="h-2.5 w-2.5 shrink-0" />
                 ) : (
-                  <UserCheck className="h-3 w-3 shrink-0" />
+                  <UserCheck className="h-2.5 w-2.5 shrink-0" />
                 )}
                 {usuario.tipo_documento.codigo}-{usuario.numero_documento}
               </p>
@@ -212,7 +250,7 @@ export function CuentaSidebar({
               onClick={() => void cerrarSesionServidor()}
               title="Cerrar sesión"
               aria-label="Cerrar sesión"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600"
             >
               <LogOut className="h-4 w-4" />
             </button>
