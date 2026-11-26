@@ -1,0 +1,7 @@
+# ARCHIVOS FRONTEND
+
+frontend/node_modules/
+
+# ARCHIVOS BACKEND
+
+.venv/
