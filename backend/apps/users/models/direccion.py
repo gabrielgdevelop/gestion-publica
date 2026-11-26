@@ -13,7 +13,7 @@ class Direccion(TimeStampedUUIDModel):
     punto_referencia = models.CharField(max_length=200, blank=True, default="")
 
     class Meta:
-        db_table = "direcciones"
+        db_table = '"identidad"."direcciones"'
 
     def __str__(self) -> str:
         return f"{self.parroquia.nombre} - {self.detalle}"

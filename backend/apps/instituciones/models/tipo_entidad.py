@@ -8,7 +8,7 @@ class TipoEntidad(TimeStampedUUIDModel):
     descripcion = models.TextField(blank=True, default="")
 
     class Meta:
-        db_table = "tipos_entidad"
+        db_table = '"institucional"."tipos_entidad"'
         ordering = ["nombre"]
 
     def __str__(self) -> str:

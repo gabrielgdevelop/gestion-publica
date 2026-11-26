@@ -5,7 +5,7 @@ from apps.core.models import TimeStampedUUIDModel
 from apps.instituciones.models import Institucion, Sede
 from apps.users.models import Perfil
 from .estado import EstadoDocumento, EstadoSolicitud
-from .inmueble import Inmueble
+# from .inmueble import Inmueble  # [FASE 2]
 from .recaudo import Requisito
 from .tramite import TipoTramite
 
@@ -40,18 +40,12 @@ class SolicitudTramite(TimeStampedUUIDModel):
         blank=True,
         related_name="solicitudes",
     )
-    inmueble = models.ForeignKey(
-        Inmueble,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="solicitudes",
-    )
+    # inmueble = models.ForeignKey(Inmueble, on_delete=models.PROTECT, null=True, blank=True, related_name="solicitudes")  # [FASE 2]
     respuestas_reglas = models.JSONField(default=dict)
     qr_token_hash = models.CharField(max_length=64, unique=True)
 
     class Meta:
-        db_table = "solicitudes_tramite"
+        db_table = '"expedientes"."solicitudes_tramite"'
         ordering = ["-creado_en"]
 
     def __str__(self) -> str:
@@ -90,7 +84,7 @@ class DocumentoSolicitud(TimeStampedUUIDModel):
     )
 
     class Meta:
-        db_table = "documentos_solicitud"
+        db_table = '"expedientes"."documentos_solicitud"'
         ordering = ["requisito__nombre"]
         constraints = [
             models.UniqueConstraint(
@@ -138,7 +132,7 @@ class HistorialEstadosSolicitud(TimeStampedUUIDModel):
     observacion = models.TextField(blank=True, default="")
 
     class Meta:
-        db_table = "historial_estados_solicitud"
+        db_table = '"expedientes"."historial_estados_solicitud"'
         ordering = ["creado_en"]
 
     def __str__(self) -> str:
@@ -179,7 +173,7 @@ class CitaTaquilla(TimeStampedUUIDModel):
     )
 
     class Meta:
-        db_table = "citas_taquilla"
+        db_table = '"expedientes"."citas_taquilla"'
         ordering = ["fecha", "bloque_horario"]
 
     def __str__(self) -> str:

@@ -77,7 +77,6 @@ def evaluar_caso_tramite(
     return {
         "tramite_slug": tramite.slug,
         "version": tramite.version,
-        "requiere_inmueble": tramite.requiere_inmueble,
         "requiere_cita": tramite.requiere_cita,
         "requisitos": requisitos_filtrados,
         "conceptos_pago": aranceles,

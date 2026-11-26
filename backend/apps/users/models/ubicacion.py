@@ -6,7 +6,7 @@ class Estado(TimeStampedUUIDModel):
     nombre = models.CharField(max_length=80, unique=True)
 
     class Meta:
-        db_table = "estados"
+        db_table = '"identidad"."estados"'
         ordering = ["nombre"]
 
     def __str__(self) -> str:
@@ -18,7 +18,7 @@ class Municipio(TimeStampedUUIDModel):
     nombre = models.CharField(max_length=80)
 
     class Meta:
-        db_table = "municipios"
+        db_table = '"identidad"."municipios"'
         ordering = ["nombre"]
         constraints = [
             models.UniqueConstraint(fields=["estado", "nombre"], name="unique_municipio_estado")
@@ -33,7 +33,7 @@ class Parroquia(TimeStampedUUIDModel):
     nombre = models.CharField(max_length=80)
 
     class Meta:
-        db_table = "parroquias"
+        db_table = '"identidad"."parroquias"'
         ordering = ["nombre"]
         constraints = [
             models.UniqueConstraint(fields=["municipio", "nombre"], name="unique_parroquia_municipio")

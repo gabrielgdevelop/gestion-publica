@@ -21,7 +21,7 @@ class Sede(TimeStampedUUIDModel):
     activa = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "sedes"
+        db_table = '"institucional"."sedes"'
         ordering = ["institucion__siglas", "nombre"]
         constraints = [
             models.UniqueConstraint(

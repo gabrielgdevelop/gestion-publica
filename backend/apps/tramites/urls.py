@@ -15,6 +15,7 @@ from apps.tramites.views.catalogo_views import (
     post_evaluar_caso_exacto,
 )
 from apps.tramites.views.expediente_views import (
+    get_descargar_documento_seguro,
     get_detalle_solicitud,
     get_mis_solicitudes,
     get_verificar_qr_publico,
@@ -22,17 +23,18 @@ from apps.tramites.views.expediente_views import (
     post_crear_solicitud,
     post_subir_documento_solicitud,
 )
-from apps.tramites.views.inmueble_views import inmuebles_usuario_view
+# from apps.tramites.views.inmueble_views import inmuebles_usuario_view  # [FASE 2]
 
 urlpatterns = [
     path("", get_catalogo_tramites),
     path("categorias/", get_categorias_tramite),
     path("estados-solicitud/", get_estados_solicitud),
-    path("inmuebles/", inmuebles_usuario_view),
+    # path("inmuebles/", inmuebles_usuario_view),  # [FASE 2]
     path("solicitudes/", get_mis_solicitudes),
     path("solicitudes/<uuid:solicitud_id>/", get_detalle_solicitud),
     path("solicitudes/<uuid:solicitud_id>/documentos/", post_subir_documento_solicitud),
     path("solicitudes/<uuid:solicitud_id>/cita/", post_agendar_cita),
+    path("documentos/<uuid:documento_id>/descargar/", get_descargar_documento_seguro),
     path("verificar/<str:identificador>/", get_verificar_qr_publico),
     path("backoffice/solicitudes/", get_backoffice_solicitudes),
     path("backoffice/solicitudes/<uuid:solicitud_id>/", get_backoffice_detalle_solicitud),

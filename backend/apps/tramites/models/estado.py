@@ -10,7 +10,7 @@ class EstadoSolicitud(TimeStampedUUIDModel):
     orden = models.PositiveSmallIntegerField(default=1)
 
     class Meta:
-        db_table = "estados_solicitud"
+        db_table = '"expedientes"."estados_solicitud"'
         ordering = ["orden"]
 
     def __str__(self) -> str:
@@ -22,7 +22,7 @@ class EstadoDocumento(TimeStampedUUIDModel):
     nombre = models.CharField(max_length=100)
 
     class Meta:
-        db_table = "estados_documento"
+        db_table = '"expedientes"."estados_documento"'
         ordering = ["codigo"]
 
     def __str__(self) -> str:

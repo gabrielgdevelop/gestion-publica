@@ -27,7 +27,7 @@ class Migration(migrations.Migration):
                 ('sede', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='funcionarios', to='instituciones.sede')),
             ],
             options={
-                'db_table': 'asignaciones_funcionario',
+                'db_table': '"identidad"."asignaciones_funcionario"',
                 'ordering': ['-activo', 'institucion__siglas'],
                 'constraints': [models.UniqueConstraint(condition=models.Q(('activo', True)), fields=('perfil', 'institucion'), name='unique_asignacion_activa_perfil_institucion')],
             },

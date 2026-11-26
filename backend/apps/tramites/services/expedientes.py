@@ -7,14 +7,16 @@ from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.core.services.validacion_archivos import validar_y_hashear_archivo
+from apps.core.services.validacion_archivos import (
+    sanitizar_nombre_archivo,
+    validar_y_hashear_archivo,
+)
 from apps.instituciones.models import Sede
 from apps.tramites.models import (
     CitaTaquilla,
     DocumentoSolicitud,
     EstadoDocumento,
     HistorialEstadosSolicitud,
-    Inmueble,
     SolicitudTramite,
     TipoTramite,
 )
@@ -50,22 +52,8 @@ def crear_solicitud_tramite(
     *,
     respuestas_reglas: dict[str, Any] | None = None,
     sede_asignada_id: str | None = None,
-    inmueble_id: str | None = None,
 ) -> SolicitudTramite:
     respuestas = respuestas_reglas or {}
-
-    inmueble: Inmueble | None = None
-    if tramite.requiere_inmueble:
-        if not inmueble_id:
-            raise ValidationError(
-                {"detail": "Este trámite requiere asociar un inmueble registrado."}
-            )
-        try:
-            inmueble = Inmueble.objects.get(id=inmueble_id, propietario_perfil=perfil)
-        except Inmueble.DoesNotExist:
-            raise ValidationError({"detail": "El inmueble indicado no pertenece al solicitante."})
-    elif inmueble_id:
-        inmueble = Inmueble.objects.filter(id=inmueble_id, propietario_perfil=perfil).first()
 
     sede: Sede | None = None
     if sede_asignada_id:
@@ -89,7 +77,6 @@ def crear_solicitud_tramite(
         version_tramite=tramite.version,
         estado_actual=estado_borrador,
         sede_asignada=sede,
-        inmueble=inmueble,
         respuestas_reglas=respuestas,
         qr_token_hash=qr_hash,
     )
@@ -167,7 +154,7 @@ def adjuntar_documento_solicitud(
         fecha_vencimiento = fecha_emision + timedelta(days=doc.requisito.tipo_recaudo.vigencia_dias)
 
     doc.archivo = archivo
-    doc.nombre_original = archivo.name[:200]
+    doc.nombre_original = sanitizar_nombre_archivo(archivo.name)
     doc.tamano_bytes = archivo.size
     doc.sha256_hash = sha256
     doc.estado = estado_cargado

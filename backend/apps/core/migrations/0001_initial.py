@@ -5,6 +5,21 @@ import uuid
 from django.conf import settings
 from django.db import migrations, models
 
+ESQUEMAS_POSTGRESQL = (
+    "seguridad",
+    "identidad",
+    "institucional",
+    "catalogo",
+    "expedientes",
+)
+
+
+def asegurar_esquemas_postgresql(apps, schema_editor):
+    if schema_editor.connection.vendor == "postgresql":
+        with schema_editor.connection.cursor() as cursor:
+            for esquema in ESQUEMAS_POSTGRESQL:
+                cursor.execute(f'CREATE SCHEMA IF NOT EXISTS "{esquema}";')
+
 
 class Migration(migrations.Migration):
 
@@ -15,6 +30,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.RunPython(asegurar_esquemas_postgresql, migrations.RunPython.noop),
         migrations.CreateModel(
             name='AuditLog',
             fields=[
@@ -28,7 +44,7 @@ class Migration(migrations.Migration):
                 ('usuario', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='auditorias', to=settings.AUTH_USER_MODEL)),
             ],
             options={
-                'db_table': 'audit_log',
+                'db_table': '"seguridad"."audit_log"',
                 'ordering': ['-creado_en'],
             },
         ),

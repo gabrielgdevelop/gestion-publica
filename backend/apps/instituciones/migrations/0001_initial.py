@@ -25,7 +25,7 @@ class Migration(migrations.Migration):
                 ('descripcion', models.TextField(blank=True, default='')),
             ],
             options={
-                'db_table': 'tipos_entidad',
+                'db_table': '"institucional"."tipos_entidad"',
                 'ordering': ['nombre'],
             },
         ),
@@ -41,7 +41,7 @@ class Migration(migrations.Migration):
                 ('tipo_entidad', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='instituciones', to='instituciones.tipoentidad')),
             ],
             options={
-                'db_table': 'instituciones',
+                'db_table': '"institucional"."instituciones"',
                 'ordering': ['siglas'],
             },
         ),
@@ -59,7 +59,7 @@ class Migration(migrations.Migration):
                 ('institucion', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='sedes', to='instituciones.institucion')),
             ],
             options={
-                'db_table': 'sedes',
+                'db_table': '"institucional"."sedes"',
                 'ordering': ['institucion__siglas', 'nombre'],
                 'constraints': [models.UniqueConstraint(fields=('institucion', 'nombre'), name='unique_sede_por_institucion')],
             },

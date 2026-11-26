@@ -6,7 +6,7 @@ from .expediente import (
     HistorialEstadosSolicitud,
     SolicitudTramite,
 )
-from .inmueble import Inmueble
+# from .inmueble import Inmueble  # [FASE 2] Comentado temporalmente en modelo base SAIME/SAREN/SENIAT
 from .recaudo import Requisito, TipoRecaudo
 from .regla import ConceptoPago, OpcionRegla, ReglaCondicional, TramiteRequisito
 from .tramite import TipoTramite
@@ -22,7 +22,6 @@ __all__ = [
     "ConceptoPago",
     "EstadoSolicitud",
     "EstadoDocumento",
-    "Inmueble",
     "SolicitudTramite",
     "DocumentoSolicitud",
     "HistorialEstadosSolicitud",

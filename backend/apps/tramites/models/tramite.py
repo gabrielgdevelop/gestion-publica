@@ -22,13 +22,13 @@ class TipoTramite(TimeStampedUUIDModel):
     costo_base = models.CharField(max_length=80, default="Exonerado")
     vigencia = models.CharField(max_length=80)
     canal = models.CharField(max_length=60)
-    requiere_inmueble = models.BooleanField(default=False)
+    # requiere_inmueble = models.BooleanField(default=False)  # [FASE 2]
     requiere_cita = models.BooleanField(default=True)
     version = models.CharField(max_length=20, default="v1.0")
     activo = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "tipo_tramites"
+        db_table = '"catalogo"."tipo_tramites"'
         ordering = ["titulo"]
 
     def __str__(self) -> str:

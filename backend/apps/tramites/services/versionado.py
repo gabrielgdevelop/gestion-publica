@@ -41,7 +41,6 @@ def versionar_tramite_backoffice(
         "costo_base",
         "vigencia",
         "canal",
-        "requiere_inmueble",
         "requiere_cita",
         "activo",
     ]

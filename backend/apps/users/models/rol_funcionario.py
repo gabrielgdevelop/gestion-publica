@@ -11,7 +11,7 @@ class RolFuncionario(TimeStampedUUIDModel):
     puede_versionar_tramites = models.BooleanField(default=False)
 
     class Meta:
-        db_table = "roles_funcionario"
+        db_table = '"identidad"."roles_funcionario"'
         ordering = ["codigo"]
 
     def __str__(self) -> str:

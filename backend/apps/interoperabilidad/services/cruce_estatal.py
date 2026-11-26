@@ -4,7 +4,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.instituciones.selectors.institucion_selectors import obtener_institucion_por_siglas
 from apps.interoperabilidad.adapters.registry import obtener_adaptador
-from apps.tramites.models import Inmueble, SolicitudTramite
+from apps.tramites.models import SolicitudTramite
 from apps.tramites.services.expedientes import (
     evaluar_promocion_prevalidada,
     obtener_estado_documento,
@@ -12,19 +12,14 @@ from apps.tramites.services.expedientes import (
 from apps.users.models import Perfil
 
 
-def consultar_ente_individual(
-    siglas: str,
-    perfil: Perfil,
-    *,
-    inmueble: Inmueble | None = None,
-) -> dict[str, Any]:
+def consultar_ente_individual(siglas: str, perfil: Perfil) -> dict[str, Any]:
     institucion = obtener_institucion_por_siglas(siglas)
     if not institucion:
         raise ValidationError({"detail": f"La institución '{siglas}' no está registrada."})
 
     if not institucion.soporta_interoperabilidad:
         raise ValidationError(
-            {"detail": f"La institución {institucion.siglas} no tiene interoperabilidad automática habilitada."}
+            {"detail": f"La institución {institucion.siglas} no tiene consulta automática habilitada."}
         )
 
     adaptador = obtener_adaptador(institucion.siglas)
@@ -33,7 +28,7 @@ def consultar_ente_individual(
             {"detail": f"No existe adaptador configurado para {institucion.siglas}."}
         )
 
-    resultado = adaptador.consultar(perfil, inmueble=inmueble)
+    resultado = adaptador.consultar(perfil)
     return {
         "institucion": {
             "id": str(institucion.id),
@@ -75,7 +70,7 @@ def ejecutar_cruce_once_only_solicitud(
                     "ente_emisor": emisora.siglas if emisora else None,
                     "estado": doc.estado.codigo,
                     "exonerado": True,
-                    "mensaje": doc.observacion_revision or "Ya exonerado por interoperabilidad.",
+                    "mensaje": doc.observacion_revision or "Ya validado con el ente emisor.",
                 }
             )
             continue
@@ -90,7 +85,7 @@ def ejecutar_cruce_once_only_solicitud(
                     "ente_emisor": emisora.siglas if emisora else None,
                     "estado": doc.estado.codigo,
                     "exonerado": False,
-                    "mensaje": "Requiere carga manual por el solicitante.",
+                    "mensaje": "Requiere carga digital segura por el solicitante.",
                 }
             )
             continue
@@ -105,12 +100,12 @@ def ejecutar_cruce_once_only_solicitud(
                     "ente_emisor": emisora.siglas,
                     "estado": doc.estado.codigo,
                     "exonerado": False,
-                    "mensaje": f"Adaptador de {emisora.siglas} temporalmente no disponible.",
+                    "mensaje": f"Servicio de {emisora.siglas} temporalmente no disponible.",
                 }
             )
             continue
 
-        res = adaptador.consultar(solicitud.solicitante_perfil, inmueble=solicitud.inmueble)
+        res = adaptador.consultar(solicitud.solicitante_perfil)
         if res.verificado and res.vigente:
             doc.estado = estado_exonerado
             doc.fecha_emision_doc = res.fecha_emision

@@ -3,7 +3,6 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
-from apps.tramites.models import Inmueble
 from apps.users.models import Perfil
 
 
@@ -35,7 +34,6 @@ class BaseAdapter(ABC):
         self,
         perfil: Perfil,
         *,
-        inmueble: Inmueble | None = None,
         extra: dict[str, Any] | None = None,
     ) -> ResultadoInteroperabilidad:
         raise NotImplementedError
