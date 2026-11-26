@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { SESION_EVENTO, obtenerUsuarioGuardado } from "@/core/api/apiClient";
+import { CustomSelect } from "@/core/ui/CustomSelect";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
@@ -354,32 +355,35 @@ export function BackofficeView() {
               />
             </div>
 
-            <select
+            <CustomSelect
+              compact
+              className="sm:col-span-3"
+              ariaLabel="Filtrar por estado"
               value={filtroEstado}
-              onChange={(e) => setFiltroEstado(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 sm:col-span-3"
-            >
-              <option value="">Todos los estados</option>
-              {ESTADOS_FILTRO.filter(Boolean).map((est) => (
-                <option key={est} value={est}>
-                  {est.replaceAll("_", " ")}
-                </option>
-              ))}
-            </select>
+              onChange={setFiltroEstado}
+              placeholder="Todos los estados"
+              options={[
+                { value: "", label: "Todos los estados" },
+                ...ESTADOS_FILTRO.filter(Boolean).map((est) => ({
+                  value: est,
+                  label: est.replaceAll("_", " "),
+                })),
+              ]}
+            />
 
             {esAdminGlobal && (
-              <select
+              <CustomSelect
+                compact
+                className="sm:col-span-2"
+                ariaLabel="Filtrar por tipo de entidad"
                 value={filtroTipoEntidad}
-                onChange={(e) => setFiltroTipoEntidad(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 sm:col-span-2"
-              >
-                <option value="">Todos los entes</option>
-                {tiposEntidad.map((te) => (
-                  <option key={te.id} value={te.codigo}>
-                    {te.nombre}
-                  </option>
-                ))}
-              </select>
+                onChange={setFiltroTipoEntidad}
+                placeholder="Todos los entes"
+                options={[
+                  { value: "", label: "Todos los entes" },
+                  ...tiposEntidad.map((te) => ({ value: te.codigo, label: te.nombre })),
+                ]}
+              />
             )}
 
             <button
