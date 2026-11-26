@@ -91,7 +91,7 @@ export function RegistroPasoIdentidad({
         <label htmlFor="reg-doc" className={AUTH_LABEL_CLASS}>
           Documento de identidad
         </label>
-        <div className="flex gap-2.5">
+        <div className="flex items-center gap-2.5">
           <CustomSelect
             className="w-24 shrink-0"
             ariaLabel="Tipo de documento"
