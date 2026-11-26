@@ -5,12 +5,12 @@ from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.core.mail import send_mail
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from apps.users.models import Direccion, Parroquia, Perfil, TipoDocumentoIdentidad
 from apps.users.selectors.usuario_selectors import existe_correo, existe_documento
+from .correo_otp import enviar_correo_otp
 from .sesion import construir_payload_sesion
 
 
@@ -98,17 +98,13 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
     )
 
     smtp_activo = bool(getattr(settings, "EMAIL_HOST", ""))
+    nombre_saludo = (
+        datos.get("nombres", "").strip()
+        if tipo_persona == Perfil.TipoPersona.NATURAL
+        else datos.get("nombre_organizacion", "").strip()
+    )
     try:
-        send_mail(
-            subject="Código de verificación · TrámitesVE",
-            message=(
-                f"Hola,\n\nTu código de verificación para TrámitesVE es: {codigo}\n"
-                "Expira en 10 minutos. Si no solicitaste este registro, ignora este mensaje."
-            ),
-            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@tramites.gob.ve"),
-            recipient_list=[email],
-            fail_silently=False,
-        )
+        enviar_correo_otp(email, codigo, nombre=nombre_saludo)
     except Exception as exc:
         if smtp_activo:
             raise ValidationError(

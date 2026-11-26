@@ -67,3 +67,36 @@ export function actualizarMiDireccion(
     body: JSON.stringify(payload),
   });
 }
+
+export function actualizarMiPerfil(payload: {
+  nombres?: string;
+  apellidos?: string;
+  nombre_organizacion?: string;
+  firma_personal?: string;
+  telefono?: string;
+}): Promise<{ usuario: UsuarioSesion }> {
+  return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/mi-perfil/", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function cambiarCorreoCuenta(payload: {
+  password_actual: string;
+  nuevo_email: string;
+}): Promise<{ usuario: UsuarioSesion }> {
+  return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/seguridad/correo/", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function cambiarPasswordCuenta(payload: {
+  password_actual: string;
+  nueva_password: string;
+}): Promise<{ detail: string }> {
+  return apiAuthFetch<{ detail: string }>("/auth/seguridad/password/", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}

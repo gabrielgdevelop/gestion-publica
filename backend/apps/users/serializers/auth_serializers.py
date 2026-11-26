@@ -65,3 +65,21 @@ class ConfirmarRegistroSerializer(serializers.Serializer):
 class LoginEmailSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+
+
+class ActualizarPerfilSerializer(serializers.Serializer):
+    nombres = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    apellidos = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    nombre_organizacion = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    firma_personal = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    telefono = serializers.CharField(max_length=30, required=False, allow_blank=True)
+
+
+class CambiarCorreoSerializer(serializers.Serializer):
+    password_actual = serializers.CharField(write_only=True)
+    nuevo_email = serializers.EmailField()
+
+
+class CambiarPasswordSerializer(serializers.Serializer):
+    password_actual = serializers.CharField(write_only=True)
+    nueva_password = serializers.CharField(min_length=8, write_only=True)
