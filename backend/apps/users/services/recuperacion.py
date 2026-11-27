@@ -199,7 +199,7 @@ def completar_recuperacion_cuenta(
     nueva_password: str,
     confirmar_password: str,
 ) -> dict:
-    user, _ = _buscar_usuario_por_correo(email)
+    user, perfil = _buscar_usuario_por_correo(email)
     email_norm = user.email.strip().lower()
     clave_final = _validar_claves_coincidentes(nueva_password, confirmar_password)
 
@@ -223,4 +223,4 @@ def completar_recuperacion_cuenta(
     user.set_password(clave_final)
     user.save(update_fields=["password"])
     cache.delete(cache_key)
-    return construir_payload_sesion(user)
+    return construir_payload_sesion(user, perfil)
