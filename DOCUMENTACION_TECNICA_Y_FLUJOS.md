@@ -3,7 +3,7 @@
 Índice completo de documentación para desarrolladores y evaluación técnica:
 
 - **[MER_BASE_DE_DATOS.md](file:///home/participante/Escritorio/hackathon/MER_BASE_DE_DATOS.md)** — Modelo Entidad-Relación v3.1 en 3FN/BCNF (74 tablas, 8 esquemas, 124 FKs, 65 `UNIQUE`, 566 `CHECK`, pivotes `N:M` para RIF y direcciones, valores de identidad inmutables y 7 tablas históricas *append-only*).
-- **[PRUEBAS_AUTOMATIZADAS.md](file:///home/participante/Escritorio/hackathon/PRUEBAS_AUTOMATIZADAS.md)** — Cómo ejecutar las 30 pruebas automatizadas (`T-01` a `T-30`) y qué valida cada una.
+- **[PRUEBAS_AUTOMATIZADAS.md](file:///home/participante/Escritorio/hackathon/PRUEBAS_AUTOMATIZADAS.md)** — Cómo ejecutar las 31 pruebas automatizadas (`T-01` a `T-31`) y qué valida cada una.
 - **Este documento (`DOCUMENTACION_TECNICA_Y_FLUJOS.md`)** — Arquitectura de servicios, flujos core paso a paso, seguridad y operación del entorno.
 
 ---

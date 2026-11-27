@@ -1017,3 +1017,73 @@ def test_t30_cita_mayor_un_anio_superior_y_registro_doc_en_ente_federado():
     assert r_corr.data["cita_taquilla"]["fecha"] == fecha_corregida
     assert r_corr.data["cita_taquilla"]["estado_cita"] == "REPROGRAMADA"
 
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t31_bounded_least_busy_wip_limit_backpressure_y_pull(settings):
+    """T-31: Bounded Least-Busy con WIP Limit, cola de desborde (Backpressure) y Pull prioritario.
+
+    1. Con tope WIP = 2, el funcionario activo del ente recibe máximo 2 expedientes abiertos.
+    2. El 3.º (ciudadano regular) y 4.º (Adulto Mayor) entran en cola sin asignar (`None`),
+       sin sobrecargar al funcionario.
+    3. Al cerrar el expediente #1 (`FINALIZADA`), el drenaje automático (Pull) asigna primero
+       el expediente del Adulto Mayor (#4) al funcionario que liberó cupo, y deja #3 en cola.
+    """
+    from apps.tramites.models import EstadoSolicitud
+    from apps.tramites.services.gobernanza_service import (
+        asignar_funcionario_least_busy,
+        generar_codigo_expediente_tve,
+    )
+    from apps.tramites.services.maquina_estados import transicionar_estado_solicitud
+
+    settings.MAX_EXPEDIENTES_ABIERTOS_POR_FUNCIONARIO = 2
+
+    tramite = TipoTramite.objects.select_related("institucion").get(slug="protocolizacion-titulo-universitario")
+    p_regular = Perfil.objects.get(user__email="ciudadano.con.rif@tramites.gob.ve")
+    p_mayor = Perfil.objects.get(user__email="mayor65@tramites.gob.ve")
+    func_saren = Perfil.objects.get(user__email="func.saren@tramites.gob.ve")
+    est_apr = EstadoSolicitud.objects.get(codigo="APROBADO")
+
+    # Limpiar posibles expedientes previos del ente para prueba determinística
+    SolicitudTramite.all_objects.filter(tipo_tramite__institucion=tramite.institucion).hard_delete()
+
+    def _crear(perfil_ciu, prioridad_am=False):
+        sol = SolicitudTramite.objects.create(
+            codigo_expediente=generar_codigo_expediente_tve("SAREN", "DC"),
+            solicitante_perfil=perfil_ciu,
+            tipo_tramite=tramite,
+            version_tramite=tramite.version,
+            estado_actual=est_apr,
+            prioridad_adulto_mayor=prioridad_am,
+            qr_token_hash=f"t31-{SolicitudTramite.all_objects.count()}-{perfil_ciu.id}",
+        )
+        asignar_funcionario_least_busy(sol)
+        sol.refresh_from_db()
+        return sol
+
+    s1 = _crear(p_regular, prioridad_am=False)
+    s2 = _crear(p_regular, prioridad_am=False)
+    s3_cola_regular = _crear(p_regular, prioridad_am=False)
+    s4_cola_mayor = _crear(p_mayor, prioridad_am=True)
+
+    # Tope WIP = 2 respetado: s1 y s2 asignados; s3 y s4 quedan en cola de desborde (Backpressure)
+    assert s1.funcionario_asignado_id == func_saren.id
+    assert s2.funcionario_asignado_id == func_saren.id
+    assert s3_cola_regular.funcionario_asignado_id is None
+    assert s4_cola_mayor.funcionario_asignado_id is None
+
+    # Al finalizar s1, se libera 1 cupo -> Pull asigna automáticamente s4 (Adulto Mayor primero)
+    transicionar_estado_solicitud(
+        s1,
+        "FINALIZADA",
+        func_saren,
+        institucion=tramite.institucion,
+        observacion="Cierre de expediente T-31.",
+    )
+    s3_cola_regular.refresh_from_db()
+    s4_cola_mayor.refresh_from_db()
+
+    assert s4_cola_mayor.funcionario_asignado_id == func_saren.id
+    assert s3_cola_regular.funcionario_asignado_id is None
+
+
