@@ -1,5 +1,11 @@
 from rest_framework import status
-from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    parser_classes,
+    permission_classes,
+    throttle_classes,
+)
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -57,6 +63,7 @@ def get_roles_funcionario(request: Request) -> Response:
 
 
 @api_view(["POST"])
+@authentication_classes([])
 @permission_classes([AllowAny])
 @throttle_classes([AuthBurstThrottle])
 def post_iniciar_registro(request: Request) -> Response:
@@ -74,6 +81,7 @@ def post_iniciar_registro(request: Request) -> Response:
 
 
 @api_view(["POST"])
+@authentication_classes([])
 @permission_classes([AllowAny])
 @throttle_classes([AuthBurstThrottle])
 def post_confirmar_registro(request: Request) -> Response:
@@ -96,6 +104,7 @@ def post_confirmar_registro(request: Request) -> Response:
 
 
 @api_view(["POST"])
+@authentication_classes([])
 @permission_classes([AllowAny])
 @throttle_classes([AuthBurstThrottle])
 def post_login(request: Request) -> Response:
@@ -202,6 +211,7 @@ def post_verificar_cedula_ocr(request: Request) -> Response:
 
 
 @api_view(["POST"])
+@authentication_classes([])
 @permission_classes([AllowAny])
 def post_refresh_sesion(request: Request) -> Response:
     raw_refresh = request.COOKIES.get(REFRESH_COOKIE_NAME) or request.data.get("refresh")

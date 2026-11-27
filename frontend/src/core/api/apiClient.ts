@@ -150,7 +150,10 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
 
   if (!res.ok) {
     const errorData = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    if (res.status === 401 || errorData?.code === "token_not_valid") {
+    const esEndpointAuthPublico =
+      endpoint.startsWith("/auth/login") ||
+      endpoint.startsWith("/auth/registro");
+    if (!esEndpointAuthPublico && (res.status === 401 || errorData?.code === "token_not_valid")) {
       throw new ApiError(MENSAJE_SESION_EXPIRADA, 401, errorData);
     }
     const mensaje =
