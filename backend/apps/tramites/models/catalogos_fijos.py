@@ -17,13 +17,74 @@ class TipoCobro(TimeStampedModel):
 
 
 class CanalAtencion(TimeStampedModel):
-    """Catálogo fijo de canales de atención para trámites (elimina texto repetido)."""
+    """Catálogo fijo de canales de atención para trámites."""
 
     codigo = models.CharField(max_length=40, unique=True)
     nombre = models.CharField(max_length=100)
 
     class Meta:
         db_table = '"catalogo"."canales_atencion"'
+        ordering = ["codigo"]
+
+    def __str__(self) -> str:
+        return self.nombre
+
+
+class VigenciaTramite(TimeStampedModel):
+    """Catálogo fijo de vigencias legales de documentos emitidos (elimina texto repetido)."""
+
+    codigo = models.CharField(max_length=30, unique=True)
+    nombre = models.CharField(max_length=80)
+    dias_referencia = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = '"catalogo"."vigencias_tramite"'
+        ordering = ["codigo"]
+
+    def __str__(self) -> str:
+        return self.nombre
+
+
+class TiempoEstimado(TimeStampedModel):
+    """Catálogo fijo de tiempos estimados de respuesta institucional."""
+
+    codigo = models.CharField(max_length=30, unique=True)
+    nombre = models.CharField(max_length=80)
+    dias_habiles = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        db_table = '"catalogo"."tiempos_estimados"'
+        ordering = ["dias_habiles", "codigo"]
+
+    def __str__(self) -> str:
+        return self.nombre
+
+
+class PoliticaEdad(TimeStampedModel):
+    """Tabla semi-catálogo de reglas de elegibilidad etaria reutilizable por múltiples trámites."""
+
+    codigo = models.CharField(max_length=40, unique=True)
+    nombre = models.CharField(max_length=120)
+    edad_minima = models.PositiveSmallIntegerField(default=0)
+    requiere_mayoria_edad = models.BooleanField(default=False)
+    permite_autorizacion_notariada = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = '"catalogo"."politicas_edad"'
+        ordering = ["edad_minima", "codigo"]
+
+    def __str__(self) -> str:
+        return f"{self.codigo} · {self.nombre}"
+
+
+class ClasificacionTramite(TimeStampedModel):
+    """Catálogo fijo que clasifica el flujo del trámite (Ordinario, Evento de Vida, Recuperación)."""
+
+    codigo = models.CharField(max_length=40, unique=True)
+    nombre = models.CharField(max_length=100)
+
+    class Meta:
+        db_table = '"catalogo"."clasificaciones_tramite"'
         ordering = ["codigo"]
 
     def __str__(self) -> str:
@@ -66,6 +127,35 @@ class EstadoCita(TimeStampedModel):
 
     class Meta:
         db_table = '"expedientes"."estados_cita"'
+        ordering = ["codigo"]
+
+    def __str__(self) -> str:
+        return self.nombre
+
+
+class BloqueHorario(TimeStampedModel):
+    """Catálogo fijo de franjas horarias de atención en taquilla."""
+
+    codigo = models.CharField(max_length=20, unique=True)
+    etiqueta = models.CharField(max_length=40, unique=True)
+    orden = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        db_table = '"expedientes"."bloques_horario"'
+        ordering = ["orden"]
+
+    def __str__(self) -> str:
+        return self.etiqueta
+
+
+class AlgoritmoHash(TimeStampedModel):
+    """Catálogo fijo de algoritmos criptográficos de integridad documental."""
+
+    codigo = models.CharField(max_length=32, unique=True)
+    nombre = models.CharField(max_length=80)
+
+    class Meta:
+        db_table = '"expedientes"."algoritmos_hash"'
         ordering = ["codigo"]
 
     def __str__(self) -> str:

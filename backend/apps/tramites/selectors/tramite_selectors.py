@@ -24,6 +24,13 @@ def listar_tramites_catalogo(
     qs = TipoTramite.objects.filter(activo=True).select_related(
         "institucion__tipo_entidad",
         "categoria",
+        "tipo_cobro",
+        "moneda_base",
+        "canal",
+        "vigencia",
+        "tiempo_estimado",
+        "politica_edad",
+        "clasificacion",
     )
     if categoria and categoria.lower() != "todas":
         qs = qs.filter(
@@ -49,12 +56,20 @@ def obtener_tramite_por_slug(slug: str) -> TipoTramite:
         TipoTramite.objects.select_related(
             "institucion__tipo_entidad",
             "categoria",
+            "tipo_cobro",
+            "moneda_base",
+            "canal",
+            "vigencia",
+            "tiempo_estimado",
+            "politica_edad",
+            "clasificacion",
         ).prefetch_related(
             "reglas__opciones",
             "tramite_requisitos__requisito__tipo_recaudo",
             "tramite_requisitos__requisito__institucion_emisora__tipo_entidad",
             "tramite_requisitos__opcion_activadora__regla",
             "conceptos_pago__opcion_activadora__regla",
+            "conceptos_pago__moneda",
         ),
         slug=slug,
         activo=True,

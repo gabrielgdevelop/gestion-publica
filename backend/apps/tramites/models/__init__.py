@@ -1,15 +1,21 @@
 from .boveda import ActivoJuridicoBoveda, VersionDocumento
 from .catalogos_fijos import (
+    AlgoritmoHash,
+    BloqueHorario,
     CanalAtencion,
+    ClasificacionTramite,
     EstadoCita,
+    PoliticaEdad,
     ResultadoVerificacion,
     SeveridadAlerta,
+    TiempoEstimado,
     TipoAlerta,
     TipoCertificado,
     TipoCobro,
     TipoDatoCampo,
     TipoDependencia,
     TipoVerificacion,
+    VigenciaTramite,
 )
 from .categoria import CategoriaTramite
 from .estado import EstadoDocumento, EstadoSolicitud
@@ -37,9 +43,15 @@ from .verificacion import CertificadoEmitido, VerificacionRegistro
 __all__ = [
     "TipoCobro",
     "CanalAtencion",
+    "VigenciaTramite",
+    "TiempoEstimado",
+    "PoliticaEdad",
+    "ClasificacionTramite",
     "TipoDatoCampo",
     "TipoDependencia",
     "EstadoCita",
+    "BloqueHorario",
+    "AlgoritmoHash",
     "TipoVerificacion",
     "ResultadoVerificacion",
     "TipoCertificado",

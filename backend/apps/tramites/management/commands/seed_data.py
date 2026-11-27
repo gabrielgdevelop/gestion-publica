@@ -21,6 +21,10 @@ class Command(BaseCommand):
             rec_ctx["requisitos"],
             tipos_cobro=rec_ctx["tipos_cobro"],
             canales=rec_ctx["canales"],
+            vigencias=rec_ctx["vigencias"],
+            tiempos=rec_ctx["tiempos"],
+            politicas_edad=rec_ctx["politicas_edad"],
+            clasificaciones=rec_ctx["clasificaciones"],
             tipos_dependencia=rec_ctx["tipos_dependencia"],
             monedas=id_ctx["monedas"],
         )

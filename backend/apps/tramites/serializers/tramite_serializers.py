@@ -34,6 +34,9 @@ class TramiteResumenSerializer(serializers.ModelSerializer):
     descripcionCorta = serializers.CharField(source="descripcion_corta")
     categoria = serializers.CharField(source="categoria.nombre")
     categoria_slug = serializers.CharField(source="categoria.slug")
+    tiempo_estimado = serializers.CharField(source="tiempo_estimado.nombre", read_only=True)
+    costo_base = serializers.CharField(read_only=True)
+    moneda_base = serializers.CharField(source="moneda_base.codigo", read_only=True)
 
     class Meta:
         model = TipoTramite
@@ -46,6 +49,8 @@ class TramiteResumenSerializer(serializers.ModelSerializer):
             "categoria_slug",
             "institucion",
             "tiempo_estimado",
+            "monto_base_usd",
+            "moneda_base",
             "costo_base",
             "requiere_cita",
             "version",
@@ -81,6 +86,10 @@ class TramiteDetalleSerializer(serializers.ModelSerializer):
     reglas = ReglaCondicionalSerializer(many=True, read_only=True)
     conceptos_pago = ConceptoPagoSerializer(many=True, read_only=True)
     canal = serializers.CharField(source="canal.nombre", read_only=True)
+    vigencia = serializers.CharField(source="vigencia.nombre", read_only=True)
+    tiempo_estimado = serializers.CharField(source="tiempo_estimado.nombre", read_only=True)
+    moneda_base = serializers.CharField(source="moneda_base.codigo", read_only=True)
+    costo_base = serializers.CharField(read_only=True)
 
     class Meta:
         model = TipoTramite
@@ -92,6 +101,8 @@ class TramiteDetalleSerializer(serializers.ModelSerializer):
             "categoria",
             "institucion",
             "tiempo_estimado",
+            "monto_base_usd",
+            "moneda_base",
             "costo_base",
             "vigencia",
             "canal",

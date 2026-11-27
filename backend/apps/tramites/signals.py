@@ -186,7 +186,7 @@ def _registrar_historial_asignacion(sender, instance: AsignacionFuncionario, cre
 def _capturar_previo_tramite(sender, instance: TipoTramite, **kwargs):
     if instance.pk:
         prev = sender.all_objects.filter(pk=instance.pk).values(
-            "version", "titulo", "tipo_cobro_id", "monto_base_usd", "canal_id", "vigencia", "requiere_cita", "activo"
+            "version", "titulo", "tipo_cobro_id", "monto_base_usd", "canal_id", "vigencia_id", "requiere_cita", "activo"
         ).first()
         instance._prev_tramite = prev
     else:
@@ -202,7 +202,7 @@ def _registrar_historial_tramite(sender, instance: TipoTramite, created: bool, *
         "tipo_cobro_id": instance.tipo_cobro_id,
         "monto_base_usd": instance.monto_base_usd,
         "canal_id": instance.canal_id,
-        "vigencia": instance.vigencia,
+        "vigencia_id": instance.vigencia_id,
         "requiere_cita": instance.requiere_cita,
         "activo": instance.activo,
     }
@@ -214,7 +214,7 @@ def _registrar_historial_tramite(sender, instance: TipoTramite, created: bool, *
             tipo_cobro_id=instance.tipo_cobro_id,
             monto_base_usd=instance.monto_base_usd,
             canal_id=instance.canal_id,
-            vigencia=instance.vigencia,
+            vigencia_id=instance.vigencia_id,
             requiere_cita=instance.requiere_cita,
             activo=instance.activo,
             motivo_cambio="CREACION" if created else "VERSIONADO",

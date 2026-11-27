@@ -1,12 +1,17 @@
 from apps.tramites.models import (
+    AlgoritmoHash,
+    BloqueHorario,
     CanalAtencion,
     CategoriaTramite,
+    ClasificacionTramite,
     EstadoCita,
     EstadoDocumento,
     EstadoSolicitud,
+    PoliticaEdad,
     Requisito,
     ResultadoVerificacion,
     SeveridadAlerta,
+    TiempoEstimado,
     TipoAlerta,
     TipoCertificado,
     TipoCobro,
@@ -14,16 +19,17 @@ from apps.tramites.models import (
     TipoDependencia,
     TipoRecaudo,
     TipoVerificacion,
+    VigenciaTramite,
 )
 
 
 def seed_recaudos_y_estados(instituciones: dict) -> dict:
-    # 0. Tablas fijas catálogo para trámites, citas, verificaciones y alertas
+    # 0. Tablas fijas catálogo para trámites, citas, archivos, verificaciones y alertas
     tipos_cobro = {}
     for cod, nom in [
         ("GRATUITO", "Gratuito / Exonerado"),
-        ("ARANCEL_FIJO_DIVISA", "Arancel Fijo en Divisa (BCV)"),
-        ("ARANCEL_POR_FOLIO", "Arancel por Folio (BCV)"),
+        ("ARANCEL_FIJO_DIVISA", "Arancel Fijo en Divisa (USD / BCV)"),
+        ("ARANCEL_POR_FOLIO", "Arancel por Folio (USD / BCV)"),
         ("EXONERADO_CONDICIONAL", "Exonerado Condicional"),
     ]:
         obj, _ = TipoCobro.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
@@ -37,6 +43,65 @@ def seed_recaudos_y_estados(instituciones: dict) -> dict:
     ]:
         obj, _ = CanalAtencion.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
         canales[cod] = obj
+
+    vigencias = {}
+    for cod, nom, dias in [
+        ("PERMANENTE", "Permanente", None),
+        ("1_ANIO", "1 año", 365),
+        ("3_ANIOS", "3 años", 1095),
+        ("5_ANIOS", "5 años", 1825),
+        ("10_ANIOS", "10 años", 3650),
+        ("15_ANIOS", "15 años", 5475),
+    ]:
+        obj, _ = VigenciaTramite.objects.update_or_create(
+            codigo=cod, defaults={"nombre": nom, "dias_referencia": dias}
+        )
+        vigencias[cod] = obj
+
+    tiempos = {}
+    for cod, nom, dias in [
+        ("INMEDIATO", "Inmediato (digital)", 0),
+        ("1_DIA", "1 día hábil", 1),
+        ("3_DIAS", "3 días hábiles", 3),
+        ("4_DIAS", "4 días hábiles", 4),
+        ("5_DIAS", "5 días hábiles", 5),
+        ("7_DIAS", "7 días hábiles", 7),
+        ("8_DIAS", "8 días hábiles (48h habilitado)", 8),
+        ("15_DIAS", "15 días hábiles", 15),
+    ]:
+        obj, _ = TiempoEstimado.objects.update_or_create(
+            codigo=cod, defaults={"nombre": nom, "dias_habiles": dias}
+        )
+        tiempos[cod] = obj
+
+    politicas_edad = {}
+    for cod, nom, emin, mayoria, notaria in [
+        ("TODA_EDAD", "Apto para todas las edades", 0, False, False),
+        ("CEDULA_9_MAS", "Desde 9 años cumplidos", 9, False, False),
+        ("JUVENIL_16_NOTARIADA", "Desde 16 años (autorización notariada 16-17)", 16, False, True),
+        ("ADULTO_18_FLEXIBLE", "Desde 18 años cumplidos", 18, False, False),
+        ("MAYORIA_EDAD_18", "Requiere mayoría de edad estricta (18+)", 18, True, False),
+    ]:
+        obj, _ = PoliticaEdad.objects.update_or_create(
+            codigo=cod,
+            defaults={
+                "nombre": nom,
+                "edad_minima": emin,
+                "requiere_mayoria_edad": mayoria,
+                "permite_autorizacion_notariada": notaria,
+            },
+        )
+        politicas_edad[cod] = obj
+
+    clasificaciones = {}
+    for cod, nom in [
+        ("ORDINARIO", "Trámite Ordinario"),
+        ("EVENTO_VIDA", "Evento de Vida Ciudadano"),
+        ("RECUPERACION", "Recuperación Documental"),
+        ("EVENTO_VIDA_RECUPERACION", "Evento de Vida y Recuperación"),
+    ]:
+        obj, _ = ClasificacionTramite.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+        clasificaciones[cod] = obj
 
     for cod, nom in [
         ("TEXTO", "Texto"),
@@ -61,6 +126,26 @@ def seed_recaudos_y_estados(instituciones: dict) -> dict:
         ("REPROGRAMADA", "Reprogramada"),
     ]:
         EstadoCita.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for idx, (cod, etq) in enumerate(
+        [
+            ("08_09", "08:00 - 09:00"),
+            ("09_10", "09:00 - 10:00"),
+            ("10_11", "10:00 - 11:00"),
+            ("11_12", "11:00 - 12:00"),
+            ("13_14", "13:00 - 14:00"),
+            ("14_15", "14:00 - 15:00"),
+            ("15_16", "15:00 - 16:00"),
+        ],
+        start=1,
+    ):
+        BloqueHorario.objects.update_or_create(codigo=cod, defaults={"etiqueta": etq, "orden": idx})
+
+    for cod, nom in [
+        ("SHA256_HMAC", "SHA-256+HMAC-SHA256"),
+        ("BLAKE2B_HMAC_SHA3", "BLAKE2b-256+HMAC-SHA3"),
+    ]:
+        AlgoritmoHash.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
 
     for cod, nom in [
         ("CRUCE_ENTE_EMISOR", "Validación con ente emisor"),
@@ -188,5 +273,9 @@ def seed_recaudos_y_estados(instituciones: dict) -> dict:
         "requisitos": requisitos,
         "tipos_cobro": tipos_cobro,
         "canales": canales,
+        "vigencias": vigencias,
+        "tiempos": tiempos,
+        "politicas_edad": politicas_edad,
+        "clasificaciones": clasificaciones,
         "tipos_dependencia": tipos_dependencia,
     }

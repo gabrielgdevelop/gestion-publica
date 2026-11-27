@@ -700,16 +700,40 @@ def master_crear_tramite(request: Request) -> Response:
     if not inst:
         return Response({"detail": f"Institución {siglas} no encontrada."}, status=status.HTTP_404_NOT_FOUND)
     cat = CategoriaTramite.objects.first()
+    from apps.core.models import Moneda
+    from apps.tramites.models import ClasificacionTramite, PoliticaEdad, TiempoEstimado, VigenciaTramite
+
     monto = Decimal(str(request.data.get("monto_base_usd", "0")))
     tc_cod = request.data.get("tipo_cobro") or (
         TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA if monto > 0 else TipoTramite.TipoCobro.GRATUITO
     )
     tipo_cobro_obj, _ = TipoCobro.objects.get_or_create(codigo=tc_cod, defaults={"nombre": tc_cod})
+    moneda_usd, _ = Moneda.objects.get_or_create(
+        codigo="USD", defaults={"nombre": "Dólar Estadounidense", "simbolo": "$"}
+    )
     canal_raw = (request.data.get("canal") or "DIGITAL").strip()
     canal_obj = (
         CanalAtencion.objects.filter(codigo__iexact=canal_raw).first()
         or CanalAtencion.objects.filter(nombre__iexact=canal_raw).first()
         or CanalAtencion.objects.get_or_create(codigo="DIGITAL", defaults={"nombre": "100% Digital"})[0]
+    )
+    vig_raw = (request.data.get("vigencia") or "5_ANIOS").strip()
+    vig_obj = (
+        VigenciaTramite.objects.filter(codigo__iexact=vig_raw).first()
+        or VigenciaTramite.objects.filter(nombre__iexact=vig_raw).first()
+        or VigenciaTramite.objects.get_or_create(codigo="5_ANIOS", defaults={"nombre": "5 años"})[0]
+    )
+    tiempo_raw = (request.data.get("tiempo_estimado") or "3_DIAS").strip()
+    tiempo_obj = (
+        TiempoEstimado.objects.filter(codigo__iexact=tiempo_raw).first()
+        or TiempoEstimado.objects.filter(nombre__iexact=tiempo_raw).first()
+        or TiempoEstimado.objects.get_or_create(codigo="3_DIAS", defaults={"nombre": "3 días hábiles", "dias_habiles": 3})[0]
+    )
+    pol_edad, _ = PoliticaEdad.objects.get_or_create(
+        codigo="TODA_EDAD", defaults={"nombre": "Apto para todas las edades"}
+    )
+    clasif, _ = ClasificacionTramite.objects.get_or_create(
+        codigo="ORDINARIO", defaults={"nombre": "Trámite Ordinario"}
     )
     tramite, created = TipoTramite.objects.update_or_create(
         slug=slug,
@@ -718,12 +742,14 @@ def master_crear_tramite(request: Request) -> Response:
             "categoria": cat,
             "titulo": titulo,
             "descripcion_corta": request.data.get("descripcion_corta") or titulo,
-            "tiempo_estimado": request.data.get("tiempo_estimado") or "3 días hábiles",
+            "tiempo_estimado": tiempo_obj,
             "tipo_cobro": tipo_cobro_obj,
+            "moneda_base": moneda_usd,
             "monto_base_usd": monto,
-            "costo_base": f"${monto} (tasa BCV)" if monto > 0 else "Gratuito",
-            "vigencia": request.data.get("vigencia") or "5 años",
+            "vigencia": vig_obj,
             "canal": canal_obj,
+            "politica_edad": pol_edad,
+            "clasificacion": clasif,
             "version": request.data.get("version") or "v1.0",
             "activo": True,
         },

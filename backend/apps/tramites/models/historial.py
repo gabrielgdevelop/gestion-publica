@@ -5,7 +5,7 @@ from django.db import models
 from apps.core.models import ImmutableQuerySet
 from apps.instituciones.models import Institucion, Sede
 from apps.users.models import AsignacionFuncionario, Direccion, Perfil, RolFuncionario, TipoDocumentoIdentidad
-from .catalogos_fijos import CanalAtencion, EstadoCita, TipoCobro
+from .catalogos_fijos import BloqueHorario, CanalAtencion, EstadoCita, TipoCobro, VigenciaTramite
 from .estado import EstadoDocumento
 from .expediente import CitaTaquilla, DocumentoSolicitud
 from .tramite import TipoTramite
@@ -208,7 +208,11 @@ class HistorialTipoTramites(_AppendOnlyHistoricalBase):
         on_delete=models.PROTECT,
         related_name="historial_tramites",
     )
-    vigencia = models.CharField(max_length=80)
+    vigencia = models.ForeignKey(
+        VigenciaTramite,
+        on_delete=models.PROTECT,
+        related_name="historial_tramites",
+    )
     requiere_cita = models.BooleanField(default=True)
     activo = models.BooleanField(default=True)
     motivo_cambio = models.CharField(max_length=120, default="VERSIONADO")
