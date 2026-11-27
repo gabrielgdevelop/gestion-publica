@@ -852,3 +852,134 @@ def test_t29_bloqueo_logico_dag_cedula_partida_y_notas():
     assert r_notas_ok.status_code == 200
     assert r_notas_ok.data["elegible"] is True
 
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t30_cita_mayor_un_anio_superior_y_registro_doc_en_ente_federado():
+    """Verifica dos controles críticos:
+    1. Cita > 1 año propuesta por funcionario queda PENDIENTE_SUPERIOR;
+       solo el superior (Jefe de Sede / Presidente) puede aprobarla o corregir la fecha.
+    2. Al aprobar un documento al 100%, se sincroniza automáticamente en db_entes_federados (gov-interop-ms).
+    """
+    from django.contrib.auth.models import User
+    from apps.instituciones.models import Sede
+    from apps.interoperabilidad.services.gov_client import consultar_ente
+    from apps.tramites.models import EstadoSolicitud
+    from apps.users.models import Sexo, TipoDocumentoIdentidad
+
+    # Crear ciudadano nuevo sin registro previo en saren.registros
+    user = User.objects.create_user(
+        username="V-88776655",
+        email="ciudadano.sync.ente@tramites.gob.ve",
+        password="Demo2026!",
+        first_name="Lucía",
+        last_name="Fernández",
+    )
+    td_v = TipoDocumentoIdentidad.objects.get(codigo="V")
+    sexo_f = Sexo.objects.get(codigo="F")
+    Perfil.objects.create(
+        user=user,
+        tipo_documento=td_v,
+        numero_documento="88776655",
+        denominacion_principal="Lucía",
+        denominacion_secundaria="Fernández",
+        fecha_nacimiento=date(1996, 4, 15),
+        sexo=sexo_f,
+        identidad_verificada_ocr=True,
+    )
+
+    c_ciu = _login_client("ciudadano.sync.ente@tramites.gob.ve")
+    c_func = _login_client("func.saren@tramites.gob.ve")
+    c_jefe = _login_client("jefe.saren@tramites.gob.ve")
+
+    # 1. Crear expediente de Partida de Nacimiento SAREN y subir documento
+    s_id = c_ciu.post(
+        "/api/v1/tramites/partida-nacimiento-certificada-saren/solicitudes/",
+        {"respuestas_reglas": {}},
+        format="json",
+    ).data["id"]
+    sol = SolicitudTramite.objects.get(id=s_id)
+    doc_part = sol.documentos.select_related("requisito__tipo_recaudo").get(
+        requisito__tipo_recaudo__codigo="PARTIDA_NACIMIENTO"
+    )
+    f_pdf = SimpleUploadedFile("partida.pdf", b"%PDF-1.4 partida oficial\n%%EOF", content_type="application/pdf")
+    r_up = c_ciu.post(
+        f"/api/v1/tramites/solicitudes/{s_id}/documentos/",
+        {"requisito_id": doc_part.requisito_id, "archivo": f_pdf},
+        format="multipart",
+    )
+    assert r_up.status_code == 200
+
+    # Aprobar el documento al 100% desde Backoffice -> debe registrarse en db_entes_federados (saren.registros)
+    r_apr_doc = c_func.patch(
+        f"/api/v1/tramites/backoffice/documentos/{doc_part.id}/revisar/",
+        {"estado_codigo": "APROBADO", "observacion": "Partida conforme al 100%."},
+        format="json",
+    )
+    assert r_apr_doc.status_code == 200
+    assert EventoOutbox.objects.filter(
+        entidad_origen="DocumentoSolicitud",
+        entidad_id=str(doc_part.id),
+        estado__codigo="ENVIADO",
+    ).exists()
+
+    # Verificar que gov-interop-ms ya refleja el documento en saren.registros
+    res_saren = consultar_ente("SAREN", documento="V-88776655")
+    assert res_saren["encontrado"] is True
+    assert res_saren["datos"]["partida_nacimiento_registrada"] is True
+
+    # 2. Llevar expediente a PREVALIDADA_QR y proponer cita > 1 año desde funcionario subordinado
+    sol.estado_actual = EstadoSolicitud.objects.get(codigo="PREVALIDADA_QR")
+    sol.save(update_fields=["estado_actual"])
+    sede_saren = Sede.objects.filter(institucion__siglas="SAREN").first()
+    fecha_larga = (date.today() + timedelta(days=400)).isoformat()
+
+    # Sin motivo -> 400
+    r_sin_motivo = c_func.post(
+        f"/api/v1/tramites/backoffice/solicitudes/{s_id}/cita/",
+        {"sede_id": sede_saren.id, "fecha": fecha_larga, "bloque_horario": "09:00 - 10:00"},
+        format="json",
+    )
+    assert r_sin_motivo.status_code == 400
+
+    # Con motivo -> PENDIENTE_SUPERIOR (no avanza a CITA_AGENDADA aún)
+    r_prop = c_func.post(
+        f"/api/v1/tramites/backoffice/solicitudes/{s_id}/cita/",
+        {
+            "sede_id": sede_saren.id,
+            "fecha": fecha_larga,
+            "bloque_horario": "09:00 - 10:00",
+            "observacion": "Remodelación de archivo histórico de sede.",
+        },
+        format="json",
+    )
+    assert r_prop.status_code == 200
+    assert r_prop.data["cita_taquilla"]["estado_cita"] == "PENDIENTE_SUPERIOR"
+    assert r_prop.data["estado_actual"]["codigo"] == "PREVALIDADA_QR"
+    assert AlertaAnticorrupcion.objects.filter(tipo__codigo="CITA_PLAZO_EXCESIVO", solicitud_id=s_id).exists()
+
+    # El funcionario subordinado NO puede auto-aprobarse (403)
+    r_self = c_func.post(
+        f"/api/v1/tramites/backoffice/solicitudes/{s_id}/cita/autorizar/",
+        {"aprobar": True},
+        format="json",
+    )
+    assert r_self.status_code == 403
+
+    # Superior (Jefe de Sede SAREN) rechaza el plazo > 1 año y asigna nueva fecha a 10 días
+    fecha_corregida = (date.today() + timedelta(days=10)).isoformat()
+    r_corr = c_jefe.post(
+        f"/api/v1/tramites/backoffice/solicitudes/{s_id}/cita/autorizar/",
+        {
+            "aprobar": False,
+            "nueva_fecha": fecha_corregida,
+            "nuevo_bloque_horario": "10:00 - 11:00",
+            "observacion": "No se justifica esperar más de un año; se asigna taquilla alterna.",
+        },
+        format="json",
+    )
+    assert r_corr.status_code == 200
+    assert r_corr.data["estado_actual"]["codigo"] == "CITA_AGENDADA"
+    assert r_corr.data["cita_taquilla"]["fecha"] == fecha_corregida
+    assert r_corr.data["cita_taquilla"]["estado_cita"] == "REPROGRAMADA"
+

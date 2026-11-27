@@ -3,7 +3,7 @@
 Índice completo de documentación para desarrolladores y evaluación técnica:
 
 - **[MER_BASE_DE_DATOS.md](file:///home/participante/Escritorio/hackathon/MER_BASE_DE_DATOS.md)** — Modelo Entidad-Relación v3.0 en 3FN/BCNF (71 tablas, 8 esquemas, 120 FKs, 62 `UNIQUE`, 545 `CHECK` y 7 tablas históricas *append-only*).
-- **[PRUEBAS_AUTOMATIZADAS.md](file:///home/participante/Escritorio/hackathon/PRUEBAS_AUTOMATIZADAS.md)** — Cómo ejecutar las 29 pruebas automatizadas (`T-01` a `T-29`) y qué valida cada una.
+- **[PRUEBAS_AUTOMATIZADAS.md](file:///home/participante/Escritorio/hackathon/PRUEBAS_AUTOMATIZADAS.md)** — Cómo ejecutar las 30 pruebas automatizadas (`T-01` a `T-30`) y qué valida cada una.
 - **Este documento (`DOCUMENTACION_TECNICA_Y_FLUJOS.md`)** — Arquitectura de servicios, flujos core paso a paso, seguridad y operación del entorno.
 
 ---
@@ -120,6 +120,8 @@ sequenceDiagram
 - **Pagos antifraude:** tasa BCV desde tabla `auditoria.core_tasas_bcv` congelada 24h (`410` expirada), `UNIQUE(banco_emisor, numero_referencia, fecha_pago)` (`409` duplicada), bloqueo tras 3 intentos fallidos (`423` + alerta a Inspectoría), y validación manual por funcionario con captura obligatoria.
 - **Inmutabilidad forense:** `AuditLog`, `LogCorreo`, `AlertaAnticorrupcion` y las 7 tablas del esquema `historial` son *append-only* (`PermissionDenied` en `UPDATE`/`DELETE`).
 - **Privacidad en QR público:** enmascara datos del titular a terceros; solo muestra ficha completa al titular autenticado o funcionario del ente.
+- **Control jerárquico de citas > 1 año:** si un funcionario subordinado intenta fijar una fecha de cita a más de 365 días, debe justificar el motivo y la cita queda en `PENDIENTE_SUPERIOR` (con alerta `CITA_PLAZO_EXCESIVO` y correo al superior). Solo el **Jefe de Sede / Director o Presidente** puede autorizar esa fecha o corregirla dentro del Backoffice antes de notificar al ciudadano.
+- **Sincronización 100% con bases de datos de entes federados:** cada vez que un funcionario aprueba al 100% un documento (`APROBADO`), el backend lo sella en Bóveda Once-Only y dispara un evento **Transactional Outbox** (`DOCUMENTO_EVALUADO_100`) hacia `gov-interop-ms`, registrándolo en `db_entes_federados` (tabla de recepciones + tabla maestra del ente: `saime.ciudadanos`, `saren.registros`, `seniat.contribuyentes`, `intt.conductores`, etc.).
 
 ---
 

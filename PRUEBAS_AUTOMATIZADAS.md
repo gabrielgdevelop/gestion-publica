@@ -2,7 +2,7 @@
 
 > **Archivo de suite maestra:** `backend/tests/test_tramitesve_master_suite.py`  
 > **Configuración Pytest:** `backend/pytest.ini`  
-> **Total de pruebas en la suite maestra:** **29 pruebas automatizadas (`T-01` a `T-29`)** clasificadas bajo el estándar **Small / Medium / Large** (*Software Engineering at Google*).
+> **Total de pruebas en la suite maestra:** **30 pruebas automatizadas (`T-01` a `T-30`)** clasificadas bajo el estándar **Small / Medium / Large** (*Software Engineering at Google*).
 
 ---
 
@@ -88,6 +88,7 @@ pnpm run build
 | **T-23** | `test_t23_notificar_vencimientos_command` | Comando de gestión `python manage.py notificar_vencimientos` sobre documentos de bóveda próximos a vencer. | Genera registro y envío en `LogCorreo` (`vencimiento_documento_boveda`). |
 | **T-27** | `test_t27_tablas_historicas_append_only_automaticas` | Señales automáticas (`signals.py`) que registran snapshots inmutables en `historial.*` al modificar `Perfil`, `TipoTramite` y `AsignacionFuncionario`. | Incrementa conteo histórico automáticamente y lanza `PermissionDenied` al intentar editar o borrar un registro histórico. |
 | **T-29** | `test_t29_bloqueo_logico_dag_cedula_partida_y_notas` | Bloqueo lógico real del grafo DAG: sin cédula verificada bloquea RIF y Partida SAREN (`409`); con cédula pero sin Partida bloquea Notas/Título MPPE (`409`, tanto en `/autoevaluar/` como en `/solicitudes/`); al resguardar Partida en Bóveda desbloquea Notas (`200`). | Garantiza el orden lógico `Cédula → Partida de Nacimiento → Notas Certificadas` y `Cédula → RIF` sin posibilidad de bypass por API. |
+| **T-30** | `test_t30_cita_mayor_un_anio_superior_y_registro_doc_en_ente_federado` | (1) Al aprobar un documento al 100% (`PARTIDA_NACIMIENTO`), se sincroniza vía Outbox hacia `db_entes_federados` (`saren.registros`) y queda consultable en `gov-interop-ms`. (2) Si un funcionario propone una cita `> 1 año`, exige motivo, queda `PENDIENTE_SUPERIOR`, bloquea autoaprobación (`403`) y el superior (`JEFE_SEDE_DIRECTOR`) aprueba o corrige la fecha dentro del Backoffice. | Confirma registro real en BD de entes federados y control jerárquico anti-retrasos mayores a 1 año. |
 
 ---
 
