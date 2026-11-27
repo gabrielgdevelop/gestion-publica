@@ -155,7 +155,10 @@ export function QrExpedienteCard({
           <span>Comprobante Digital Verificable</span>
         </div>
 
-        <p className="mt-2 break-all font-mono text-base font-bold leading-snug tracking-tight text-[#0F294A] sm:text-lg">
+        <p
+          className="mt-2 whitespace-nowrap font-mono text-xs font-bold tracking-tight text-[#0F294A] sm:text-sm"
+          title={codigoExpediente}
+        >
           {codigoExpediente}
         </p>
         <p className="mt-1 break-words text-xs font-medium leading-relaxed text-slate-600">

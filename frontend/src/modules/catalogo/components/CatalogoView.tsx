@@ -6,11 +6,7 @@ import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import type { TramiteResumen } from "../types/catalogo.types";
-import {
-  ENTES_BASE,
-  coincideBusqueda,
-  type EnteFiltro,
-} from "../utils/busquedaCatalogo";
+import { coincideBusqueda } from "../utils/busquedaCatalogo";
 import { CatalogoHeroBuscador } from "./CatalogoHeroBuscador";
 import { TramiteCard } from "./TramiteCard";
 
@@ -22,8 +18,15 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState<string>("Todas");
-  const [enteActivo, setEnteActivo] = useState<EnteFiltro>("Todos");
+  const [enteActivo, setEnteActivo] = useState<string>("Todos");
   const [codigoRastreo, setCodigoRastreo] = useState("");
+
+  const entesDisponibles = [
+    "Todos",
+    ...Array.from(
+      new Set(tramitesIniciales.map((t) => t.institucion.siglas.toUpperCase()).filter(Boolean))
+    ),
+  ];
 
   const categoriasDisponibles = [
     "Todas",
@@ -102,7 +105,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
             role="group"
             aria-label="Filtrar por institución"
           >
-            {ENTES_BASE.map((ente) => (
+            {entesDisponibles.map((ente) => (
               <button
                 key={ente}
                 type="button"

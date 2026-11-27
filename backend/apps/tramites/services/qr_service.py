@@ -65,6 +65,16 @@ def consultar_qr_polimorfico(verification_token: str, es_funcionario_del_ente: b
         .first()
     )
     if not solicitud:
+        solicitud = (
+            SolicitudTramite.objects.select_related(
+                "tipo_tramite__institucion",
+                "estado_actual",
+                "solicitante_perfil__tipo_documento",
+            )
+            .filter(codigo_expediente__iexact=verification_token)
+            .first()
+        )
+    if not solicitud:
         cert = (
             CertificadoEmitido.objects.select_related(
                 "solicitud__tipo_tramite__institucion",
