@@ -190,6 +190,7 @@ services:
       - nginx-lb
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api/v1}
+      INTERNAL_API_URL: http://nginx-lb/api/v1
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
 

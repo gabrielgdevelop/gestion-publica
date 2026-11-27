@@ -1,6 +1,9 @@
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+const API_BASE_URL =
+  typeof window === "undefined"
+    ? process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://nginx-lb/api/v1"
+    : process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 export const SESION_EVENTO = "tramitesve:sesion-cambiada";
 

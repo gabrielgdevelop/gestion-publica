@@ -8,18 +8,23 @@ from apps.tramites.models import (
 
 
 def seed_recaudos_y_estados(instituciones: dict) -> dict:
-    # 1. Estados de Solicitud
+    # 1. Estados de Solicitud (v2 + compatibilidad flujo asistente ciudadano)
     estados_sol = [
         ("BORRADOR", "Borrador", "slate", False, 1),
         ("PENDIENTE_PAGO", "Pendiente de Pago", "amber", False, 2),
         ("EN_REVISION", "En Revisión Documental", "blue", False, 3),
+        ("EN_REVISION_DOCS", "En Revisión Documental", "blue", False, 3),
         ("SUBSANACION_REQUERIDA", "Subsanación Requerida", "rose", False, 4),
+        ("OBSERVADA", "Observada / Subsanación", "rose", False, 4),
         ("PREVALIDADO_QR", "Pre-validado con QR", "emerald", False, 5),
+        ("PREVALIDADA_QR", "Pre-validada con QR", "emerald", False, 5),
         ("CITA_AGENDADA", "Cita Agendada", "indigo", False, 6),
         ("EN_TAQUILLA", "En Taquilla Presencial", "sky", False, 7),
         ("APROBADO", "Aprobado y Emitido", "emerald", True, 8),
         ("RECHAZADO", "Rechazado", "red", True, 9),
+        ("RECHAZADA", "Rechazada", "red", True, 9),
         ("FINALIZADO", "Finalizado", "emerald", True, 10),
+        ("FINALIZADA", "Finalizada", "emerald", True, 10),
     ]
     for cod, nom, color, final, orden in estados_sol:
         EstadoSolicitud.objects.update_or_create(
@@ -32,6 +37,7 @@ def seed_recaudos_y_estados(instituciones: dict) -> dict:
         ("PENDIENTE", "Pendiente de carga"),
         ("CARGADO", "Cargado en bóveda"),
         ("VALIDADO_ENTE", "Validado automáticamente por el ente"),
+        ("EXONERADO_INTEROPERABILIDAD", "Exonerado por interoperabilidad estatal"),
         ("APROBADO", "Aprobado por funcionario"),
         ("RECHAZADO", "Rechazado (requiere subsanación v2)"),
     ]:
