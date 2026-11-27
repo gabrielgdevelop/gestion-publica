@@ -22,10 +22,12 @@ from apps.tramites.models import (
 from apps.tramites.services.autoevaluacion import obtener_tasa_bcv_activa
 
 DATOS_PAGO_ENTE_DEFAULT = {
-    "banco_codigo": "0102",
-    "banco_nombre": "Banco de Venezuela, S.A. Banco Universal",
-    "rif_ente": "G-20000001-0",
-    "telefono_ente": "0414-0002026",
+    "banco_codigo": "0191",
+    "banco_nombre": "Banco Nacional de Crédito (BNC)",
+    "rif_ente": "V-32235546",
+    "cedula_receptor": "32235546",
+    "telefono_ente": "04143387659",
+    "telefono_formateado": "0414-3387659",
 }
 
 
@@ -58,6 +60,7 @@ def reportar_pago_movil(
     fecha_pago: date,
     monto_reportado_bs: Decimal,
     actor_perfil,
+    captura_archivo=None,
 ) -> tuple[int, dict]:
     """Concilia el reporte de Pago Móvil de forma atómica con select_for_update()."""
     with transaction.atomic():
@@ -138,6 +141,13 @@ def reportar_pago_movil(
             }
 
         # Persistir reporte con restricción UNIQUE(banco_emisor_codigo, numero_referencia, fecha_pago)
+        captura_sha256 = ""
+        if captura_archivo is not None:
+            import hashlib
+            raw_bytes = captura_archivo.read()
+            captura_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+            captura_archivo.seek(0)
+
         try:
             with transaction.atomic():
                 reporte = ReportePagoMovil.objects.create(
@@ -148,6 +158,8 @@ def reportar_pago_movil(
                     numero_referencia=str(numero_referencia).strip(),
                     fecha_pago=fecha_pago,
                     monto_reportado_bs=monto_reportado_bs,
+                    captura_comprobante=captura_archivo,
+                    captura_sha256=captura_sha256,
                     conciliado=True,
                 )
         except IntegrityError:

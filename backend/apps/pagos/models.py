@@ -68,6 +68,8 @@ class ReportePagoMovil(TimeStampedModel):
     numero_referencia = models.CharField(max_length=32)
     fecha_pago = models.DateField()
     monto_reportado_bs = models.DecimalField(max_digits=16, decimal_places=2)
+    captura_comprobante = models.FileField(upload_to="pagos_comprobantes/%Y/%m/", null=True, blank=True)
+    captura_sha256 = models.CharField(max_length=64, blank=True, default="")
     conciliado = models.BooleanField(default=False)
     motivo_rechazo = models.TextField(blank=True, default="")
 

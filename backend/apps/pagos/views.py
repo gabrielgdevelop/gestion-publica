@@ -1,13 +1,14 @@
 from datetime import date
 from decimal import Decimal
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.pagos.models import BancoSudeban, OrdenPago
-from apps.pagos.services import crear_orden_pago, reportar_pago_movil
+from apps.pagos.services import DATOS_PAGO_ENTE_DEFAULT, crear_orden_pago, reportar_pago_movil
 from apps.tramites.models import SolicitudTramite
 from apps.tramites.services.autoevaluacion import obtener_tasa_bcv_activa
 from apps.users.selectors.usuario_selectors import obtener_perfil_por_user
@@ -20,6 +21,7 @@ def get_bancos_sudeban(request: Request) -> Response:
     return Response(
         {
             "tasa_bcv_oficial": str(obtener_tasa_bcv_activa()),
+            "datos_pago_movil": DATOS_PAGO_ENTE_DEFAULT,
             "total_bancos": len(bancos),
             "bancos": bancos,
         }
@@ -60,6 +62,7 @@ def post_crear_orden_pago(request: Request) -> Response:
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@parser_classes([MultiPartParser, FormParser, JSONParser])
 def post_reportar_pago_movil(request: Request, codigo_orden: str) -> Response:
     perfil = obtener_perfil_por_user(request.user)
     required = [
@@ -86,6 +89,8 @@ def post_reportar_pago_movil(request: Request, codigo_orden: str) -> Response:
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+    captura = request.FILES.get("captura_comprobante") or request.FILES.get("captura")
+
     http_code, payload = reportar_pago_movil(
         codigo_orden=codigo_orden,
         banco_emisor_codigo=str(request.data["banco_emisor_codigo"]).strip(),
@@ -95,6 +100,7 @@ def post_reportar_pago_movil(request: Request, codigo_orden: str) -> Response:
         fecha_pago=fecha_pago,
         monto_reportado_bs=monto_bs,
         actor_perfil=perfil,
+        captura_archivo=captura,
     )
     return Response(payload, status=http_code)
 
