@@ -74,6 +74,9 @@ export function actualizarMiPerfil(payload: {
   nombre_organizacion?: string;
   firma_personal?: string;
   telefono?: string;
+  fecha_nacimiento?: string | null;
+  sexo?: "M" | "F" | "";
+  rif?: string;
 }): Promise<{ usuario: UsuarioSesion }> {
   return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/mi-perfil/", {
     method: "PATCH",

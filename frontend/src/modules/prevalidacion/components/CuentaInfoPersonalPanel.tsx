@@ -24,6 +24,9 @@ export function CuentaInfoPersonalPanel({
   const [nombreOrg, setNombreOrg] = useState(usuario.nombre_organizacion || "");
   const [firmaPersonal, setFirmaPersonal] = useState(usuario.firma_personal || "");
   const [telefono, setTelefono] = useState(usuario.telefono || "");
+  const [fechaNacimiento, setFechaNacimiento] = useState(usuario.fecha_nacimiento || "");
+  const [sexo, setSexo] = useState<"M" | "F" | "">(usuario.sexo || "");
+  const [rif, setRif] = useState(usuario.rif || "");
 
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,11 +41,19 @@ export function CuentaInfoPersonalPanel({
     try {
       const res = await actualizarMiPerfil(
         usuario.tipo_persona === "NATURAL"
-          ? { nombres: nombres.trim(), apellidos: apellidos.trim(), telefono: telefono.trim() }
+          ? {
+              nombres: nombres.trim(),
+              apellidos: apellidos.trim(),
+              telefono: telefono.trim(),
+              fecha_nacimiento: fechaNacimiento || null,
+              sexo,
+              rif: rif.trim().toUpperCase(),
+            }
           : {
               nombre_organizacion: nombreOrg.trim(),
               firma_personal: firmaPersonal.trim(),
               telefono: telefono.trim(),
+              rif: rif.trim().toUpperCase(),
             }
       );
       establecerUsuarioSesion(res.usuario);
@@ -157,19 +168,77 @@ export function CuentaInfoPersonalPanel({
           </div>
         )}
 
-        <div className="max-w-sm">
-          <label htmlFor="perfil-tel" className={AUTH_LABEL_CLASS}>
-            Teléfono de contacto (opcional)
-          </label>
-          <input
-            id="perfil-tel"
-            type="tel"
-            value={telefono}
-            onChange={(e) => setTelefono(e.target.value)}
-            placeholder="Ej. 0414-1234567"
-            className={AUTH_INPUT_CLASS}
-          />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="perfil-tel" className={AUTH_LABEL_CLASS}>
+              Teléfono de contacto (opcional)
+            </label>
+            <input
+              id="perfil-tel"
+              type="tel"
+              value={telefono}
+              onChange={(e) => setTelefono(e.target.value)}
+              placeholder="Ej. 0414-1234567"
+              className={AUTH_INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="perfil-rif" className={AUTH_LABEL_CLASS}>
+              RIF (opcional)
+            </label>
+            <input
+              id="perfil-rif"
+              type="text"
+              value={rif}
+              onChange={(e) => setRif(e.target.value.toUpperCase())}
+              placeholder={usuario.tipo_persona === "NATURAL" ? "Ej. V-20111222-0" : "Ej. J-40123456-7"}
+              className={`${AUTH_INPUT_CLASS} font-mono`}
+            />
+          </div>
         </div>
+
+        {usuario.tipo_persona === "NATURAL" && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="perfil-fecha-nac" className={AUTH_LABEL_CLASS}>
+                Fecha de nacimiento
+              </label>
+              <input
+                id="perfil-fecha-nac"
+                type="date"
+                max={new Date().toISOString().split("T")[0]}
+                min="1915-01-01"
+                value={fechaNacimiento}
+                onChange={(e) => setFechaNacimiento(e.target.value)}
+                className={AUTH_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <span className={AUTH_LABEL_CLASS}>Sexo</span>
+              <div className="grid h-12 grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+                {(
+                  [
+                    ["M", "Masculino"],
+                    ["F", "Femenino"],
+                  ] as const
+                ).map(([cod, label]) => (
+                  <button
+                    key={cod}
+                    type="button"
+                    onClick={() => setSexo(cod)}
+                    className={`rounded-lg text-xs font-semibold transition ${
+                      sexo === cod
+                        ? "bg-white text-[#0F294A] shadow-xs"
+                        : "text-slate-500 hover:text-slate-700"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="pt-1">
           <button

@@ -36,6 +36,11 @@ export function useAuthModalState(
   const [apellidos, setApellidos] = useState("");
   const [nombreOrganizacion, setNombreOrganizacion] = useState("");
   const [firmaPersonal, setFirmaPersonal] = useState("");
+  const [fechaNacimiento, setFechaNacimiento] = useState("");
+  const [sexo, setSexo] = useState<"M" | "F" | "">("");
+  const [telefono, setTelefono] = useState("");
+  const [rif, setRif] = useState("");
+  const [ocrVerificado, setOcrVerificado] = useState(false);
 
   const [digitos, setDigitos] = useState<string[]>(["", "", "", "", "", ""]);
   const inputsOtpRef = useRef<(HTMLInputElement | null)[]>([]);
@@ -59,6 +64,11 @@ export function useAuthModalState(
     setApellidos("");
     setNombreOrganizacion("");
     setFirmaPersonal("");
+    setFechaNacimiento("");
+    setSexo("");
+    setTelefono("");
+    setRif("");
+    setOcrVerificado(false);
     setDigitos(["", "", "", "", "", ""]);
     setEmailLogin("");
     setPasswordLogin("");
@@ -112,7 +122,10 @@ export function useAuthModalState(
     Boolean(tipoDocId) &&
     numeroDoc.length >= 6 &&
     (tipoPersona === "NATURAL"
-      ? nombres.trim().length > 0 && apellidos.trim().length > 0
+      ? nombres.trim().length > 0 &&
+        apellidos.trim().length > 0 &&
+        Boolean(fechaNacimiento) &&
+        (sexo === "M" || sexo === "F")
       : nombreOrganizacion.trim().length > 0 && firmaPersonal.trim().length > 0);
 
   const enviarCodigoRegistro = async (esReenvio = false) => {
@@ -130,6 +143,11 @@ export function useAuthModalState(
         apellidos: tipoPersona === "NATURAL" ? apellidos.trim() : "",
         nombre_organizacion: tipoPersona === "ORGANIZACION" ? nombreOrganizacion.trim() : "",
         firma_personal: tipoPersona === "ORGANIZACION" ? firmaPersonal.trim() : "",
+        fecha_nacimiento: tipoPersona === "NATURAL" ? fechaNacimiento || null : null,
+        sexo: tipoPersona === "NATURAL" ? sexo : "",
+        telefono: telefono.trim(),
+        rif: rif.trim().toUpperCase(),
+        identidad_verificada_ocr: ocrVerificado,
       });
       setDigitos(["", "", "", "", "", ""]);
       setPaso(3);
@@ -220,6 +238,16 @@ export function useAuthModalState(
     setNombreOrganizacion,
     firmaPersonal,
     setFirmaPersonal,
+    fechaNacimiento,
+    setFechaNacimiento,
+    sexo,
+    setSexo,
+    telefono,
+    setTelefono,
+    rif,
+    setRif,
+    ocrVerificado,
+    setOcrVerificado,
     digitos,
     inputsOtpRef,
     emailLogin,

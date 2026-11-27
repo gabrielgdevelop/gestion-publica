@@ -91,6 +91,10 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                 apellidos={s.apellidos}
                 nombreOrganizacion={s.nombreOrganizacion}
                 firmaPersonal={s.firmaPersonal}
+                fechaNacimiento={s.fechaNacimiento}
+                sexo={s.sexo}
+                telefono={s.telefono}
+                rif={s.rif}
                 enviando={s.enviando}
                 valido={s.paso2Valido}
                 onTipoPersonaChange={s.setTipoPersona}
@@ -100,6 +104,11 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                 onApellidosChange={s.setApellidos}
                 onNombreOrganizacionChange={s.setNombreOrganizacion}
                 onFirmaPersonalChange={s.setFirmaPersonal}
+                onFechaNacimientoChange={s.setFechaNacimiento}
+                onSexoChange={s.setSexo}
+                onTelefonoChange={s.setTelefono}
+                onRifChange={s.setRif}
+                onOcrVerificadoChange={s.setOcrVerificado}
                 onVolver={() => s.setPaso(1)}
                 onSubmit={async (e) => {
                   e.preventDefault();

@@ -69,6 +69,8 @@ export interface UsuarioSesion {
   firma_personal: string;
   telefono?: string;
   rif?: string;
+  fecha_nacimiento?: string | null;
+  sexo?: "M" | "F" | "" | null;
   edad?: number | null;
   rango_edad_legal?: string;
   es_adulto_mayor?: boolean;
@@ -97,6 +99,10 @@ export interface IniciarRegistroPayload {
   apellidos?: string;
   nombre_organizacion?: string;
   firma_personal?: string;
+  fecha_nacimiento?: string | null;
+  sexo?: "M" | "F" | "";
+  rif?: string;
+  identidad_verificada_ocr?: boolean;
   direccion?: {
     parroquia_id: string;
     detalle: string;
