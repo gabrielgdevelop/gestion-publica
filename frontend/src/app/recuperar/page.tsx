@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileWarning, GraduationCap, IdCard, LifeBuoy, Plane, ReceiptText, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, FileWarning, GraduationCap, IdCard, LifeBuoy, Plane, ReceiptText, Search } from "lucide-react";
 import { apiFetch } from "@/core/api/apiClient";
+import { Navbar } from "@/core/layout/Navbar";
 
 interface DiagnosticoRespuesta {
   tipo: string;
@@ -61,8 +62,19 @@ export default function RecuperarDocumentosPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="mb-8 border-b border-slate-200 pb-6">
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <Navbar />
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+        <div className="mb-5">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Volver al portal
+          </Link>
+        </div>
+        <div className="mb-8 border-b border-slate-200 pb-6">
         <div className="inline-flex items-center gap-2 rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold text-[#0F294A]">
           <LifeBuoy className="h-3.5 w-3.5 text-[#1D4ED8]" />
           Asistente de Recuperación Documental
@@ -216,6 +228,7 @@ export default function RecuperarDocumentosPage() {
           )}
         </section>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
