@@ -1,5 +1,6 @@
+from django.core.exceptions import PermissionDenied
 from django.db import models
-from apps.core.models import TimeStampedModel
+from apps.core.models import ImmutableQuerySet, TimeStampedModel
 
 
 class BancoSudeban(TimeStampedModel):
@@ -17,15 +18,31 @@ class BancoSudeban(TimeStampedModel):
         return f"{self.codigo} · {self.nombre}"
 
 
-class OrdenPago(TimeStampedModel):
-    """Orden de pago con tasa BCV congelada por 24 horas (estilo Cashea)."""
+class EstadoOrdenPago(TimeStampedModel):
+    """Catálogo fijo de estados de una orden de pago (reemplaza texto quemado)."""
 
-    class EstadoOrden(models.TextChoices):
-        PENDIENTE = "PENDIENTE", "Pendiente de pago"
-        REPORTADA = "REPORTADA", "Pago reportado"
-        CONCILIADA = "CONCILIADA", "Conciliada y aprobada"
-        EXPIRADA = "EXPIRADA", "Expirada (>24h)"
-        BLOQUEADA_INTENTOS = "BLOQUEADA_INTENTOS", "Bloqueada por exceso de intentos"
+    codigo = models.CharField(max_length=24, unique=True)
+    nombre = models.CharField(max_length=80)
+
+    class Meta:
+        db_table = '"pagos"."estados_orden_pago"'
+        ordering = ["codigo"]
+
+    def __str__(self) -> str:
+        return f"{self.codigo} · {self.nombre}"
+
+
+class OrdenPago(TimeStampedModel):
+    """Orden de pago con tasa BCV congelada por 24 horas."""
+
+    class EstadoOrdenCodigo:
+        PENDIENTE = "PENDIENTE"
+        REPORTADA = "REPORTADA"
+        CONCILIADA = "CONCILIADA"
+        EXPIRADA = "EXPIRADA"
+        BLOQUEADA_INTENTOS = "BLOQUEADA_INTENTOS"
+
+    EstadoOrden = EstadoOrdenCodigo
 
     solicitud = models.ForeignKey(
         "tramites.SolicitudTramite",
@@ -36,11 +53,10 @@ class OrdenPago(TimeStampedModel):
     monto_usd = models.DecimalField(max_digits=12, decimal_places=2)
     tasa_bcv_congelada = models.DecimalField(max_digits=14, decimal_places=4)
     monto_bs = models.DecimalField(max_digits=16, decimal_places=2)
-    estado = models.CharField(
-        max_length=24,
-        choices=EstadoOrden.choices,
-        default=EstadoOrden.PENDIENTE,
-        db_index=True,
+    estado = models.ForeignKey(
+        EstadoOrdenPago,
+        on_delete=models.PROTECT,
+        related_name="ordenes_pago",
     )
     expira_en = models.DateTimeField()
     intentos_fallidos = models.PositiveSmallIntegerField(default=0)
@@ -51,18 +67,22 @@ class OrdenPago(TimeStampedModel):
         ordering = ["-creado_en"]
 
     def __str__(self) -> str:
-        return f"{self.codigo_orden} · Bs. {self.monto_bs} [{self.estado}]"
+        return f"{self.codigo_orden} · Bs. {self.monto_bs} [{self.estado.codigo}]"
 
 
 class ReportePagoMovil(TimeStampedModel):
-    """Reporte de Pago Móvil con restricción UNIQUE(banco_emisor_codigo, numero_referencia, fecha_pago)."""
+    """Reporte de Pago Móvil con FK real a bancos_sudeban y UNIQUE(banco_emisor, numero_referencia, fecha_pago)."""
 
     orden_pago = models.ForeignKey(
         OrdenPago,
         on_delete=models.CASCADE,
         related_name="reportes",
     )
-    banco_emisor_codigo = models.CharField(max_length=4)
+    banco_emisor = models.ForeignKey(
+        BancoSudeban,
+        on_delete=models.PROTECT,
+        related_name="reportes_pago",
+    )
     telefono_emisor = models.CharField(max_length=20)
     cedula_titular = models.CharField(max_length=20)
     numero_referencia = models.CharField(max_length=32)
@@ -78,10 +98,57 @@ class ReportePagoMovil(TimeStampedModel):
         ordering = ["-creado_en"]
         constraints = [
             models.UniqueConstraint(
-                fields=["banco_emisor_codigo", "numero_referencia", "fecha_pago"],
+                fields=["banco_emisor", "numero_referencia", "fecha_pago"],
                 name="uq_pago_movil_ref_banco_fecha",
             )
         ]
 
+    @property
+    def banco_emisor_codigo(self) -> str:
+        return self.banco_emisor.codigo
+
     def __str__(self) -> str:
-        return f"{self.banco_emisor_codigo}-{self.numero_referencia} ({self.fecha_pago})"
+        return f"{self.banco_emisor.codigo}-{self.numero_referencia} ({self.fecha_pago})"
+
+
+class HistorialEstadosOrdenPago(models.Model):
+    """Registro append-only inmutable en esquema `historial` de cada transición de OrdenPago."""
+
+    id = models.BigAutoField(primary_key=True)
+    orden_pago = models.ForeignKey(
+        OrdenPago,
+        on_delete=models.CASCADE,
+        related_name="historial_estados",
+    )
+    estado_anterior = models.ForeignKey(
+        EstadoOrdenPago,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="transiciones_salida_pago",
+    )
+    estado_nuevo = models.ForeignKey(
+        EstadoOrdenPago,
+        on_delete=models.PROTECT,
+        related_name="transiciones_entrada_pago",
+    )
+    intentos_fallidos = models.PositiveSmallIntegerField(default=0)
+    observacion = models.TextField(blank=True, default="")
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    objects = ImmutableQuerySet.as_manager()
+
+    class Meta:
+        db_table = '"historial"."historial_estados_orden_pago"'
+        ordering = ["creado_en"]
+        indexes = [
+            models.Index(fields=["orden_pago", "creado_en"], name="idx_hist_ordpago_fecha"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionDenied("HistorialEstadosOrdenPago es inmutable (append-only).")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied("HistorialEstadosOrdenPago no puede eliminarse (append-only).")

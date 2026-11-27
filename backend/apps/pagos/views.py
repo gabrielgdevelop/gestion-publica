@@ -55,7 +55,7 @@ def post_crear_orden_pago(request: Request) -> Response:
             "monto_usd": str(orden.monto_usd),
             "tasa_bcv_congelada": str(orden.tasa_bcv_congelada),
             "monto_bs": str(orden.monto_bs),
-            "estado": orden.estado,
+            "estado": orden.estado.codigo,
             "expira_en": orden.expira_en.isoformat(),
             "datos_destino_ente": orden.datos_destino_ente,
         },
@@ -111,7 +111,7 @@ def post_reportar_pago_movil(request: Request, codigo_orden: str) -> Response:
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_detalle_orden_pago(request: Request, codigo_orden: str) -> Response:
-    orden = OrdenPago.objects.filter(codigo_orden=codigo_orden).first()
+    orden = OrdenPago.objects.select_related("estado").filter(codigo_orden=codigo_orden).first()
     if not orden:
         return Response({"detail": "Orden no encontrada."}, status=status.HTTP_404_NOT_FOUND)
     return Response(
@@ -121,7 +121,7 @@ def get_detalle_orden_pago(request: Request, codigo_orden: str) -> Response:
             "monto_usd": str(orden.monto_usd),
             "tasa_bcv_congelada": str(orden.tasa_bcv_congelada),
             "monto_bs": str(orden.monto_bs),
-            "estado": orden.estado,
+            "estado": orden.estado.codigo,
             "intentos_fallidos": orden.intentos_fallidos,
             "expira_en": orden.expira_en.isoformat(),
             "datos_destino_ente": orden.datos_destino_ente,
