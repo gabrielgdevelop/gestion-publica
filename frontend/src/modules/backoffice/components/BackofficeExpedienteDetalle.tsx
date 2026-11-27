@@ -34,6 +34,7 @@ interface BackofficeExpedienteDetalleProps {
   onNotaDocChange: (docId: string, value: string) => void;
   onCambiarEstado: (estadoCodigo: string) => void;
   onRevisarDoc: (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => void;
+  onVerificarPago?: (codigoOrden: string, aprobar: boolean, observacion?: string) => void;
   onAutogestionCompletada?: (mensaje: string) => void;
   onVolverBandeja: () => void;
   onError: (mensaje: string) => void;
@@ -83,6 +84,7 @@ export function BackofficeExpedienteDetalle({
   onNotaDocChange,
   onCambiarEstado,
   onRevisarDoc,
+  onVerificarPago,
   onAutogestionCompletada,
   onVolverBandeja,
   onError,
@@ -90,6 +92,7 @@ export function BackofficeExpedienteDetalle({
   const [mostrarOtpModal, setMostrarOtpModal] = useState(false);
   const [vistaInterna, setVistaInterna] = useState<"atender" | "historial">("atender");
   const [verCapturaPago, setVerCapturaPago] = useState(false);
+  const [notaPago, setNotaPago] = useState("");
 
   const codEstado = solicitud.estado_actual.codigo;
   const pasoActual = obtenerPasoActual(codEstado);
@@ -350,7 +353,11 @@ export function BackofficeExpedienteDetalle({
                   </div>
                   {solicitud.pago_movil?.estado_orden === "CONCILIADA" ? (
                     <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                      Comprobante reportado
+                      Verificado por funcionario
+                    </span>
+                  ) : solicitud.pago_movil?.estado_orden === "REPORTADA" ? (
+                    <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
+                      Por verificar
                     </span>
                   ) : (
                     <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
@@ -360,7 +367,7 @@ export function BackofficeExpedienteDetalle({
                 </div>
 
                 {solicitud.pago_movil?.numero_referencia ? (
-                  <div className="mt-3 space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11px]">
+                  <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 text-[11px]">
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-500">Referencia:</span>
                       <span className="font-mono font-bold text-[#0F294A]">
@@ -383,12 +390,67 @@ export function BackofficeExpedienteDetalle({
                       <button
                         type="button"
                         onClick={() => setVerCapturaPago(true)}
-                        className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100"
+                        className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         Ver captura del Pago Móvil
                       </button>
                     )}
+
+                    {solicitud.pago_movil.estado_orden === "REPORTADA" &&
+                      puedeAprobarDocs &&
+                      onVerificarPago && (
+                        <div className="mt-2 space-y-2 border-t border-slate-200 pt-2.5">
+                          <input
+                            type="text"
+                            value={notaPago}
+                            onChange={(e) => setNotaPago(e.target.value)}
+                            placeholder="Observación (obligatoria si rechazas el pago)..."
+                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              disabled={procesandoId === `pago:${solicitud.pago_movil.codigo_orden}`}
+                              onClick={() => {
+                                onVerificarPago(
+                                  solicitud.pago_movil!.codigo_orden,
+                                  true,
+                                  notaPago.trim()
+                                );
+                                setNotaPago("");
+                              }}
+                              className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                            >
+                              {procesandoId === `pago:${solicitud.pago_movil.codigo_orden}` && (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              )}
+                              Validar pago
+                            </button>
+                            <button
+                              type="button"
+                              disabled={procesandoId === `pago:${solicitud.pago_movil.codigo_orden}`}
+                              onClick={() => {
+                                if (!notaPago.trim()) {
+                                  onError(
+                                    "Escribe el motivo para rechazar el comprobante de Pago Móvil."
+                                  );
+                                  return;
+                                }
+                                onVerificarPago(
+                                  solicitud.pago_movil!.codigo_orden,
+                                  false,
+                                  notaPago.trim()
+                                );
+                                setNotaPago("");
+                              }}
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                            >
+                              Rechazar pago
+                            </button>
+                          </div>
+                        </div>
+                      )}
                   </div>
                 ) : (
                   <p className="mt-2 text-[11px] text-slate-500">

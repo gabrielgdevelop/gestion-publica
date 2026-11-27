@@ -123,3 +123,20 @@ export function ejecutarAutogestionEjecutiva(
     body: JSON.stringify({ otp_codigo, justificacion }),
   });
 }
+
+export function verificarPagoMovilBackoffice(
+  codigoOrden: string,
+  aprobar: boolean,
+  observacion = ""
+): Promise<{
+  ok: boolean;
+  estado: string;
+  codigo_orden: string;
+  conciliado: boolean;
+  mensaje?: string;
+}> {
+  return apiAuthFetch(`/pagos/ordenes/${encodeURIComponent(codigoOrden)}/verificar/`, {
+    method: "POST",
+    body: JSON.stringify({ aprobar, observacion }),
+  });
+}

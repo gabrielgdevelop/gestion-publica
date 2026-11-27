@@ -88,6 +88,8 @@ export interface PagoMovilResumen {
   fecha_pago: string | null;
   tiene_captura: boolean;
   captura_nombre: string | null;
+  conciliado?: boolean;
+  motivo_rechazo?: string;
 }
 
 export interface SolicitudTramite {

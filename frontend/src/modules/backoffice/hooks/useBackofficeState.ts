@@ -12,6 +12,7 @@ import {
   listarTiposEntidad,
   obtenerDetalleBackoffice,
   revisarDocumentoBackoffice,
+  verificarPagoMovilBackoffice,
 } from "../services/backoffice.service";
 import type { SeccionBackoffice } from "../components/BackofficeSidebar";
 import type { TipoEntidadCatalogo } from "../types/backoffice.types";
@@ -142,6 +143,32 @@ export function useBackofficeState() {
     }
   };
 
+  const handleVerificarPago = async (
+    codigoOrden: string,
+    aprobar: boolean,
+    observacion = ""
+  ) => {
+    if (!activa) return;
+    setError(null);
+    setMensajeExito(null);
+    setProcesandoId(`pago:${codigoOrden}`);
+    try {
+      const res = await verificarPagoMovilBackoffice(codigoOrden, aprobar, observacion);
+      const det = await obtenerDetalleBackoffice(activa.id);
+      setSolicitudes((prev) => prev.map((s) => (s.id === activa.id ? det : s)));
+      setMensajeExito(
+        res.mensaje ||
+          (aprobar
+            ? "Pago Móvil validado correctamente."
+            : "Pago Móvil rechazado. El ciudadano podrá reportarlo nuevamente.")
+      );
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo verificar el Pago Móvil.");
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
   const recargarTramites = async (msg: string) => {
     setError(null);
     setMensajeExito(msg);
@@ -205,6 +232,7 @@ export function useBackofficeState() {
     cargarBandeja,
     handleRevisarDoc,
     handleCambiarEstado,
+    handleVerificarPago,
     recargarTramites,
     recargarExpedienteActivo,
   };
