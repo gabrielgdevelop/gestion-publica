@@ -57,7 +57,7 @@ def _login_client(email: str, password: str = "Demo2026!") -> APIClient:
     return client
 
 
-def _generar_imagen_cedula(texto: str) -> SimpleUploadedFile:
+def _generar_imagen_cedula(texto: str, rotacion: int = 0) -> SimpleUploadedFile:
     img = Image.new("RGB", (800, 300), color="white")
     draw = ImageDraw.Draw(img)
     try:
@@ -66,6 +66,8 @@ def _generar_imagen_cedula(texto: str) -> SimpleUploadedFile:
         font = ImageFont.load_default()
     draw.text((40, 50), "REPUBLICA BOLIVARIANA DE VENEZUELA", fill="black", font=font)
     draw.text((40, 150), texto, fill="black", font=font)
+    if rotacion:
+        img = img.rotate(rotacion, expand=True, fillcolor="white")
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return SimpleUploadedFile("cedula.png", buf.getvalue(), content_type="image/png")
@@ -154,6 +156,16 @@ def test_t06_ocr_cedula_local_opencv_tesseract():
     )
     assert r_ok.status_code == 200, r_ok.data
     assert r_ok.data["ocr"]["verificado"] is True
+
+    # Prueba de rotación 90° (foto tomada en vertical sin EXIF)
+    img_rot = _generar_imagen_cedula("V-20.111.222", rotacion=90)
+    r_rot = client.post(
+        "/api/v1/auth/verificar-cedula-ocr/",
+        {"imagen": img_rot, "numero_documento": "20111222"},
+        format="multipart",
+    )
+    assert r_rot.status_code == 200, r_rot.data
+    assert r_rot.data["ocr"]["verificado"] is True
 
     img_bad = _generar_imagen_cedula("V-99.888.777")
     r_bad = client.post(

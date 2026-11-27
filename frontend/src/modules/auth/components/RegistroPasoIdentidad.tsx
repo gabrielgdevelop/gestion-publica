@@ -76,9 +76,11 @@ export function RegistroPasoIdentidad({
   };
 
   const handleSubirCedulaOcr = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const archivo = e.target.files?.[0];
+    const inputEl = e.currentTarget;
+    const archivo = inputEl.files?.[0];
     if (!archivo) return;
     if (!longitudValida) {
+      inputEl.value = "";
       setOcrError(`Primero ingresa tu cédula completa (${minLen} a ${maxLen} dígitos).`);
       return;
     }
@@ -103,9 +105,7 @@ export function RegistroPasoIdentidad({
       if (res.ok) {
         setOcrVerificado(true);
         setOcrMensaje(
-          `Cédula ${codigoDoc}-${numeroDoc} verificada con OCR local (${Math.round(
-            (res.ocr?.confianza || 0.95) * 100
-          )}% confianza).`
+          `Cédula ${codigoDoc}-${numeroDoc} verificada`
         );
       }
     } catch (err: unknown) {
@@ -116,6 +116,7 @@ export function RegistroPasoIdentidad({
           : "La imagen de tu cédula no coincide con el número ingresado. Registro rechazado."
       );
     } finally {
+      inputEl.value = "";
       setVerificandoOcr(false);
     }
   };
@@ -221,7 +222,7 @@ export function RegistroPasoIdentidad({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#0F294A]">
               <Camera className="h-4 w-4 text-[#1D4ED8]" />
-              Foto de tu cédula (Validación OCR obligatoria)
+              Foto de tu cédula
             </div>
             <label className="cursor-pointer rounded-lg bg-[#0F294A] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#163A66]">
               {verificandoOcr ? "Analizando..." : ocrVerificado ? "Cambiar foto" : "Subir foto"}
