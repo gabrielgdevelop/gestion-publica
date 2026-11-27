@@ -1,0 +1,119 @@
+# Guía de Pruebas Automatizadas — TrámitesVE
+
+> **Archivo de suite maestra:** `backend/tests/test_tramitesve_master_suite.py`  
+> **Configuración Pytest:** `backend/pytest.ini`  
+> **Total de pruebas en la suite maestra:** **29 pruebas automatizadas (`T-01` a `T-29`)** clasificadas bajo el estándar **Small / Medium / Large** (*Software Engineering at Google*).
+
+---
+
+## 1. Requisitos previos y cómo ejecutarlas
+
+Las pruebas se ejecutan dentro del contenedor `api-node-1` contra los servicios reales del entorno Docker (`pg-db`, `redis-edge`, `gov-interop-ms` y `mailpit`). Pytest crea y destruye automáticamente una base de datos de prueba aislada (`test_db_tramitesve`), sin borrar ni alterar los datos de desarrollo.
+
+### 1.1 Levantar el entorno
+```bash
+docker compose up -d
+```
+
+### 1.2 Ejecutar toda la suite maestra (29 pruebas)
+```bash
+docker compose exec -T api-node-1 pytest -v tests/test_tramitesve_master_suite.py
+```
+
+### 1.3 Ejecutar en modo compacto
+```bash
+docker compose exec -T api-node-1 pytest -q tests/test_tramitesve_master_suite.py
+```
+
+### 1.4 Ejecutar por categoría (pirámide de pruebas)
+| Categoría | Comando | Qué cubre |
+|---|---|---|
+| **Small** (unitarias rápidas) | `docker compose exec -T api-node-1 pytest -v -m small` | Validadores puros, algoritmos (Módulo 11, DFS 3-colores), inmutabilidad ORM, normalización 3FN y catálogos FK. |
+| **Medium** (integración API + BD + OCR + Redis) | `docker compose exec -T api-node-1 pytest -v -m medium` | Flujos HTTP completos, OCR OpenCV+Tesseract, Pago Móvil, Bóveda Once-Only, DAG bloqueante, RBAC multi-ente, OTP presidencial y auditoría histórica. |
+| **Large** (caos y latencia de borde) | `docker compose exec -T api-node-1 pytest -v -m large` | Caída simulada de un ente federado + Outbox idempotente y verificación QR en Redis Edge `< 50 ms`. |
+
+### 1.5 Ejecutar una prueba específica
+```bash
+# Ejemplo: ejecutar solo OCR (T-06) o solo bloqueo DAG (T-29)
+docker compose exec -T api-node-1 pytest -v tests/test_tramitesve_master_suite.py -k "t06"
+docker compose exec -T api-node-1 pytest -v tests/test_tramitesve_master_suite.py -k "t29"
+```
+
+### 1.6 Verificar compilación y tipado del Frontend (Next.js + TypeScript)
+```bash
+docker compose build frontend
+# O localmente dentro de frontend/:
+pnpm run build
+```
+
+---
+
+## 2. Detalle completo de las 29 pruebas (`T-01` a `T-29`)
+
+### A. Pruebas Small — Reglas puras, inmutabilidad y modelo 3FN
+
+| ID | Función de prueba | Qué valida exactamente | Resultado esperado |
+|---|---|---|---|
+| **T-01** | `test_t01_rif_modulo_11_validator` | Algoritmo matemático oficial Módulo 11 de validación de RIF venezolano (`rif_validator.py`). | Calcula dígito verificador exacto y rechaza prefijos o dígitos inválidos. |
+| **T-02** | `test_t02_capacidad_legal_edad_y_adulto_mayor` | Cálculo de `rango_edad_legal` (`0-8`, `9-15`, `16-17`, `18+`) y **Prioridad Adulto Mayor** (`F ≥ 55`, `M ≥ 60`) sobre perfiles sembrados. | `menor15 → 9-15`, `menor17 → 16-17`, `mayor57 (F)` y `mayor65 (M)` con `es_adulto_mayor = True`. |
+| **T-03** | `test_t03_dag_3_color_dfs_cycle_detection` | Algoritmo DFS 3-colores (`WHITE/GRAY/BLACK`) en `dag_service.py` para detectar ciclos y autociclos en prerrequisitos. | `False` en cadenas acíclicas (`1→2→3→4`), `True` en ciclos (`1→2→3→1`) y autociclos (`5→5`). |
+| **T-04** | `test_t04_append_only_immutability_audit_historial_alertas` | Blindaje *append-only* en `AuditLog` (`ImmutableQuerySet` + `save`/`delete`). | Lanza `PermissionDenied` ante `save()` de actualización, `delete()` o `.update()` masivo. |
+| **T-05** | `test_t05_pk_bigint_y_document_uuid_exclusivo` | Claves primarias `BIGINT` en tablas transaccionales, separación 3FN de `DocumentoSolicitud` → `version_vigente` y `documento_uuid` exclusivo en artefactos documentales. | Verifica ausencia de columnas duplicadas en `documentos_solicitud` y `UUIDField` en `VersionDocumento`, `ActivoJuridicoBoveda` y `CertificadoEmitido`. |
+| **T-26** | `test_t26_normalizacion_3fn_perfil_y_roles_permisos_nm` | Pureza 3FN en `identidad.perfiles`, ausencia de columnas muertas en `instituciones` y relación N:M estricta `roles_funcionario ↔ roles_permisos ↔ permisos`. | Verifica ausencia de columnas redundantes (`tipo_persona`, `ocr_confianza`, 4 columnas de nombre, flags booleanos en roles) y 7 permisos atómicos activos. |
+| **T-28** | `test_t28_catalogos_fijos_con_foreign_key` | Existencia y población de todos los catálogos fijos con FK real (`TipoCobro`, `CanalAtencion`, `VigenciaTramite`, `TiempoEstimado`, `PoliticaEdad`, `ClasificacionTramite`, `BloqueHorario`, `AlgoritmoHash`, `TipoDependencia`, `EstadoOrdenPago`, `Moneda USD`, `BancoSudeban`, `ConfiguracionTasaBCV`). | Confirma 100% dolarización del catálogo y FKs reales en `TipoTramite`, `OrdenPago` y `ReportePagoMovil`. |
+
+---
+
+### B. Pruebas Medium — Integración API, OCR, Reglas 2026, Pagos, Bóveda, DAG y Gobernanza
+
+| ID | Función de prueba | Qué valida exactamente | Resultado esperado |
+|---|---|---|---|
+| **T-06** | `test_t06_ocr_cedula_local_opencv_tesseract` | Pipeline OCR local multipase (`Pillow EXIF + OpenCV + Tesseract`) en `/api/v1/auth/verificar-cedula-ocr/`: cédula normal (`V-20.111.222`), cédula **rotada 90°** y cédula no coincidente (`V-99.888.777`). | `200 OK` (`verificado=True`) en normal y rotada 90°; `422` (`MSG_OCR_FALLIDO`) cuando no coincide. |
+| **T-07** | `test_t07_dual_context_jwt_switch` | Cambio de contexto JWT (`/api/v1/auth/switch-context/`) de un funcionario del INTT entre `CIUDADANO`, `INTT` y un ente ajeno (`SAREN`). | `200` para `CIUDADANO` e `INTT`; `403 Forbidden` al intentar cambiar a `SAREN`. |
+| **T-08** | `test_t08_seniat_rif_existente_bloqueo_409` | Regla SENIAT: ciudadano que ya tiene RIF intenta solicitar *Inscripción de RIF por Primera Vez*. | `409 Conflict` (`MSG_SENIAT_RIF_EXISTE`) con `accion_sugerida = recuperacion-actualizacion-rif`. |
+| **T-09** | `test_t09_seniat_rif_primera_vez_elegible` | Regla SENIAT: ciudadano mayor de edad sin RIF previo evalúa *Inscripción de RIF por Primera Vez*. | `200 OK`, `elegible=True` y alerta informativa `INFO_RIF_MODULO_11`. |
+| **T-10** | `test_t10_saime_pasaporte_tarifas_y_bloqueo_extraviado` | Tarifas dinámicas SAIME (`$216` ordinario adulto, `$350` habilitado 48h) y bloqueo si el ciudadano tiene pasaporte extraviado sin anular. | Montos exactos USD y `409` (`MSG_PASAPORTE_ANULACION_PREVIA`) para `pasaporte.extraviado@tramites.gob.ve`. |
+| **T-11** | `test_t11_menores_15_bloqueo_y_17_licencia_juvenil` | Capacidad legal por edad: menor de 15 años bloqueado en licencia INTT; adolescente de 17 años habilitado con recaudo extra `AUTORIZACION_NOTARIADA` pero bloqueado en Constitución de Empresa. | `403` (`MSG_MENOR_BLOQUEO`) para 15 años y empresa; `200` con `AUTORIZACION_NOTARIADA` para 17 años en licencia. |
+| **T-12** | `test_t12_adulto_mayor_prioridad_automatica` | Inicio de expediente por ciudadana de 57 años (`mayor57@tramites.gob.ve`). | `201 Created`, `prioridad_adulto_mayor=True` y código `TVE-...`. |
+| **T-13** | `test_t13_mppe_recuperacion_plantel_cerrado_y_activo` | Diagnóstico de recuperación documental MPPE por Código DEA (`/api/v1/tramites/recuperar/diagnosticar/`): plantel cerrado (`S0987D1504`) vs plantel activo (`S0123D0101`). | Plantel cerrado enrutado gratis a Zona Educativa (`MSG_MPPE_PLANTEL_CERRADO`); plantel activo con ruta directa. |
+| **T-14** | `test_t14_pago_movil_27_bancos_y_conciliacion_exitosa` | Catálogo de 27 bancos SUDEBAN, creación de `OrdenPago` con tasa BCV congelada 24h, reporte ciudadano (`REPORTADA`), bloqueo `403` a funcionario de otro ente (`INTT`) y **verificación manual por funcionario SAREN** (`CONCILIADA`). | Ciudadano recibe `estado=REPORTADA`, INTT recibe `403`, SAREN aprueba y pasa a `CONCILIADA`. |
+| **T-15** | `test_t15_pago_movil_referencia_duplicada_409` | Restricción `UNIQUE(banco_emisor, numero_referencia, fecha_pago)` al intentar reutilizar la misma referencia en dos expedientes distintos. | Primer reporte `200`, segundo reporte bloqueado con `409` (`MSG_PAGO_REFERENCIA_DUPLICADA`). |
+| **T-16** | `test_t16_pago_movil_orden_expirada_410` | Expiración estricta de la tasa BCV congelada pasadas 24 horas. | `410 Gone` (`MSG_PAGO_TASA_EXPIRADA`). |
+| **T-17** | `test_t17_pago_movil_3_intentos_bloquea_y_alerta_inspector` | Tres intentos fallidos de conciliación de Pago Móvil (monto incorrecto). | 1° y 2° intento `400`, 3° intento `423 Locked` (`MSG_PAGO_BLOQUEADO`), crea `AlertaAnticorrupcion` (`REINTENTOS_PAGO`) y envía correo a `inspector.saren@tramites.gob.ve`. |
+| **T-18** | `test_t18_boveda_versionado_v1_v2_inmutabilidad_y_autoadjunto` | Ciclo completo Once-Only: subida `v1` → rechazo → subsanación `v2` (preservando `v1`) → aprobación (inmutable + guardado en Bóveda) → intento de sobrescritura `v3` (`409`) → nuevo trámite auto-adjunta desde Bóveda. | 2 versiones históricas conservadas, `409` en sobrescritura y `auto_adjuntados_boveda >= 1` en el siguiente trámite. |
+| **T-19** | `test_t19_aislamiento_cross_institucion_bloqueado_403` | Funcionario del INTT intenta aprobar un expediente del SAREN. | `403` (`MSG_SIN_PERMISO_ENTE`) y registro automático de `AlertaAnticorrupcion` (`ACCESO_CROSS_ENTE`). |
+| **T-20** | `test_t20_autogestion_presidencial_otp_auditada_y_bloqueo_ordinario` | Presidente de SAREN crea un expediente propio: bloqueado por vía ordinaria (`403`), solicita OTP al correo institucional y ejecuta autogestión auditada. | `200` (`MSG_AUTOGESTION_PRESIDENTE`), crea `AuditLog` (`AUDIT_EXECUTIVE_SELF_ACTION`) y notifica a Inspectoría y Ministro Master. |
+| **T-21** | `test_t21_inspector_solo_lectura_y_ministro_master_minia_y_dag` | Inspector lee alertas/auditoría pero no puede aprobar (`403`); Ministro Master no puede aprobar expedientes (`403`), crea institución `MINIA` + trámite en vivo y rechaza ciclo DAG. | `200/201` en gobernanza Master, `403` en aprobaciones y `400` (`ERR_CICLO_DAG_DETECTADO`) al intentar ciclo. |
+| **T-22** | `test_t22_zero_cross_institution_email_leak_assertion` | Blindaje del `NotificationDispatcher` para impedir enviar correos de SAREN a un funcionario del INTT. | Lanza `PermissionDenied` garantizando cero fugas de información entre ministerios. |
+| **T-23** | `test_t23_notificar_vencimientos_command` | Comando de gestión `python manage.py notificar_vencimientos` sobre documentos de bóveda próximos a vencer. | Genera registro y envío en `LogCorreo` (`vencimiento_documento_boveda`). |
+| **T-27** | `test_t27_tablas_historicas_append_only_automaticas` | Señales automáticas (`signals.py`) que registran snapshots inmutables en `historial.*` al modificar `Perfil`, `TipoTramite` y `AsignacionFuncionario`. | Incrementa conteo histórico automáticamente y lanza `PermissionDenied` al intentar editar o borrar un registro histórico. |
+| **T-29** | `test_t29_bloqueo_logico_dag_cedula_partida_y_notas` | Bloqueo lógico real del grafo DAG: sin cédula verificada bloquea RIF y Partida SAREN (`409`); con cédula pero sin Partida bloquea Notas/Título MPPE (`409`, tanto en `/autoevaluar/` como en `/solicitudes/`); al resguardar Partida en Bóveda desbloquea Notas (`200`). | Garantiza el orden lógico `Cédula → Partida de Nacimiento → Notas Certificadas` y `Cédula → RIF` sin posibilidad de bypass por API. |
+
+---
+
+### C. Pruebas Large — Resiliencia ante caos y rendimiento en Redis Edge
+
+| ID | Función de prueba | Qué valida exactamente | Resultado esperado |
+|---|---|---|---|
+| **T-24** | `test_t24_chaos_outbox_resilience_and_idempotent_retry` | Tumba `SAREN` en `gov-interop-ms` (`/_chaos/toggle/SAREN`), aprueba expediente (queda `EventoOutbox` en `FALLIDO`), levanta `SAREN` y reintenta dos veces el mismo evento. | Primer reintento sincroniza (`ENVIADO`), segundo reintento retorna `idempotent_replay=True` con el mismo número de registro (cero duplicados). |
+| **T-25** | `test_t25_redis_qr_polimorfico_sub_50ms` | Consulta pública de verificación QR (`/api/verificar/<token>/`) servida desde caché `REDIS_EDGE`. | `200 OK`, `origen_consulta == "REDIS_EDGE"` y latencia medida estrictamente `< 50 ms`. |
+
+---
+
+## 3. Usuarios de prueba sembrados (`seed_data`)
+
+Contraseña común para cuentas demo: **`Demo2026!`**
+
+| Correo | Rol / Perfil | Uso principal en pruebas |
+|---|---|---|
+| `ciudadano.con.rif@tramites.gob.ve` | Ciudadano (adulto con RIF) | Pasaporte, SAREN, Pago Móvil, Bóveda, Bloqueo RIF existente (`T-08`, `T-10`, `T-14`..`T-19`). |
+| `ciudadano.sin.rif@tramites.gob.ve` | Ciudadano (adulto sin RIF) | Elegible para inscripción RIF (`T-09`). |
+| `pasaporte.extraviado@tramites.gob.ve` | Ciudadano con pasaporte extraviado | Bloqueo previo a anulación de serial (`T-10`). |
+| `menor15@tramites.gob.ve` | Menor de 15 años | Bloqueo por edad en licencia y empresa (`T-11`). |
+| `menor17@tramites.gob.ve` | Adolescente de 17 años | Licencia juvenil con autorización notariada (`T-11`). |
+| `mayor57@tramites.gob.ve` / `mayor65@tramites.gob.ve` | Adultos mayores (F≥55, M≥60) | Prioridad automática Adulto Mayor (`T-02`, `T-12`). |
+| `func.saime@tramites.gob.ve` … `func.mppe@tramites.gob.ve` | Funcionarios de los 8 entes | Revisión documental, validación de pagos, citas, aislamiento multi-ente. |
+| `jefe.saren@tramites.gob.ve` | Jefe de Sede SAREN | Aprobación de recaudos, validación de Pago Móvil, Outbox, versionado. |
+| `presidente.saren@tramites.gob.ve` | Presidente de Institución | Autogestión ejecutiva auditada por OTP (`T-20`). |
+| `inspector.saren@tramites.gob.ve` | Inspector de Investigaciones | Solo lectura de alertas anticorrupción y auditoría (`T-21`). |
+| `ministro.master@tramites.gob.ve` | Ministro Master | Crear instituciones, crear trámites y configurar prerrequisitos DAG (`T-21`). |
