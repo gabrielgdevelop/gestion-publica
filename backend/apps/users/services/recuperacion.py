@@ -10,6 +10,7 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from apps.users.models import Perfil
+from .correo_otp import enviar_correo_otp
 from .sesion import construir_payload_sesion
 
 OTP_TTL_SECONDS = 600  # 10 minutos
@@ -52,22 +53,12 @@ def _buscar_usuario_por_correo(email: str) -> tuple[User, Perfil]:
     return user, user.perfil
 
 
-def _enviar_codigo_recuperacion(email: str, codigo: str, proposito: str) -> None:
-    asunto = f"TrámitesVE · Código de seguridad para {proposito}: {codigo}"
-    cuerpo = (
-        f"Hola,\n\n"
-        f"Recibimos una solicitud para {proposito} en tu cuenta de TrámitesVE.\n\n"
-        f"Tu código de verificación es:\n\n"
-        f"    {codigo}\n\n"
-        f"Este código vence en 10 minutos. Si no realizaste esta solicitud, ignora este correo.\n\n"
-        f"— Plataforma Oficial TrámitesVE"
-    )
-    send_mail(
-        subject=asunto,
-        message=cuerpo,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-        fail_silently=False,
+def _enviar_codigo_recuperacion(email: str, codigo: str, motivo: str, nombre: str = "") -> None:
+    enviar_correo_otp(
+        email=email,
+        codigo=codigo,
+        nombre=nombre,
+        motivo=motivo,
     )
 
 
@@ -94,7 +85,12 @@ def solicitar_recuperacion_clave(email: str) -> dict:
         {"codigo": codigo, "intentos": 0, "user_id": user.id},
         timeout=OTP_TTL_SECONDS,
     )
-    _enviar_codigo_recuperacion(email_norm, codigo, "recuperar tu contraseña")
+    _enviar_codigo_recuperacion(
+        email_norm,
+        codigo,
+        motivo="recuperar_clave",
+        nombre=perfil.nombres or perfil.nombre_mostrar,
+    )
     return {
         "ok": True,
         "email": email_norm,
@@ -183,7 +179,12 @@ def verificar_cedula_y_enviar_otp(email: str, numero_documento: str) -> dict:
         {"codigo": codigo, "intentos": 0, "user_id": user.id, "identidad_verificada": True},
         timeout=OTP_TTL_SECONDS,
     )
-    _enviar_codigo_recuperacion(email_norm, codigo, "recuperar el acceso a tu cuenta")
+    _enviar_codigo_recuperacion(
+        email_norm,
+        codigo,
+        motivo="recuperar_cuenta",
+        nombre=perfil.nombres or perfil.nombre_mostrar,
+    )
     return {
         "ok": True,
         "email": email_norm,
