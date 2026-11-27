@@ -156,6 +156,17 @@ export function BackofficeExpedienteDetalle({
     return [];
   })();
 
+  const tituloPasoActual = (() => {
+    if (codEstado === "RECHAZADA" || codEstado === "RECHAZADO") {
+      return "Expediente rechazado";
+    }
+    if (pasoActual === 1) return "Revisión de recaudos pendiente";
+    if (pasoActual === 2) return "Requisitos prevalidados";
+    if (pasoActual === 3) return "Atención en taquilla y resolución";
+    if (pasoActual === 3.5) return "Aprobado · Pendiente de entrega";
+    return "Trámite finalizado y entregado";
+  })();
+
   const guiaPasoTexto = (() => {
     if (pasoActual === 1) {
       return "Paso 1 de 4 · Revisa los recaudos cargados por el ciudadano. Al aprobar todos, el expediente avanzará automáticamente al Paso 2.";
@@ -328,7 +339,7 @@ export function BackofficeExpedienteDetalle({
                   : "border-slate-200 bg-white"
               }`}
             >
-              <h3 className="text-sm font-bold text-[#0F294A]">Acción del paso actual</h3>
+              <h3 className="text-sm font-bold text-[#0F294A]">{tituloPasoActual}</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{guiaPasoTexto}</p>
 
               {solicitud.cita_taquilla && (

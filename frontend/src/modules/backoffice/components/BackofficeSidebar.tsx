@@ -258,17 +258,25 @@ export function BackofficeSidebar({
 
         {/* Pie del rail: funcionario activo + cerrar sesión */}
         <div className="px-5 pb-6">
-          <div className="flex items-center gap-3 rounded-full bg-white/85 p-2 pr-3 shadow-2xs ring-1 ring-slate-200/60">
+          <div className="flex items-center gap-2.5 overflow-hidden rounded-full bg-white/90 p-2 pr-2.5 shadow-2xs ring-1 ring-slate-200/70">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F294A] text-xs font-bold text-white">
               {obtenerIniciales(usuario.nombre_mostrar)}
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-[#0F294A]">
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <p
+                className="truncate text-xs font-bold text-[#0F294A]"
+                title={usuario.nombre_mostrar}
+              >
                 {usuario.nombre_mostrar}
               </p>
-              <p className="inline-flex items-center gap-1 truncate text-[10px] text-slate-500">
+              <p
+                className="flex min-w-0 items-center gap-1 text-[10px] text-slate-500"
+                title={asignacionPrincipal?.rol.nombre || "Funcionario"}
+              >
                 <Building2 className="h-2.5 w-2.5 shrink-0 text-[#2563EB]" />
-                {asignacionPrincipal?.rol.nombre || "Funcionario"}
+                <span className="truncate">
+                  {(asignacionPrincipal?.rol.nombre || "Funcionario").replace(/\s*\([^)]*\)/g, "")}
+                </span>
               </p>
             </div>
             <button
