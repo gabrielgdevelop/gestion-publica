@@ -1,14 +1,27 @@
 # ARCHIVOS FRONTEND
-
 frontend/node_modules/
 frontend/.next/
 
 # ARCHIVOS BACKEND
-
 .venv/
 backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# BOVEDA DE ARCHIVOS Y MEDIA
+vault/
+plataforma_vault/
+backend/media/
+backend/vault/
 
 # SECRETOS Y VARIABLES DE ENTORNO
 .env
 backend/.env
 frontend/.env.local
+
+# HERRAMIENTAS LOCALES DE AGENTE / IDE
+.repowise/
+.claude/
+.vscode/
+demo/screenshots/

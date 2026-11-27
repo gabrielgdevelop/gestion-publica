@@ -1,4 +1,12 @@
-from .base import TimeStampedUUIDModel
-from .auditoria import AuditLog
+from .auditoria import AuditLog, ConfiguracionTasaBCV, EventoOutbox, LogCorreo
+from .base import DocumentUUIDMixin, TimeStampedModel, TimeStampedUUIDModel
 
-__all__ = ["TimeStampedUUIDModel", "AuditLog"]
+__all__ = [
+    "TimeStampedModel",
+    "DocumentUUIDMixin",
+    "TimeStampedUUIDModel",
+    "AuditLog",
+    "ConfiguracionTasaBCV",
+    "EventoOutbox",
+    "LogCorreo",
+]
