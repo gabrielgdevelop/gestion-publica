@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { establecerUsuarioSesion } from "@/core/api/apiClient";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  SESION_EVENTO,
+  establecerUsuarioSesion,
+  obtenerUsuarioActual,
+} from "@/core/api/apiClient";
 import {
   confirmarRegistroCiudadano,
   iniciarRegistroCiudadano,
@@ -42,6 +46,43 @@ export function useAuthModalState(
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [avisoReenvio, setAvisoReenvio] = useState<string | null>(null);
+
+  const reiniciarEstado = useCallback(() => {
+    setModo("login");
+    setPaso(1);
+    setEmail("");
+    setPassword("");
+    setVerPassword(false);
+    setTipoPersona("NATURAL");
+    setNumeroDoc("");
+    setNombres("");
+    setApellidos("");
+    setNombreOrganizacion("");
+    setFirmaPersonal("");
+    setDigitos(["", "", "", "", "", ""]);
+    setEmailLogin("");
+    setPasswordLogin("");
+    setEnviando(false);
+    setError(null);
+    setAvisoReenvio(null);
+    setMensajeExitoLogin(null);
+  }, []);
+
+  useEffect(() => {
+    if (!abierto) {
+      reiniciarEstado();
+    }
+  }, [abierto, reiniciarEstado]);
+
+  useEffect(() => {
+    const onCambioSesion = () => {
+      if (!obtenerUsuarioActual()) {
+        reiniciarEstado();
+      }
+    };
+    window.addEventListener(SESION_EVENTO, onCambioSesion);
+    return () => window.removeEventListener(SESION_EVENTO, onCambioSesion);
+  }, [reiniciarEstado]);
 
   useEffect(() => {
     if (!abierto || tiposDoc.length > 0) return;
@@ -110,6 +151,7 @@ export function useAuthModalState(
     try {
       const res = await confirmarRegistroCiudadano(email.trim().toLowerCase(), codigo);
       establecerUsuarioSesion(res.usuario);
+      reiniciarEstado();
       onAutenticado(res.usuario);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Código incorrecto o expirado.");
@@ -125,6 +167,7 @@ export function useAuthModalState(
     try {
       const res = await iniciarSesionPorCorreo(emailLogin.trim().toLowerCase(), passwordLogin);
       establecerUsuarioSesion(res.usuario);
+      reiniciarEstado();
       onAutenticado(res.usuario);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Correo o contraseña incorrectos.");

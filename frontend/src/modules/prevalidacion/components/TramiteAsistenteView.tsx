@@ -62,10 +62,17 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   useEffect(() => {
     const sincronizar = () => setUsuario(obtenerUsuarioActual());
     sincronizar();
-    hidratarSesion().then(setUsuario);
+    hidratarSesion(true).then(setUsuario);
     window.addEventListener(SESION_EVENTO, sincronizar);
     return () => window.removeEventListener(SESION_EVENTO, sincronizar);
   }, []);
+
+  useEffect(() => {
+    if (usuario?.direccion) {
+      setMostrarModalUbicacion(false);
+      setPedirUbicacion(false);
+    }
+  }, [usuario?.direccion]);
 
   useEffect(() => {
     setCargando(true);
@@ -135,16 +142,28 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
 
   const handleIniciarExpedienteYCruce = async () => {
     if (!tramite) return;
-    if (!usuario) {
+    let usuarioActivo = usuario || obtenerUsuarioActual();
+    if (!usuarioActivo) {
       setMostrarAuth(true);
       return;
     }
 
-    if (!usuario.direccion) {
+    if (!usuarioActivo.direccion) {
+      const fresco = await hidratarSesion(true);
+      if (fresco) {
+        setUsuario(fresco);
+        usuarioActivo = fresco;
+      }
+    }
+
+    if (!usuarioActivo.direccion) {
       setPedirUbicacion(true);
       setMostrarModalUbicacion(true);
       return;
     }
+
+    setMostrarModalUbicacion(false);
+    setPedirUbicacion(false);
 
     setError(null);
     setProcesandoPaso(true);
@@ -343,9 +362,10 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  router.push(`/mi-panel?seccion=perfil&next=${encodeURIComponent(`/tramites/${slug}`)}`)
-                }
+                onClick={() => {
+                  setMostrarModalUbicacion(false);
+                  router.push(`/mi-panel?seccion=perfil&next=${encodeURIComponent(`/tramites/${slug}`)}`);
+                }}
                 className="rounded-xl bg-[#0F294A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#163A66]"
               >
                 Ir a registrar mi dirección
