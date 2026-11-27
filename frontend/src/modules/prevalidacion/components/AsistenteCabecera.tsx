@@ -8,13 +8,14 @@ import type { SolicitudTramite } from "../types/expediente.types";
 const PASOS_META = [
   { num: 1, titulo: "Tu caso y requisitos" },
   { num: 2, titulo: "Validación con el ente" },
-  { num: 3, titulo: "Documentos y QR" },
+  { num: 3, titulo: "Recaudos y Pago" },
+  { num: 4, titulo: "Comprobante QR" },
 ];
 
 interface AsistenteCabeceraProps {
   tramite: TramiteDetalle;
   solicitud: SolicitudTramite | null;
-  paso: 1 | 2 | 3;
+  paso: 1 | 2 | 3 | 4;
 }
 
 export function AsistenteCabecera({ tramite, solicitud, paso }: AsistenteCabeceraProps) {
@@ -76,7 +77,7 @@ export function AsistenteCabecera({ tramite, solicitud, paso }: AsistenteCabecer
         </div>
       </section>
 
-      <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4">
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {PASOS_META.map((p) => {
           const activo = paso === p.num;
           const completado = paso > p.num;

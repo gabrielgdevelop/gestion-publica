@@ -24,6 +24,7 @@ import {
 } from "../services/expedientes.service";
 import type { SolicitudTramite } from "../types/expediente.types";
 import { AsistenteCabecera } from "./AsistenteCabecera";
+import { AsistentePasoComprobanteQr } from "./AsistentePasoComprobanteQr";
 import { AsistentePasoDocumentos } from "./AsistentePasoDocumentos";
 import { AsistentePasoReglas } from "./AsistentePasoReglas";
 import { AsistentePasoValidacion } from "./AsistentePasoValidacion";
@@ -42,7 +43,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [paso, setPaso] = useState<1 | 2 | 3>(1);
+  const [paso, setPaso] = useState<1 | 2 | 3 | 4>(1);
   const [respuestas, setRespuestas] = useState<Record<string, string>>({});
   const [evaluacion, setEvaluacion] = useState<EvaluacionCasoResponse | null>(null);
   const [evaluando, setEvaluando] = useState(false);
@@ -320,6 +321,28 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
           onPagoConciliado={() => {
             obtenerDetalleSolicitud(solicitud.id).then(setSolicitud).catch(() => {});
           }}
+          onContinuarQr={() => {
+            obtenerDetalleSolicitud(solicitud.id).then(setSolicitud).catch(() => {});
+            setPaso(4);
+          }}
+        />
+      )}
+
+      {paso === 4 && solicitud && (
+        <AsistentePasoComprobanteQr
+          solicitud={solicitud}
+          montoUsd={(() => {
+            const sumaConceptos = (evaluacion?.conceptos_pago ?? []).reduce(
+              (acc, c) =>
+                acc +
+                (c.es_exoneracion || c.moneda !== "USD" ? 0 : Number.parseFloat(c.monto) || 0),
+              0
+            );
+            if (sumaConceptos > 0) return sumaConceptos;
+            const montoBaseSol = Number(solicitud.tramite_monto_usd || 0);
+            return Number.isFinite(montoBaseSol) ? montoBaseSol : 0;
+          })()}
+          onVolverDocumentos={() => setPaso(3)}
         />
       )}
 

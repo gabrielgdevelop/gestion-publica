@@ -45,8 +45,8 @@ export function useMiPanelState() {
           : null;
       if (paramExp && lista.some((s) => s.id === paramExp)) {
         setSeleccionadaId(paramExp);
-      } else if (lista.length > 0 && !seleccionadaId) {
-        setSeleccionadaId(lista[0].id);
+      } else if (seleccionadaId && !lista.some((s) => s.id === seleccionadaId)) {
+        setSeleccionadaId(null);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error cargando tus expedientes.");
@@ -72,7 +72,7 @@ export function useMiPanelState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const activa = solicitudes.find((s) => s.id === seleccionadaId) || solicitudes[0] || null;
+  const activa = seleccionadaId ? solicitudes.find((s) => s.id === seleccionadaId) || null : null;
 
   useEffect(() => {
     if (!activa) return;
