@@ -12,7 +12,7 @@ from .tramite_serializers import EstadoDocumentoSerializer, EstadoSolicitudSeria
 
 class DocumentoSolicitudSerializer(serializers.ModelSerializer):
     estado = EstadoDocumentoSerializer(read_only=True)
-    requisito_id = serializers.UUIDField(source="requisito.id", read_only=True)
+    requisito_id = serializers.IntegerField(source="requisito.id", read_only=True)
     requisito_nombre = serializers.CharField(source="requisito.nombre", read_only=True)
     requisito_descripcion = serializers.CharField(source="requisito.descripcion", read_only=True)
     tipo_recaudo = serializers.CharField(source="requisito.tipo_recaudo.nombre", read_only=True)
@@ -172,13 +172,21 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
 
 class CrearSolicitudSerializer(serializers.Serializer):
     respuestas_reglas = serializers.DictField(child=serializers.CharField(), required=False, default=dict)
-    sede_asignada_id = serializers.UUIDField(required=False, allow_null=True)
+    sede_asignada_id = serializers.IntegerField(required=False, allow_null=True)
 
 
 class AgendarCitaSerializer(serializers.Serializer):
-    sede_id = serializers.UUIDField()
+    sede_id = serializers.IntegerField()
     fecha = serializers.DateField()
     bloque_horario = serializers.CharField(max_length=40)
+
+    def validate_fecha(self, value):
+        from datetime import date
+        if value < date.today():
+            raise serializers.ValidationError("La fecha de la cita no puede ser anterior a hoy.")
+        if value.year > 2027:
+            raise serializers.ValidationError("Ingresa una fecha válida de 4 dígitos (hasta 2027).")
+        return value
 
 
 class RevisarDocumentoBackofficeSerializer(serializers.Serializer):

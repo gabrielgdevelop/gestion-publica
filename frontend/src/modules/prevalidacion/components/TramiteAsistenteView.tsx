@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, ArrowLeft, Loader2, MapPin, X } from "lucide-react";
 import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
@@ -32,8 +33,10 @@ interface TramiteAsistenteViewProps {
 }
 
 export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
+  const router = useRouter();
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
+  const [mostrarModalUbicacion, setMostrarModalUbicacion] = useState(false);
 
   const [tramite, setTramite] = useState<TramiteDetalle | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -92,9 +95,9 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
       return;
     }
 
-    if (tramite.requiere_cita && !usuario.direccion) {
+    if (!usuario.direccion) {
       setPedirUbicacion(true);
-      setError("Registra tu ubicación para continuar con este trámite y asignarte una sede cercana.");
+      setMostrarModalUbicacion(true);
       return;
     }
 
@@ -223,6 +226,48 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
           setMostrarAuth(false);
         }}
       />
+
+      {mostrarModalUbicacion && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="animate-modal-enter relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <button
+              type="button"
+              onClick={() => setMostrarModalUbicacion(false)}
+              aria-label="Cerrar"
+              className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <MapPin className="h-5 w-5" />
+            </div>
+            <h3 className="mt-4 text-lg font-bold text-[#0F294A]">
+              Registra tu ubicación para continuar
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Aún no tienes registrada tu dirección de domicilio. ¿Quieres ir a tu perfil a registrarla ahora? Al guardar regresarás automáticamente a este trámite.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setMostrarModalUbicacion(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Ahora no
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(`/mi-panel?seccion=perfil&next=${encodeURIComponent(`/tramites/${slug}`)}`)
+                }
+                className="rounded-xl bg-[#0F294A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#163A66]"
+              >
+                Ir a registrar mi dirección
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

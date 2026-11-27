@@ -67,7 +67,7 @@ class ReglaCondicionalSerializer(serializers.ModelSerializer):
 
 
 class ConceptoPagoSerializer(serializers.ModelSerializer):
-    opcion_activadora_id = serializers.UUIDField(read_only=True)
+    opcion_activadora_id = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = ConceptoPago

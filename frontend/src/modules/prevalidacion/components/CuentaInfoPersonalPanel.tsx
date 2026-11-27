@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, MapPin, User } from "lucide-react";
 import { establecerUsuarioSesion } from "@/core/api/apiClient";
 import { AUTH_INPUT_CLASS, AUTH_LABEL_CLASS } from "@/modules/auth/components/authFormStyles";
@@ -17,6 +18,7 @@ export function CuentaInfoPersonalPanel({
   usuario,
   onUsuarioActualizado,
 }: CuentaInfoPersonalPanelProps) {
+  const router = useRouter();
   const [nombres, setNombres] = useState(usuario.nombres || "");
   const [apellidos, setApellidos] = useState(usuario.apellidos || "");
   const [nombreOrg, setNombreOrg] = useState(usuario.nombre_organizacion || "");
@@ -220,6 +222,12 @@ export function CuentaInfoPersonalPanel({
               onGuardado={(u) => {
                 onUsuarioActualizado(u);
                 setEditandoUbicacion(false);
+                if (typeof window !== "undefined") {
+                  const nextUrl = new URLSearchParams(window.location.search).get("next");
+                  if (nextUrl && nextUrl.startsWith("/")) {
+                    router.push(nextUrl);
+                  }
+                }
               }}
             />
           </div>

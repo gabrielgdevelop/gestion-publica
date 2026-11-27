@@ -24,7 +24,7 @@ class RolFuncionarioSerializer(serializers.ModelSerializer):
 
 
 class DireccionInputSerializer(serializers.Serializer):
-    parroquia_id = serializers.UUIDField()
+    parroquia_id = serializers.IntegerField()
     detalle = serializers.CharField(max_length=255)
     punto_referencia = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
 
@@ -33,7 +33,7 @@ class IniciarRegistroSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(min_length=8, write_only=True)
     tipo_persona = serializers.ChoiceField(choices=Perfil.TipoPersona.choices)
-    tipo_documento_id = serializers.UUIDField()
+    tipo_documento_id = serializers.IntegerField()
     numero_documento = serializers.CharField(max_length=20)
     telefono = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
 

@@ -2,6 +2,7 @@ import hashlib
 from datetime import date, timedelta
 from typing import Any
 
+from apps.interoperabilidad.services.gov_client import InteropUnavailableError, consultar_ente
 from apps.users.models import Perfil
 from .base import BaseAdapter, ResultadoInteroperabilidad
 
@@ -21,8 +22,7 @@ class SaimeAdapter(BaseAdapter):
         extra: dict[str, Any] | None = None,
     ) -> ResultadoInteroperabilidad:
         hoy = date.today()
-        doc_valido = perfil.tipo_documento.codigo in ("V", "E", "P")
-        if not doc_valido:
+        if perfil.tipo_documento.codigo not in ("V", "E", "P"):
             return ResultadoInteroperabilidad(
                 ente_siglas=self.siglas,
                 verificado=False,
@@ -31,19 +31,36 @@ class SaimeAdapter(BaseAdapter):
                 mensaje="SAIME solo certifica documentos de identidad de personas naturales (V, E, P).",
             )
 
+        try:
+            res = consultar_ente("SAIME", documento=perfil.documento_formateado)
+        except InteropUnavailableError:
+            return ResultadoInteroperabilidad(
+                ente_siglas=self.siglas,
+                verificado=False,
+                vigente=False,
+                codigo_verificacion=_codigo_traza("SAIME-OFF", perfil.documento_formateado),
+                mensaje="SAIME temporalmente fuera de línea; puedes adjuntar tu cédula manualmente.",
+            )
+
+        datos = res.get("datos")
+        if not res.get("encontrado") or not datos or not datos.get("cedula_vigente"):
+            return ResultadoInteroperabilidad(
+                ente_siglas=self.siglas,
+                verificado=False,
+                vigente=False,
+                codigo_verificacion=_codigo_traza("SAIME-NO", perfil.documento_formateado),
+                mensaje=f"No existe registro civil vigente en SAIME para {perfil.documento_formateado}. Adjunta el recaudo manualmente.",
+            )
+
         return ResultadoInteroperabilidad(
             ente_siglas=self.siglas,
             verificado=True,
             vigente=True,
             codigo_verificacion=_codigo_traza("SAIME", perfil.documento_formateado),
-            mensaje="Identidad biométrica y registro civil verificados en plataforma SAIME.",
+            mensaje="Identidad civil verificada directamente en base de datos federada SAIME.",
             fecha_emision=hoy - timedelta(days=180),
             fecha_vencimiento=hoy + timedelta(days=365 * 8),
-            datos={
-                "documento": perfil.documento_formateado,
-                "nombre_registrado": perfil.nombre_mostrar,
-                "estatus": "ACTIVO_VERIFICADO",
-            },
+            datos=datos,
         )
 
 
@@ -57,21 +74,36 @@ class SeniatAdapter(BaseAdapter):
         extra: dict[str, Any] | None = None,
     ) -> ResultadoInteroperabilidad:
         hoy = date.today()
-        es_juridico = perfil.tipo_persona == Perfil.TipoPersona.ORGANIZACION
+        try:
+            res = consultar_ente("SENIAT", documento=perfil.documento_formateado)
+        except InteropUnavailableError:
+            return ResultadoInteroperabilidad(
+                ente_siglas=self.siglas,
+                verificado=False,
+                vigente=False,
+                codigo_verificacion=_codigo_traza("SENIAT-OFF", perfil.documento_formateado),
+                mensaje="SENIAT temporalmente fuera de línea; adjunta tu comprobante RIF manualmente.",
+            )
+
+        datos = res.get("datos")
+        if not res.get("encontrado") or not datos or not datos.get("activo"):
+            return ResultadoInteroperabilidad(
+                ente_siglas=self.siglas,
+                verificado=False,
+                vigente=False,
+                codigo_verificacion=_codigo_traza("SENIAT-NO", perfil.documento_formateado),
+                mensaje=f"No se encontró RIF activo en SENIAT para {perfil.documento_formateado}.",
+            )
+
         return ResultadoInteroperabilidad(
             ente_siglas=self.siglas,
             verificado=True,
-            vigente=True,
+            vigente=bool(datos.get("solvente_islr", True)),
             codigo_verificacion=_codigo_traza("SENIAT", perfil.documento_formateado),
-            mensaje="RIF activo y solvencia fiscal ISLR validados vía servicio SENIAT.",
+            mensaje=f"RIF {datos.get('rif')} y solvencia fiscal validados en base de datos federada SENIAT.",
             fecha_emision=hoy - timedelta(days=30),
             fecha_vencimiento=hoy + timedelta(days=335),
-            datos={
-                "rif": perfil.documento_formateado,
-                "contribuyente": perfil.nombre_mostrar,
-                "tipo_contribuyente": "JURIDICO" if es_juridico else "NATURAL",
-                "solvencia_islr": "SOLVENTE",
-            },
+            datos=datos,
         )
 
 
@@ -85,17 +117,34 @@ class SarenAdapter(BaseAdapter):
         extra: dict[str, Any] | None = None,
     ) -> ResultadoInteroperabilidad:
         hoy = date.today()
+        try:
+            res = consultar_ente("SAREN", documento=perfil.documento_formateado)
+        except InteropUnavailableError:
+            return ResultadoInteroperabilidad(
+                ente_siglas=self.siglas,
+                verificado=False,
+                vigente=False,
+                codigo_verificacion=_codigo_traza("SAREN-OFF", perfil.documento_formateado),
+                mensaje="SAREN temporalmente fuera de línea; adjunta tu documento registral manualmente.",
+            )
+
+        datos = res.get("datos")
+        if not res.get("encontrado") or not datos:
+            return ResultadoInteroperabilidad(
+                ente_siglas=self.siglas,
+                verificado=False,
+                vigente=False,
+                codigo_verificacion=_codigo_traza("SAREN-NO", perfil.documento_formateado),
+                mensaje=f"No se encontraron antecedentes registrales en SAREN para {perfil.documento_formateado}.",
+            )
+
         return ResultadoInteroperabilidad(
             ente_siglas=self.siglas,
             verificado=True,
             vigente=True,
             codigo_verificacion=_codigo_traza("SAREN", perfil.documento_formateado),
-            mensaje="Antecedente registral y estatus de registro principal confirmados en SAREN.",
+            mensaje="Antecedente registral confirmado en base de datos federada SAREN.",
             fecha_emision=hoy - timedelta(days=60),
             fecha_vencimiento=hoy + timedelta(days=120),
-            datos={
-                "titular": perfil.nombre_mostrar,
-                "documento": perfil.documento_formateado,
-                "estado_registral": "CONFORME",
-            },
+            datos=datos,
         )

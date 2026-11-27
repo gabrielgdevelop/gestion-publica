@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle, ArrowLeft, Camera, CheckCircle2, Loader2 } from "lucide-react";
+import { apiFetch } from "@/core/api/apiClient";
 import { CustomSelect } from "@/core/ui/CustomSelect";
 import type { TipoDocumento, TipoPersona } from "../types/auth.types";
 import { AUTH_INPUT_CLASS, AUTH_LABEL_CLASS } from "./authFormStyles";
@@ -48,8 +50,77 @@ export function RegistroPasoIdentidad({
   onVolver,
   onSubmit,
 }: RegistroPasoIdentidadProps) {
-  const tipoDocActual = tiposDocAplicables.find((t) => t.id === tipoDocId);
-  const esPasaporte = tipoDocActual?.codigo === "P";
+  const tipoDocActual = tiposDocAplicables.find((t) => String(t.id) === String(tipoDocId));
+  const codigoDoc = tipoDocActual?.codigo || "V";
+  const esPasaporte = codigoDoc === "P";
+  const esRif = codigoDoc === "J" || codigoDoc === "G";
+
+  const minLen = esRif ? 8 : 6;
+  const maxLen = esPasaporte ? 15 : esRif ? 10 : 9;
+  const longitudValida = numeroDoc.length >= minLen && numeroDoc.length <= maxLen;
+  const requiereOcr = tipoPersona === "NATURAL" && (codigoDoc === "V" || codigoDoc === "E");
+
+  const [verificandoOcr, setVerificandoOcr] = useState(false);
+  const [ocrVerificado, setOcrVerificado] = useState(false);
+  const [ocrMensaje, setOcrMensaje] = useState<string | null>(null);
+  const [ocrError, setOcrError] = useState<string | null>(null);
+
+  const handleNumeroChange = (raw: string) => {
+    const limpio = esPasaporte
+      ? raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, maxLen)
+      : raw.replace(/\D/g, "").slice(0, maxLen);
+    onNumeroDocChange(limpio);
+    setOcrVerificado(false);
+    setOcrMensaje(null);
+    setOcrError(null);
+  };
+
+  const handleSubirCedulaOcr = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+    if (!longitudValida) {
+      setOcrError(`Primero ingresa tu cédula completa (${minLen} a ${maxLen} dígitos).`);
+      return;
+    }
+
+    setVerificandoOcr(true);
+    setOcrError(null);
+    setOcrMensaje(null);
+    setOcrVerificado(false);
+
+    try {
+      const formData = new FormData();
+      formData.append("imagen", archivo);
+      formData.append("numero_documento", numeroDoc);
+
+      const res = await apiFetch<{ ok: boolean; ocr: { confianza: number; motivo: string } }>(
+        "/auth/verificar-cedula-ocr/",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+      if (res.ok) {
+        setOcrVerificado(true);
+        setOcrMensaje(
+          `Cédula ${codigoDoc}-${numeroDoc} verificada con OCR local (${Math.round(
+            (res.ocr?.confianza || 0.95) * 100
+          )}% confianza).`
+        );
+      }
+    } catch (err: unknown) {
+      setOcrVerificado(false);
+      setOcrError(
+        err instanceof Error
+          ? err.message
+          : "La imagen de tu cédula no coincide con el número ingresado. Registro rechazado."
+      );
+    } finally {
+      setVerificandoOcr(false);
+    }
+  };
+
+  const puedeEnviar = valido && longitudValida && (!requiereOcr || ocrVerificado);
 
   return (
     <form onSubmit={onSubmit} className="animate-step-enter space-y-4">
@@ -58,7 +129,7 @@ export function RegistroPasoIdentidad({
           Identidad y documento
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Podrás completar tu ubicación más adelante desde tu perfil.
+          Validamos tu número de cédula con verificación OCR local antes de emitir tu cuenta.
         </p>
       </div>
 
@@ -88,18 +159,35 @@ export function RegistroPasoIdentidad({
       </div>
 
       <div>
-        <label htmlFor="reg-doc" className={AUTH_LABEL_CLASS}>
-          Documento de identidad
-        </label>
+        <div className="flex items-center justify-between">
+          <label htmlFor="reg-doc" className={AUTH_LABEL_CLASS}>
+            Documento de identidad
+          </label>
+          <span
+            className={`font-mono text-[11px] font-semibold ${
+              numeroDoc.length === 0
+                ? "text-slate-400"
+                : longitudValida
+                  ? "text-emerald-600"
+                  : "text-rose-600"
+            }`}
+          >
+            {numeroDoc.length}/{maxLen} ({minLen}–{maxLen} {esPasaporte ? "car." : "dígitos"})
+          </span>
+        </div>
         <div className="flex items-center gap-2.5">
           <CustomSelect
             className="w-24 shrink-0"
             ariaLabel="Tipo de documento"
-            value={tipoDocId}
-            onChange={onTipoDocChange}
+            value={String(tipoDocId)}
+            onChange={(val) => {
+              onTipoDocChange(val);
+              setOcrVerificado(false);
+              setOcrError(null);
+            }}
             placeholder="Tipo"
             options={tiposDocAplicables.map((t) => ({
-              value: t.id,
+              value: String(t.id),
               label: t.codigo,
               sublabel: t.nombre,
             }))}
@@ -108,20 +196,62 @@ export function RegistroPasoIdentidad({
             id="reg-doc"
             type="text"
             required
+            minLength={minLen}
+            maxLength={maxLen}
             inputMode={esPasaporte ? "text" : "numeric"}
             value={numeroDoc}
-            onChange={(e) =>
-              onNumeroDocChange(
-                esPasaporte
-                  ? e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase()
-                  : e.target.value.replace(/\D/g, "")
-              )
-            }
-            placeholder={`Ej. ${tipoDocActual?.codigo === "J" ? "401234567" : "25481920"}`}
+            onChange={(e) => handleNumeroChange(e.target.value)}
+            placeholder={`Ej. ${esRif ? "401234567" : "25481920"}`}
             className={`${AUTH_INPUT_CLASS} font-mono`}
           />
         </div>
+        {numeroDoc.length > 0 && !longitudValida && (
+          <p className="mt-1 text-xs font-medium text-rose-600">
+            El número de documento debe tener entre {minLen} y {maxLen}{" "}
+            {esPasaporte ? "caracteres" : "dígitos"}.
+          </p>
+        )}
       </div>
+
+      {/* Verificación OCR local de Cédula (OpenCV + Tesseract) */}
+      {requiereOcr && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0F294A]">
+              <Camera className="h-4 w-4 text-[#1D4ED8]" />
+              Foto de tu cédula (Validación OCR obligatoria)
+            </div>
+            <label className="cursor-pointer rounded-lg bg-[#0F294A] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#163A66]">
+              {verificandoOcr ? "Analizando..." : ocrVerificado ? "Cambiar foto" : "Subir foto"}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleSubirCedulaOcr}
+                disabled={verificandoOcr}
+                className="hidden"
+              />
+            </label>
+          </div>
+          {verificandoOcr && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D4ED8]" />
+              Verificando coincidencia con OpenCV + Tesseract...
+            </p>
+          )}
+          {ocrMensaje && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              {ocrMensaje}
+            </p>
+          )}
+          {ocrError && (
+            <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-rose-700">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              {ocrError}
+            </p>
+          )}
+        </div>
+      )}
 
       {tipoPersona === "NATURAL" ? (
         <div className="grid grid-cols-2 gap-3">
@@ -198,8 +328,8 @@ export function RegistroPasoIdentidad({
         </button>
         <button
           type="submit"
-          disabled={enviando || !valido}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] py-3.5 text-[15px] font-semibold text-white transition hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400"
+          disabled={enviando || !puedeEnviar}
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F294A] py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#163A66] disabled:bg-slate-200 disabled:text-slate-400"
         >
           {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enviar código"}
         </button>
