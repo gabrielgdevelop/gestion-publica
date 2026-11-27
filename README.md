@@ -1,143 +1,143 @@
-# TrámitesVE · Plataforma de Gestión Digital de Trámites Públicos
+# repositorio_tramites
 
-**Hackathon Venezuela Innova 2026 — MinCyT**
+## Participantes
 
-Plataforma web modular y API REST en Tercera Forma Normal (3FN) para que ciudadanos y organizaciones consulten requisitos exactos en segundos, carguen sus recaudos con seguridad criptográfica ante **SAIME**, **SAREN** y **SENIAT**, sean atendidos por funcionarios de cada institución y sigan cada etapa de su expediente hasta su retiro presencial con comprobante QR.
+- Gabriel González
 
----
+## Descripción del proyecto
 
-## Arquitectura del Sistema
+**TrámitesVE** es una **Ventanilla Única Digital de Interoperabilidad Estatal** diseñada para modernizar, simplificar y blindar la gestión de trámites públicos en Venezuela bajo el principio internacional de **Cero Duplicidad (*Once-Only*)**, seguridad criptográfica verificable y gobernanza anticorrupción.
 
-### Capas y Modularidad (SRP)
-- **Backend (`backend/apps/`):** arquitectura en capas por dominio (`models/`, `selectors/`, `services/`, `serializers/`, `views/`, `management/seeders/`), con módulos independientes (`core`, `users`, `instituciones`, `tramites`, `interoperabilidad`).
-- **Frontend (`frontend/src/`):** Next.js 16 (App Router + Turbopack + Cache Components) organizado por módulos de negocio (`auth`, `catalogo`, `guia`, `motor-reglas`, `interoperabilidad`, `prevalidacion`, `backoffice`) con hooks de estado separados de los componentes de interfaz.
-- **Infraestructura Stateless + BD Externa:** Docker Compose conteneriza por defecto únicamente la capa aplicativa (`backend`, `frontend`) y `redis` (caché efímera, rate-limiting distribuido y revocación de sesiones), manteniendo **PostgreSQL fuera de los contenedores** para permitir balanceo de carga, control por `iptables`/`pg_hba.conf`, réplicas y respaldos dedicados. *(Opcionalmente incluye perfiles `local-db` y `dev-mail` para entornos efímeros).*
+Hoy, un ciudadano venezolano pierde horas y días repitiendo los mismos documentos entre organismos desconectados (SAIME, SENIAT, SAREN, INTT, MPPE, SUNAVI, SAPI, RNC), enfrentando requisitos ambiguos, colas saturadas y procesos opacos. **TrámitesVE** resuelve este problema de raíz con una arquitectura *stateless* de alta disponibilidad que:
 
----
-
-## Arquitectura de Esquemas PostgreSQL (3FN · 6 Esquemas · UUIDv4)
-
-Todas las tablas del dominio están separadas en **6 esquemas PostgreSQL** claramente diferenciados (con índices compuestos preparados para alta escala y manteniendo `public` solo para tablas internas de Django):
-
-| Esquema | Responsabilidad | Tablas |
-| --- | --- | --- |
-| `seguridad` | Auditoría inmutable de acciones, accesos, descargas y alertas | `audit_log` |
-| `identidad` | Identidad unificada de ciudadanos, organizaciones, ubicación opcional, roles y funcionarios | `tipos_documento_identidad`, `estados`, `municipios`, `parroquias`, `direcciones`, `perfiles`, `roles_funcionario`, `asignaciones_funcionario` |
-| `institucional` | Red estatal, competencias legales y sedes físicas | `tipos_entidad`, `instituciones`, `sedes` |
-| `catalogo` | Catálogo versionado de trámites, recaudos, campos dinámicos, reglas condicionales y aranceles | `categorias_tramite`, `tipos_recaudo`, `campos_recaudo`, `requisitos`, `tipo_tramites`, `reglas_condicionales`, `opciones_regla`, `tramite_requisitos`, `conceptos_pago` |
-| `expedientes` | Motor de expedientes, máquina de estados, documentos firmados, valores dinámicos, seguimiento y citas | `estados_solicitud`, `estados_documento`, `solicitudes_tramite`, `documentos_solicitud`, `valores_campo_documento`, `historial_estados_solicitud`, `citas_taquilla` |
-| `verificaciones` | Registro jurídico de verificaciones (cruces entre entes, auditoría documental, QR en taquilla e integridad criptográfica) | `verificaciones_registro` |
+- **Elimina la duplicidad documental (*Once-Only*):** antes de pedirle un archivo al ciudadano, consulta de forma federada y firmada con **HMAC-SHA256** al organismo emisor correspondiente y reutiliza automáticamente los recaudos vigentes resguardados en su **Bóveda Jurídica Digital**.
+- **Traduce la ley venezolana en reglas ejecutables en tiempo real:** valida capacidad legal por edad, aplica prioridad automática al **Adulto Mayor** (`F ≥ 55`, `M ≥ 60`), bloquea trámites sin prerrequisitos previos mediante un **Grafo Acíclico Dirigido (DAG)** y calcula aranceles dinámicos en bolívares anclados a la tasa oficial **BCV** (con exoneraciones de ley como PyMEs bajo Providencia SAREN 002 Art. 6).
+- **Garantiza integridad, trazabilidad y control anticorrupción de extremo a extremo:** cada documento se valida por *Magic Bytes* y se sella con **BLAKE2b-256 + HMAC-SHA3-256**; cada expediente emite un **Código QR ISO/IEC 18004 real** verificable en menos de **50 ms** desde **Redis Edge** y un comprobante PDF oficial; toda acción crítica queda registrada en **7 tablas históricas *append-only*** auditables por una Inspectoría independiente de solo lectura.
+- **Sobrevive a fallos de conectividad estatal:** implementa **Transactional Outbox (`SELECT FOR UPDATE SKIP LOCKED`)** con reintento idempotente, balanceo **Nginx `least_conn`** con failover pasivo entre réplicas API y **Bounded Least-Busy** con límite de carga humana (*WIP Limit*), contrapresión (*Backpressure*) y drenaje prioritario (*Pull*).
 
 ---
 
-## Seguridad, Sesiones y Caché Redis
+## Alcance
 
-### Autenticación sin `localStorage` (Cookies `HttpOnly` + Redis)
-- **Cookies `HttpOnly` + `SameSite=Lax`:** Django emite y valida los JWT (`tramitesve_access` y `tramitesve_refresh`) exclusivamente en cookies `HttpOnly` (`CookieJWTAuthentication`). El frontend **no utiliza `localStorage` ni `sessionStorage`**; hidrata la sesión en memoria desde `GET /api/v1/auth/me/` con `credentials: "include"`.
-- **Revocación instantánea en Redis:** al ejecutar `POST /api/v1/auth/logout/`, los `jti` de acceso y refresco quedan revocados al instante en Redis hasta su expiración natural.
-- **Verificación por correo HTML (OTP):** el registro valida identidad y correo electrónico mediante código OTP de 6 dígitos enviado en plantilla HTML institucional (SMTP real o Mailpit) con expiración de 10 minutos en Redis. El código nunca se expone en respuestas HTTP.
-- **Caché distribuida y throttling en Redis:** catálogo público, categorías y fichas de trámites se sirven desde Redis con invalidación O(1) automática cuando un funcionario versiona un trámite; el rate-limiting (`anon`, `user`, `auth_burst`, `interoperabilidad`, `upload_docs`) se comparte entre múltiples réplicas del backend.
+### 1. Cobertura Institucional y Gobernanza Dinámica
+- **8 entes públicos federados operativos:** **SAIME**, **SENIAT**, **SAREN**, **INTT**, **SUNAVI / Catastro**, **SAPI**, **RNC** y **MPPE / CDCE** (13 trámites precargados con reglas condicionales, recaudos y aranceles).
+- **Escalabilidad institucional en vivo (`/master`):** el rol **Ministro Master** puede registrar nuevas instituciones, publicar nuevos trámites, versionar fichas y enlazar prerrequisitos en el grafo DAG con protección matemática **DFS 3-colores** contra ciclos circulares.
 
-### Seguridad Documental y Criptografía
-- **BLAKE2b-256 + Sello Autenticado HMAC-SHA3-256:** cada recaudo subido genera una huella de 256 bits (`BLAKE2b-256`) firmada con `HMAC-SHA3-256` usando `DOCUMENT_HMAC_KEY` en el servidor.
-- **Sin exposición pública de `/media/`:** ningún recaudo privado es accesible por URL pública.
-- **Validación binaria y anti-XSS:** verificación de *magic bytes* (`.pdf`, `.jpg`, `.jpeg`, `.png`), sanitización contra *path traversal* y bloqueo de PDFs con payloads activos (`/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile`).
-- **Descarga autenticada verificada:** `GET /api/v1/tramites/documentos/<uuid>/descargar/` autoriza únicamente al titular o a un funcionario activo del ente correspondiente, recalcula la integridad criptográfica antes de entregar el archivo y registra la auditoría.
+### 2. Motor Normativo Venezolano (2026)
+- **Identidad y verificación local sin APIs externas:** pipeline multipase local (**Pillow EXIF + OpenCV + Tesseract**) para validar la fotografía de la cédula venezolana en registro, con extracción silenciosa de fecha de nacimiento y respaldo SAIME.
+- **Capacidad jurídica y prioridad legal:** rangos `0–8`, `9–15` (bloqueo de trámites de adulto), `16–17` (Licencia Juvenil INTT con autorización notariada), `18+` y **Prioridad Adulto Mayor** (`F ≥ 55`, `M ≥ 60`).
+- **Reglas sectoriales reales:**
+  - **SAIME:** cédula gratuita para venezolanos, pasaporte ordinario (`$108 / $162 / $216`) y habilitado 48h (`$290 / $310 / $350`, retiro exclusivo Centro Simón Bolívar), vigencia diferenciada (`5` años `< 12` años / `10` años `≥ 12` años) y bloqueo ante pasaporte extraviado sin anular.
+  - **SENIAT:** validación matemática **Módulo 11** del RIF, bloqueo `409` con redirección si el ciudadano ya posee RIF y conmutación automática a Recuperación/Actualización.
+  - **SAREN:** protocolización de título universitario, partida de nacimiento certificada y constitución de empresa con **exoneración legal para PyMEs (`$0.00`, Providencia 002 Art. 6)** frente a C.A. ordinaria (`$120.00`).
+  - **MPPE / CDCE:** diagnóstico de recuperación escolar por **Código DEA** diferenciando planteles activos vs. cerrados (enrutamiento gratuito a Zona Educativa CDCE).
+- **Bloqueo lógico real de prerrequisitos (DAG):** impide iniciar trámites sin documentos base previos (`Cédula → RIF / Partida de Nacimiento → Notas Certificadas`; `RIF → Constitución de Empresa → RNC`).
+
+### 3. Experiencia Ciudadana, Pagos BCV/SUDEBAN y Comprobante QR Real
+- **Asistente guiado de 4 pasos y `/mi-panel`:** autoevaluación previa, validación directa con el ente, carga de recaudos + Pago Móvil antes del comprobante QR, visor modal in-app de PDF/imágenes y línea de tiempo en vivo.
+- **Pago Móvil interbancario (27 bancos SUDEBAN):** arancel congelado por 24 horas a tasa oficial BCV (`410 Gone` al expirar), botón único para copiar datos destino, validación de prefijo móvil venezolano y rango de fechas, carga de captura, unicidad `UNIQUE(banco, referencia, fecha)` (`409` ante duplicados), verificación por funcionario y bloqueo `423 Locked` al 3.er intento fallido con alerta a Inspectoría.
+- **Código QR ISO/IEC 18004 real y PDF oficial:** generado con `qrcode` (ECC-M, zona muda de 4 módulos, alto contraste) y origen dinámico para escaneo inmediato desde cualquier cámara móvil; verificación polimórfica en `< 50 ms` desde **Redis Edge** (datos enmascarados para terceros anónimos, completos en taquilla para funcionarios y titular en PDF) con invalidación automática al cambiar estado.
+- **Notificaciones de ciclo de vida:** correos automáticos en formato institucional cuando el trámite entra en proceso y cuando la cita/entrega está lista (con día, fecha, hora y lugar).
+
+### 4. Backoffice Multi-Institucional, Seguridad y Auditoría Anticorrupción
+- **Matriz RBAC `N:M` (8 rangos y 7 permisos atómicos):** `CIUDADANO`, `REPRESENTANTE_ORG`, `FUNCIONARIO_N1`, `FUNCIONARIO_N2`, `JEFE_SEDE_DIRECTOR`, `PRESIDENTE_INSTITUCION`, `INSPECTOR_INVESTIGACIONES` y `MINISTRO_MASTER`, con soporte de **Dual Context JWT** (`active_scope`).
+- **Asignación justa sin sobrecarga (*Bounded Least-Busy*):** tope configurable `MAX_EXPEDIENTES_ABIERTOS_POR_FUNCIONARIO` (35 por defecto), cola de desborde institucional (*Backpressure*) y drenaje automático (*Pull* con `SKIP LOCKED`) priorizando Adultos Mayores y FIFO al cerrarse un expediente.
+- **Controles anticorrupción activos:**
+  - **Aislamiento multi-institucional estricto:** intentos cross-ente bloqueados con `403` + `AlertaAnticorrupcion` (`ACCESO_CROSS_ENTE`) + blindaje anti-fuga de correos en `NotificationDispatcher`.
+  - **Control jerárquico de citas `> 1 año`:** si un funcionario subordinado propone una fecha a más de 365 días, exige justificación, retiene en `PENDIENTE_SUPERIOR`, registra alerta `CITA_PLAZO_EXCESIVO` y exige aprobación o corrección por el **Jefe de Sede / Director o Presidente** dentro del Backoffice.
+  - **Autogestión presidencial auditada:** prohibida por vía ordinaria (`403`); solo ejecutable por `PRESIDENTE_INSTITUCION` con OTP de 6 dígitos al correo institucional + justificación escrita, disparando alertas inmediatas a Inspectoría y Ministro Master.
+  - **Registro automático en entes federados:** al evaluar y aprobar un documento al 100%, se sella como inmutable en `ActivoJuridicoBoveda` y se registra en la tabla maestra del organismo dentro de `db_entes_federados` vía Outbox.
+- **Seguridad en profundidad:** cookies JWT `HttpOnly` + revocación inmediata por `jti` en Redis, cálculo arancelario 100% del lado servidor (anti-*price tampering*), protección anti-IDOR, *rate limiting* (`429`), validación de *Magic Bytes* y bloqueo de PDFs con `/JavaScript` o `/Launch`, sanitización anti-*Path Traversal* (Unix/Windows), anti-replay HMAC (`300 s`) y recuperación de cuenta sin exponer cédula.
+
+### 5. Base de Datos (MER v3.1 en 3FN/BCNF) y Documentación Técnica
+- **2 bases de datos aisladas en PostgreSQL 16:**
+  - `db_tramitesve`: **74 tablas** en **8 esquemas**, **124 FKs**, **65 `UNIQUE`**, **566 `CHECK`**, valores de identidad/RIF canónicos e inmutables, pivotes `N:M` para RIF (`identidad.registros_fiscales` + `identidad.perfil_registros_fiscales`) y direcciones (`identidad.perfil_direcciones`), y **7 tablas históricas *append-only***.
+  - `db_entes_federados`: **16 tablas** en **8 esquemas independientes** accedidos exclusivamente por `gov-interop-ms`.
+- **Suite QA verificada:** **37 pruebas automatizadas (`T-01` a `T-37`)** cubriendo E2E, caja blanca, caja negra, seguridad defensiva, caos Outbox, decodificación real de QR con OpenCV y cumplimiento normativo.
+- **Documentación técnica incluida en el repositorio:**
+  - [MER_BASE_DE_DATOS.md](./MER_BASE_DE_DATOS.md) — Modelo Entidad-Relación v3.1 completo en Mermaid.
+  - [DOCUMENTACION_TECNICA_Y_FLUJOS.md](./DOCUMENTACION_TECNICA_Y_FLUJOS.md) — Arquitectura stateless, flujos core y seguridad.
+  - [PRUEBAS_AUTOMATIZADAS.md](./PRUEBAS_AUTOMATIZADAS.md) — Guía de ejecución y matriz de las 37 pruebas (`T-01` a `T-37`).
 
 ---
 
-## Experiencia de Usuario y Módulos
+## Requerimientos del sistema
 
-- **Inicio con buscador directo (`/`):** sistema visual de 3 colores (60% lienzo blanco, 30% marino profundo, 10% azul luminoso de enfoque) con píldora única que enruta directo al módulo interno del trámite al presionar `Enter` (soporta intención natural como *"extravío"*, *"renovar cédula"*, *"RIF"*, *"pasaporte"*), más modo integrado *Ver mi trámite*.
-- **Guía paso a paso (`/como-funciona`):** módulo independiente con recorrido animado y explicación de los 6 estados del expediente.
-- **Asistente de trámite (`/tramites/[slug]`):** flujo en 3 bloques sin saltos de scroll (*Define tu caso* → *Qué documentos necesitarás* → *Resumen de cobro y total estimado*), validación directa con entes y carga de carpeta digital con QR.
-- **Espacio personal (`/mi-panel`):** diseño con barra lateral izquierda separando **Mis trámites**, **Información personal** (datos de identidad, teléfono y ubicación opcional) y **Seguridad** (cambio de correo, cambio de contraseña y cierre de sesión).
-- **Backoffice Multi-Institucional (`/backoffice`):** bandeja aislada por institución (`SAIME`, `SAREN`, `SENIAT`, `MINCYT`), revisión documental, transiciones de taquilla y versionado de fichas.
-- **Verificación pública QR (`/verificar/[uuid]`):** consulta inmediata de autenticidad y estatus en taquilla.
+### Para despliegue recomendado (Docker Compose — 100% autocontenido)
+- **Sistema Operativo:** Linux (Ubuntu / Debian / Canaima GNU/Linux), macOS o Windows con WSL2.
+- **Docker Engine:** `>= 24.0`
+- **Docker Compose:** `v2` (`docker compose`)
+- **Hardware mínimo recomendado:** CPU 2+ núcleos, **4 GB de RAM** (8 GB ideal para compilación simultánea de Next.js + OpenCV/Tesseract), **4 GB de espacio libre en disco**.
+- **Puertos locales disponibles:**
+  - `3000` — Portal Web Frontend (Next.js)
+  - `8080` — Balanceador Nginx (`nginx-lb` → `api-node-1` y `api-node-2`)
+  - `8090` — Microservicio Federado de Entes (`gov-interop-ms`)
+  - `5433` — PostgreSQL 16 (`db_tramitesve` y `db_entes_federados`)
+  - `6379` — Redis 7 Edge
+  - `8025` / `1025` — Mailpit (bandeja web y servidor SMTP local)
+
+### Para desarrollo local fuera de contenedores (opcional)
+- **Backend:** Python `3.12+`, PostgreSQL `16`, Redis `7`, `tesseract-ocr` + paquete de idioma `tesseract-ocr-spa` y librerías nativas de OpenCV (`libgl1`, `libglib2.0-0`).
+- **Frontend:** Node.js `20 LTS` y **`pnpm`** (`corepack enable`).
 
 ---
 
-## Despliegue con Docker (Recomendado)
+## Paso a paso de instalación / despliegue
 
-### 1. Configurar variables de entorno
+### 1. Clonar el repositorio y ubicarse en la rama `desarrollo`
+```bash
+git clone <URL_DEL_REPOSITORIO>
+cd repositorio_tramites
+git checkout desarrollo
+```
+
+### 2. Configurar variables de entorno
+Crea el archivo `.env` a partir de la plantilla base:
 ```bash
 cp .env.example .env
 ```
-Edita `.env` con las credenciales de tu servidor **PostgreSQL externo**, tus claves criptográficas (`SECRET_KEY` y `DOCUMENT_HMAC_KEY`) y tu servidor SMTP (por ejemplo Gmail con Contraseña de Aplicación).
+*(Por defecto funciona de inmediato sin servicios externos: usa PostgreSQL 16 en Docker, Redis 7 local y Mailpit en `http://127.0.0.1:8025` para visualizar todos los correos y códigos OTP. Si deseas correo SMTP real, configura `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD` en `.env`.)*
 
-Si tu PostgreSQL corre localmente en el mismo host Linux, asegúrate de permitir conexiones desde la subred bridge de Docker (`listen_addresses = '*'` en `postgresql.conf` y `host all all 172.16.0.0/12 scram-sha-256` en `pg_hba.conf`) y usa `DB_HOST=host.docker.internal`.
-
-### 2. Crear los 6 esquemas en tu PostgreSQL externo
+### 3. Construir y levantar toda la plataforma (8 servicios)
 ```bash
-psql -h localhost -U <DB_USER> -d <DB_NAME> -f backend/sql/create_schemas.sql
+docker compose up --build -d
+```
+En el primer arranque, `api-node-1` ejecuta automáticamente las migraciones de PostgreSQL (`migrate`) y la carga idempotente del catálogo nacional, los 27 bancos SUDEBAN, la tasa BCV, el grafo DAG inicial y las cuentas de demostración (`seed_data`).
+
+### 4. Verificar que todos los contenedores estén saludables
+```bash
+docker compose ps
+```
+Los 8 servicios deben aparecer en estado `Up` / `healthy`:
+- `pg-db`, `redis-edge`, `mailpit`, `gov-interop-ms`, `api-node-1`, `api-node-2`, `nginx-lb` y `frontend`.
+
+### 5. Accesos a la aplicación
+- **Portal Ciudadano y Backoffice:** http://localhost:3000
+- **API Balanceada (Nginx `least_conn`):** http://localhost:8080/api/v1/
+- **Salud Microservicio Federado:** http://127.0.0.1:8090/health
+- **Bandeja de Correos y OTPs (Mailpit):** http://127.0.0.1:8025
+- **Conexión directa a PostgreSQL (pgAdmin / DBeaver):** Host `127.0.0.1`, Puerto `5433`, Usuario `postgres`, Contraseña `hackathon`, Bases de datos `db_tramitesve` y `db_entes_federados`.
+
+### 6. Ejecutar la verificación de calidad (37 pruebas automatizadas + TypeScript)
+```bash
+# Suite maestra completa (37 pruebas: E2E, seguridad, QR ISO 18004, caos Outbox y normativa)
+docker compose exec -T api-node-1 pytest -v tests/test_tramitesve_master_suite.py
+
+# Verificación estricta de tipado TypeScript del frontend
+cd frontend && pnpm exec tsc --noEmit
 ```
 
-### 3. Levantar capa aplicativa (`backend`, `frontend` y `redis`)
-```bash
-docker compose up --build
-```
-- **Frontend:** `http://localhost:3000`
-- **Backend API:** `http://localhost:8000/api/v1/`
+### 7. Cuentas de demostración precargadas (`seed_data`)
+Contraseña común para todas las cuentas de prueba: **`Demo2026!`**
 
-> **Perfiles opcionales (entornos sin PostgreSQL o SMTP externo):**
-> ```bash
-> docker compose --profile local-db --profile dev-mail up --build
-> ```
-> Levanta además PostgreSQL 16 en puerto `5433` y Mailpit en `http://localhost:8025`.
-
----
-
-## Despliegue Manual Local (sin Docker)
-
-```bash
-# 1. Esquemas en PostgreSQL
-psql -h localhost -U <DB_USER> -d <DB_NAME> -f backend/sql/create_schemas.sql
-
-# 2. Backend Django
-cd backend
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_data
-.venv/bin/python manage.py runserver 0.0.0.0:8000
-
-# 3. Frontend Next.js (en otra terminal)
-cd frontend
-pnpm install && pnpm dev
-```
-
----
-
-## Pruebas Automatizadas y CI/CD
-
-- **Suites de pruebas Backend (`apps.users`, `apps.instituciones`, `apps.interoperabilidad`, `apps.tramites`):**
-  ```bash
-  cd backend
-  .venv/bin/python manage.py test apps.users apps.instituciones apps.interoperabilidad apps.tramites
-  ```
-  Verifican registro OTP sin exposición HTTP, cookies `HttpOnly`, revocación en `logout`, edición de perfil/correo/contraseña, aislamiento por institución, seguridad documental (`magic bytes`, anti-XSS PDF, HMAC-SHA3-256) y máquina de estados completa.
-- **Verificación Frontend:**
-  ```bash
-  cd frontend && npx tsc --noEmit && npm run build
-  ```
-- **Pipeline GitLab CI/CD:** configurado en [`.gitlab-ci.yml`](.gitlab-ci.yml) con etapas `lint`, `test` (servicio PostgreSQL 16) y `build` para backend y frontend.
-
----
-
-## Cuentas de Prueba (`seed_data` · clave: `TramitesVE2026*`)
-
-| Perfil | Correo | Contexto / Ente |
-| --- | --- | --- |
-| Ciudadano (`V-25481920`) | `ciudadano@tramites.ve` | Ciudadano (`/mi-panel`) |
-| Organización (`J-401234567`) | `empresa@organizacion.ve` | Organización (`/mi-panel`) |
-| Funcionario SAIME | `funcionario.saime@saime.gob.ve` | Backoffice (`SAIME` · Supervisor) |
-| Funcionario SAREN | `funcionario.saren@saren.gob.ve` | Backoffice (`SAREN` · Supervisor) |
-| Funcionario SENIAT | `funcionario.seniat@seniat.gob.ve` | Backoffice (`SENIAT` · Revisor Técnico) |
-| Admin Global MINCYT | `admin@mincyt.gob.ve` | Backoffice Global (`MINCYT`) |
-
----
-
-## Declaración de Recursos, Frameworks y Librerías de Código Abierto (Paso 4.4)
-
-- **Backend:** Python 3.12, Django 6.1.3 (BSD-3-Clause), Django REST Framework 3.18.3 (BSD), djangorestframework-simplejwt 5.5.1 (MIT), django-cors-headers 4.9.0 (MIT), psycopg2-binary 2.9.13 (LGPL), redis-py 5.2.1 (MIT), python-dotenv 1.2.4 (BSD-3-Clause).
-- **Base de Datos, Caché e Infraestructura:** PostgreSQL 16 (PostgreSQL License), Redis 7 (RSALv2/SSPLv1), Docker & Docker Compose (Apache-2.0), GitLab CI/CD.
-- **Frontend:** Next.js 16.4.6 (MIT), React 19.3.0 (MIT), TypeScript 5 (Apache-2.0), Tailwind CSS 4.3.3 (MIT).
-- **Iconos y Tipografías de Libre Uso:** Lucide React (`lucide-react`, ISC License), Plus Jakarta Sans, Inter y JetBrains Mono (Google Fonts — SIL Open Font License).
+| Rol / Escenario | Correo electrónico | Uso principal |
+| :--- | :--- | :--- |
+| Ciudadano con RIF | `ciudadano.con.rif@tramites.gob.ve` | Trámites SAREN/SAIME, Pago Móvil, Bóveda, bloqueo RIF duplicado (`409`). |
+| Ciudadano sin RIF | `ciudadano.sin.rif@tramites.gob.ve` | Inscripción de RIF por primera vez ante SENIAT. |
+| Adulto Mayor (F 57 / M 65) | `mayor57@tramites.gob.ve` / `mayor65@tramites.gob.ve` | Prioridad automática en autoevaluación, cola y taquilla. |
+| Menores (15 / 17 años) | `menor15@tramites.gob.ve` / `menor17@tramites.gob.ve` | Bloqueo por edad y Licencia Juvenil INTT con autorización notariada. |
+| Funcionarios (8 entes) | `func.saime@tramites.gob.ve` … `func.mppe@tramites.gob.ve` | Revisión documental, conciliación Pago Móvil, asignación de citas. |
+| Jefe de Sede SAREN | `jefe.saren@tramites.gob.ve` | Autorización/corrección de citas `> 1 año`, versionado y Outbox. |
+| Presidente SAREN | `presidente.saren@tramites.gob.ve` | Autogestión ejecutiva auditada por OTP. |
+| Inspector Anticorrupción | `inspector.saren@tramites.gob.ve` | Auditoría y alertas en solo lectura (`/investigaciones`). |
+| Ministro Master | `ministro.master@tramites.gob.ve` | Creación en vivo de entes, trámites y prerrequisitos DAG (`/master`). |
