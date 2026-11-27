@@ -1,11 +1,13 @@
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.core.mensajes import obtener_mensaje
 from apps.core.services.auditoria import registrar_auditoria
 from apps.core.throttles import AuthBurstThrottle
 from apps.users.authentication import (
@@ -17,6 +19,7 @@ from apps.users.authentication import (
     revocar_token_en_cache,
 )
 from apps.users.selectors.usuario_selectors import (
+    listar_asignaciones_activas_perfil,
     listar_roles_funcionario,
     listar_tipos_documento_activos,
     obtener_perfil_por_user,
@@ -30,12 +33,13 @@ from apps.users.serializers.auth_serializers import (
     TipoDocumentoSerializer,
 )
 from apps.users.services.login import autenticar_por_correo
+from apps.users.services.ocr_cedula import analizar_imagen_cedula
 from apps.users.services.registro import (
     actualizar_direccion_perfil,
     confirmar_registro_otp,
     iniciar_registro_otp,
 )
-from apps.users.services.sesion import serializar_usuario_sesion
+from apps.users.services.sesion import construir_payload_sesion, serializar_usuario_sesion
 
 
 @api_view(["GET"])
@@ -84,7 +88,10 @@ def post_confirmar_registro(request: Request) -> Response:
         "Perfil",
         entidad_id=payload["usuario"]["uuid"],
     )
-    resp = Response({"usuario": payload["usuario"]}, status=status.HTTP_201_CREATED)
+    resp = Response(
+        {"usuario": payload["usuario"], "access": payload["access"]},
+        status=status.HTTP_201_CREATED,
+    )
     return adjuntar_cookies_sesion(resp, payload["access"], payload["refresh"])
 
 
@@ -103,8 +110,95 @@ def post_login(request: Request) -> Response:
         "Perfil",
         entidad_id=payload["usuario"]["uuid"],
     )
-    resp = Response({"usuario": payload["usuario"]})
+    resp = Response({"usuario": payload["usuario"], "access": payload["access"]})
     return adjuntar_cookies_sesion(resp, payload["access"], payload["refresh"])
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def post_switch_context(request: Request) -> Response:
+    """Contexto Dual JWT: alterna entre CIUDADANO y cualquier asignación institucional activa."""
+    perfil = obtener_perfil_por_user(request.user)
+    if not perfil:
+        return Response({"detail": "Perfil no encontrado."}, status=status.HTTP_404_NOT_FOUND)
+
+    target_scope = (request.data.get("target_scope") or "").strip().upper()
+    if target_scope == "CIUDADANO":
+        nuevo_scope = "CIUDADANO"
+    else:
+        asignaciones = list(listar_asignaciones_activas_perfil(perfil))
+        encontrada = None
+        for a in asignaciones:
+            scope_cand = f"FUNCIONARIO:{a.institucion.siglas.upper()}:{a.rol.codigo.upper()}"
+            if target_scope in (scope_cand, a.institucion.siglas.upper(), "FUNCIONARIO"):
+                encontrada = scope_cand
+                break
+        if not encontrada:
+            return Response(
+                obtener_mensaje("MSG_SIN_PERMISO_ENTE"),
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        nuevo_scope = encontrada
+
+    payload = construir_payload_sesion(request.user, perfil, active_scope=nuevo_scope)
+    registrar_auditoria(
+        request,
+        "SWITCH_CONTEXT_JWT",
+        "Perfil",
+        entidad_id=str(perfil.id),
+        detalle={"active_scope": nuevo_scope},
+    )
+    resp = Response(
+        {
+            "usuario": payload["usuario"],
+            "active_scope": nuevo_scope,
+            "access": payload["access"],
+        }
+    )
+    return adjuntar_cookies_sesion(resp, payload["access"], payload["refresh"])
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@parser_classes([MultiPartParser, FormParser])
+def post_verificar_cedula_ocr(request: Request) -> Response:
+    """IdentityGuard local (OpenCV + Tesseract SPA): verifica foto de cédula sin APIs externas."""
+    archivo = request.FILES.get("imagen") or request.FILES.get("archivo")
+    numero_doc = (request.data.get("numero_documento") or "").strip()
+
+    if not archivo:
+        return Response(
+            obtener_mensaje("MSG_OCR_FALLIDO", detalle="Debes adjuntar la imagen de tu cédula."),
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if getattr(request.user, "is_authenticated", False) and not numero_doc:
+        perfil = obtener_perfil_por_user(request.user)
+        if perfil:
+            numero_doc = perfil.numero_documento
+
+    resultado = analizar_imagen_cedula(archivo.read(), numero_doc)
+
+    if resultado["verificado"] and getattr(request.user, "is_authenticated", False):
+        perfil = obtener_perfil_por_user(request.user)
+        if perfil:
+            perfil.identidad_verificada_ocr = True
+            perfil.ocr_confianza = resultado["confianza"]
+            perfil.save(update_fields=["identidad_verificada_ocr", "ocr_confianza", "actualizado_en"])
+            registrar_auditoria(
+                request,
+                "OCR_CEDULA_VERIFICADA",
+                "Perfil",
+                entidad_id=str(perfil.id),
+                detalle={"confianza": resultado["confianza"]},
+            )
+
+    if not resultado["verificado"]:
+        return Response(
+            obtener_mensaje("MSG_OCR_FALLIDO", ocr=resultado),
+            status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        )
+    return Response({"ok": True, "ocr": resultado})
 
 
 @api_view(["POST"])
@@ -134,7 +228,7 @@ def post_refresh_sesion(request: Request) -> Response:
         return limpiar_cookies_sesion(resp)
 
     nuevo_access = str(refresh.access_token)
-    resp = Response({"detail": "Sesión renovada."})
+    resp = Response({"detail": "Sesión renovada.", "access": nuevo_access})
     return adjuntar_cookies_sesion(resp, nuevo_access)
 
 
@@ -161,7 +255,10 @@ def get_mi_sesion(request: Request) -> Response:
     perfil = obtener_perfil_por_user(request.user)
     if not perfil:
         return Response({"detail": "Perfil no encontrado."}, status=status.HTTP_404_NOT_FOUND)
-    return Response({"usuario": serializar_usuario_sesion(request.user, perfil)})
+    active_scope = None
+    if getattr(request, "auth", None) and hasattr(request.auth, "get"):
+        active_scope = request.auth.get("active_scope")
+    return Response({"usuario": serializar_usuario_sesion(request.user, perfil, active_scope=active_scope)})
 
 
 @api_view(["PATCH"])
@@ -178,7 +275,7 @@ def patch_mi_direccion(request: Request) -> Response:
         request,
         "DIRECCION_ACTUALIZADA",
         "Perfil",
-        entidad_id=perfil_actualizado.id,
+        entidad_id=str(perfil_actualizado.id),
     )
     perfil_refrescado = obtener_perfil_por_user(request.user)
     return Response(

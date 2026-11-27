@@ -10,6 +10,8 @@ from apps.users.views.auth_views import (
     post_login,
     post_logout,
     post_refresh_sesion,
+    post_switch_context,
+    post_verificar_cedula_ocr,
 )
 from apps.users.views.cuenta_views import (
     patch_cambiar_password,
@@ -30,6 +32,8 @@ urlpatterns = [
     path("registro/confirmar/", post_confirmar_registro),
     path("login/", post_login),
     path("logout/", post_logout),
+    path("switch-context/", post_switch_context),
+    path("verificar-cedula-ocr/", post_verificar_cedula_ocr),
     path("me/", get_mi_sesion),
     path("mi-perfil/", patch_mi_perfil),
     path("mi-direccion/", patch_mi_direccion),
@@ -38,6 +42,6 @@ urlpatterns = [
     path("seguridad/password/", patch_cambiar_password),
     path("token/refresh/", post_refresh_sesion),
     path("ubicaciones/estados/", get_estados),
-    path("ubicaciones/estados/<uuid:estado_id>/municipios/", get_municipios),
-    path("ubicaciones/municipios/<uuid:municipio_id>/parroquias/", get_parroquias),
+    path("ubicaciones/estados/<int:estado_id>/municipios/", get_municipios),
+    path("ubicaciones/municipios/<int:municipio_id>/parroquias/", get_parroquias),
 ]

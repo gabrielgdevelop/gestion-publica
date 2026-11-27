@@ -6,5 +6,5 @@ from apps.interoperabilidad.views.interoperabilidad_views import (
 
 urlpatterns = [
     path("consultar/", post_consultar_ente),
-    path("solicitudes/<uuid:solicitud_id>/cruzar/", post_cruzar_once_only_solicitud),
+    path("solicitudes/<int:solicitud_id>/cruzar/", post_cruzar_once_only_solicitud),
 ]
