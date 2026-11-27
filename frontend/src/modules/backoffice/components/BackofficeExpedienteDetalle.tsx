@@ -114,7 +114,7 @@ export function BackofficeExpedienteDetalle({
         {
           codigo: "PREVALIDADA_QR",
           etiqueta: "Confirmar prevalidación y avanzar al Paso 2",
-          tono: "bg-[#2563EB] hover:bg-blue-700",
+          tono: "bg-[#2563EB] text-white hover:bg-blue-700",
         },
       ];
     }
@@ -124,12 +124,12 @@ export function BackofficeExpedienteDetalle({
           {
             codigo: "APROBADO",
             etiqueta: "Aprobar y emitir comprobante digital",
-            tono: "bg-emerald-600 hover:bg-emerald-700",
+            tono: "bg-emerald-600 text-white hover:bg-emerald-700",
           },
           {
             codigo: "EN_TAQUILLA",
             etiqueta: "Pasar a revisión presencial en taquilla",
-            tono: "bg-indigo-600 hover:bg-indigo-700",
+            tono: "border border-slate-300 bg-white text-[#0F294A] hover:bg-slate-50",
           },
         ];
       }
@@ -137,12 +137,12 @@ export function BackofficeExpedienteDetalle({
         {
           codigo: "EN_TAQUILLA",
           etiqueta: "Confirmar recepción en taquilla",
-          tono: "bg-indigo-600 hover:bg-indigo-700",
+          tono: "bg-indigo-600 text-white hover:bg-indigo-700",
         },
         {
           codigo: "APROBADO",
           etiqueta: "Aprobar directamente",
-          tono: "bg-emerald-600 hover:bg-emerald-700",
+          tono: "border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50",
         },
       ];
     }
@@ -151,7 +151,7 @@ export function BackofficeExpedienteDetalle({
         {
           codigo: "EN_TAQUILLA",
           etiqueta: "Atender cita en taquilla",
-          tono: "bg-indigo-600 hover:bg-indigo-700",
+          tono: "bg-indigo-600 text-white hover:bg-indigo-700",
         },
       ];
     }
@@ -160,12 +160,12 @@ export function BackofficeExpedienteDetalle({
         {
           codigo: "APROBADO",
           etiqueta: "Emitir Aprobación y Notificar al Ciudadano",
-          tono: "bg-emerald-600 hover:bg-emerald-700",
+          tono: "bg-emerald-600 text-white hover:bg-emerald-700",
         },
         {
           codigo: "RECHAZADA",
           etiqueta: "Rechazar Expediente",
-          tono: "bg-rose-600 hover:bg-rose-700",
+          tono: "border border-rose-300 bg-white text-rose-700 hover:bg-rose-50",
         },
       ];
     }
@@ -174,7 +174,7 @@ export function BackofficeExpedienteDetalle({
         {
           codigo: "FINALIZADA",
           etiqueta: "Confirmar entrega y finalizar expediente",
-          tono: "bg-[#0F294A] hover:bg-slate-800",
+          tono: "bg-[#0F294A] text-white hover:bg-slate-800",
         },
       ];
     }
@@ -526,7 +526,7 @@ export function BackofficeExpedienteDetalle({
                         type="button"
                         disabled={procesandoId === accion.codigo}
                         onClick={() => onCambiarEstado(accion.codigo)}
-                        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition disabled:opacity-50 ${accion.tono}`}
+                        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition disabled:opacity-50 ${accion.tono}`}
                       >
                         {procesandoId === accion.codigo && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
