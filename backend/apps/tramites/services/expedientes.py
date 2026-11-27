@@ -185,7 +185,7 @@ def adjuntar_documento_solicitud(
     doc.observacion_revision = ""
     doc.save()
 
-    if solicitud.estado_actual.codigo in ("BORRADOR", "OBSERVADA"):
+    if solicitud.estado_actual.codigo in ("BORRADOR", "OBSERVADA", "SUBSANACION_REQUERIDA"):
         if _todos_los_documentos_listos_para_revision(solicitud):
             transicionar_estado_solicitud(
                 solicitud,
@@ -200,7 +200,15 @@ def adjuntar_documento_solicitud(
 
 def evaluar_promocion_prevalidada(solicitud: SolicitudTramite, actor_perfil: Perfil) -> None:
     if (
-        solicitud.estado_actual.codigo in ("BORRADOR", "EN_REVISION_DOCS", "OBSERVADA")
+        solicitud.estado_actual.codigo
+        in (
+            "BORRADOR",
+            "PENDIENTE_PAGO",
+            "EN_REVISION",
+            "EN_REVISION_DOCS",
+            "OBSERVADA",
+            "SUBSANACION_REQUERIDA",
+        )
         and _todos_los_documentos_prevalidados(solicitud)
     ):
         transicionar_estado_solicitud(

@@ -315,6 +315,10 @@ def verificar_pago_movil_backoffice(
                 observacion=nota_hist,
             )
 
+            from apps.tramites.services.expedientes import evaluar_promocion_prevalidada
+
+            evaluar_promocion_prevalidada(sol, actor_perfil)
+
             if sol.solicitante_perfil.user.email:
                 enviar_notificacion(
                     plantilla="pago_conciliado",

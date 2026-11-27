@@ -102,7 +102,22 @@ export function BackofficeExpedienteDetalle({
   );
   const yaAprobado = ["APROBADO", "APROBADA"].includes(codEstado);
 
+  const todosDocsConformes =
+    solicitud.documentos.length > 0 &&
+    solicitud.documentos.every((d) =>
+      ["APROBADO", "EXONERADO_INTEROPERABILIDAD"].includes(d.estado.codigo)
+    );
+
   const acciones: { codigo: string; etiqueta: string; tono: string }[] = (() => {
+    if (pasoActual === 1 && todosDocsConformes && puedeAprobarDocs) {
+      return [
+        {
+          codigo: "PREVALIDADA_QR",
+          etiqueta: "Confirmar prevalidación y avanzar al Paso 2",
+          tono: "bg-[#2563EB] hover:bg-blue-700",
+        },
+      ];
+    }
     if (codEstado === "PREVALIDADA_QR" || codEstado === "PREVALIDADO_QR") {
       if (es100Digital) {
         return [
@@ -170,7 +185,11 @@ export function BackofficeExpedienteDetalle({
     if (codEstado === "RECHAZADA" || codEstado === "RECHAZADO") {
       return "Expediente rechazado";
     }
-    if (pasoActual === 1) return "Revisión de recaudos pendiente";
+    if (pasoActual === 1) {
+      return todosDocsConformes
+        ? "Recaudos conformes · Listo para avanzar"
+        : "Revisión de recaudos pendiente";
+    }
     if (pasoActual === 2) return "Requisitos prevalidados";
     if (pasoActual === 3) return "Atención en taquilla y resolución";
     if (pasoActual === 3.5) return "Aprobado · Pendiente de entrega";
@@ -179,7 +198,9 @@ export function BackofficeExpedienteDetalle({
 
   const guiaPasoTexto = (() => {
     if (pasoActual === 1) {
-      return "Paso 1 de 4 · Revisa los recaudos cargados por el ciudadano. Al aprobar todos, el expediente avanzará automáticamente al Paso 2.";
+      return todosDocsConformes
+        ? "Paso 1 de 4 · Todos los recaudos están aprobados. Confirma para avanzar al Paso 2 (Validación / Taquilla)."
+        : "Paso 1 de 4 · Revisa los recaudos cargados por el ciudadano. Al aprobar todos, el expediente avanzará automáticamente al Paso 2.";
     }
     if (pasoActual === 2) {
       return es100Digital

@@ -84,7 +84,13 @@ def revisar_documento_backoffice(
     )
 
     if estado_codigo in ("RECHAZADO", "VENCIDO"):
-        if solicitud.estado_actual.codigo in ("EN_REVISION_DOCS", "PREVALIDADA_QR", "EN_TAQUILLA"):
+        if solicitud.estado_actual.codigo in (
+            "EN_REVISION",
+            "EN_REVISION_DOCS",
+            "PREVALIDADA_QR",
+            "PREVALIDADO_QR",
+            "EN_TAQUILLA",
+        ):
             transicionar_estado_solicitud(
                 solicitud,
                 "OBSERVADA",
