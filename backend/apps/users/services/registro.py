@@ -174,9 +174,35 @@ def confirmar_registro_otp(email: str, codigo: str) -> dict[str, Any]:
 
         direccion = obtener_o_crear_direccion(dir_data) if dir_data else None
         fecha_nac_str = pendiente.get("fecha_nacimiento")
-        fecha_nac = date.fromisoformat(fecha_nac_str) if fecha_nac_str else None
-        sexo_obj = None
+        if not fecha_nac_str:
+            # Recuperación silenciosa desde la captura de cédula verificada durante el registro
+            clave_fnac = f"ocr_fnac:{pendiente['numero_doc']}"
+            fecha_nac_str = cache.get(clave_fnac)
+            if fecha_nac_str:
+                cache.delete(clave_fnac)
+
         sexo_cod = (pendiente.get("sexo") or "").strip().upper()
+        if (not fecha_nac_str or not sexo_cod) and tipo_doc.codigo in ("V", "E"):
+            # Respaldo silencioso con registro SAIME federado si está disponible
+            try:
+                from apps.interoperabilidad.services.gov_client import consultar_ente
+
+                saime_resp = consultar_ente("SAIME", documento=f"{tipo_doc.codigo}-{pendiente['numero_doc']}")
+                datos_saime = saime_resp.get("datos") if isinstance(saime_resp, dict) else None
+                if isinstance(datos_saime, dict):
+                    if not fecha_nac_str and datos_saime.get("fecha_nacimiento"):
+                        fecha_nac_str = str(datos_saime["fecha_nacimiento"])[:10]
+                    if not sexo_cod and datos_saime.get("sexo"):
+                        sexo_cod = str(datos_saime["sexo"]).strip().upper()[:1]
+            except Exception:
+                pass
+
+        try:
+            fecha_nac = date.fromisoformat(fecha_nac_str) if fecha_nac_str else None
+        except ValueError:
+            fecha_nac = None
+
+        sexo_obj = None
         if sexo_cod in ("M", "F"):
             sexo_obj, _ = Sexo.objects.get_or_create(
                 codigo=sexo_cod,

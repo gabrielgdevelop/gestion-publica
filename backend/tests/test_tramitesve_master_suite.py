@@ -57,15 +57,20 @@ def _login_client(email: str, password: str = "Demo2026!") -> APIClient:
     return client
 
 
-def _generar_imagen_cedula(texto: str, rotacion: int = 0) -> SimpleUploadedFile:
-    img = Image.new("RGB", (800, 300), color="white")
+def _generar_imagen_cedula(texto: str, rotacion: int = 0, fecha_nac: str = "") -> SimpleUploadedFile:
+    alto = 360 if fecha_nac else 300
+    img = Image.new("RGB", (800, alto), color="white")
     draw = ImageDraw.Draw(img)
     try:
         font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
+        font_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
     except Exception:
         font = ImageFont.load_default()
+        font_sm = font
     draw.text((40, 50), "REPUBLICA BOLIVARIANA DE VENEZUELA", fill="black", font=font)
     draw.text((40, 150), texto, fill="black", font=font)
+    if fecha_nac:
+        draw.text((40, 245), f"F. NACIMIENTO {fecha_nac}", fill="black", font=font_sm)
     if rotacion:
         img = img.rotate(rotacion, expand=True, fillcolor="white")
     buf = io.BytesIO()
@@ -148,7 +153,7 @@ def test_t06_ocr_cedula_local_opencv_tesseract():
     # seeded once per module
     client = _login_client("ciudadano.con.rif@tramites.gob.ve")
 
-    img_ok = _generar_imagen_cedula("V-20.111.222")
+    img_ok = _generar_imagen_cedula("V-20.111.222", fecha_nac="14/05/1994")
     r_ok = client.post(
         "/api/v1/auth/verificar-cedula-ocr/",
         {"imagen": img_ok, "numero_documento": "20111222"},
@@ -156,6 +161,9 @@ def test_t06_ocr_cedula_local_opencv_tesseract():
     )
     assert r_ok.status_code == 200, r_ok.data
     assert r_ok.data["ocr"]["verificado"] is True
+    # Extracción silenciosa de fecha de nacimiento: guardada en caché interna sin exponerse al cliente
+    assert "fecha_nacimiento_detectada" not in r_ok.data["ocr"]
+    assert cache.get("ocr_fnac:20111222") == "1994-05-14"
 
     # Prueba de rotación 90° (foto tomada en vertical sin EXIF)
     img_rot = _generar_imagen_cedula("V-20.111.222", rotacion=90)

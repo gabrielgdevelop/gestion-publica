@@ -187,12 +187,30 @@ def post_verificar_cedula_ocr(request: Request) -> Response:
             numero_doc = perfil.numero_documento
 
     resultado = analizar_imagen_cedula(archivo.read(), numero_doc)
+    fecha_nac_silenciosa = resultado.pop("fecha_nacimiento_detectada", None)
+
+    if resultado["verificado"] and fecha_nac_silenciosa:
+        import re
+        from django.core.cache import cache
+
+        doc_digits = re.sub(r"\D", "", str(resultado.get("documento_detectado") or numero_doc))
+        if doc_digits:
+            cache.set(f"ocr_fnac:{doc_digits}", fecha_nac_silenciosa, timeout=1200)
 
     if resultado["verificado"] and getattr(request.user, "is_authenticated", False):
         perfil = obtener_perfil_por_user(request.user)
         if perfil:
+            campos_upd = ["identidad_verificada_ocr", "actualizado_en"]
             perfil.identidad_verificada_ocr = True
-            perfil.save(update_fields=["identidad_verificada_ocr", "actualizado_en"])
+            if fecha_nac_silenciosa and not perfil.fecha_nacimiento:
+                from datetime import date
+
+                try:
+                    perfil.fecha_nacimiento = date.fromisoformat(fecha_nac_silenciosa)
+                    campos_upd.append("fecha_nacimiento")
+                except ValueError:
+                    pass
+            perfil.save(update_fields=campos_upd)
             registrar_auditoria(
                 request,
                 "OCR_CEDULA_VERIFICADA",

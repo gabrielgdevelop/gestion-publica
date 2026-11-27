@@ -8,6 +8,7 @@ normalización de resolución (1200-1600px), CLAHE, umbral adaptativo, extracci�
 
 import io
 import re
+from datetime import date
 import cv2
 import numpy as np
 import pytesseract
@@ -17,6 +18,13 @@ CEDULA_REGEX = re.compile(
     r"(?:[VE]\s*[-.:]?\s*)?(\d{1,2}[\s.,-]?\d{3}[\s.,-]?\d{3})"
 )
 DIGIT_TOKEN_REGEX = re.compile(r"[0-9OoDdQqIil|!ZzSsBbGg]{6,12}")
+FECHA_REGEX = re.compile(
+    r"\b([0-3]?\d)\s*[/.\-]\s*([01]?\d)\s*[/.\-]\s*((?:19|20)\d{2})\b"
+)
+FECHA_NAC_ETIQUETA_REGEX = re.compile(
+    r"(?:F\.?\s*NAC(?:IMIENTO)?|NACIMIENTO)[^\d]{0,18}([0-3]?\d)\s*[/.\-\s]\s*([01]?\d)\s*[/.\-\s]\s*((?:19|20)\d{2})",
+    re.IGNORECASE,
+)
 
 _OCR_DIGIT_TRANS = str.maketrans({
     "O": "0",
@@ -82,6 +90,46 @@ def _ejecutar_tesseract(img_bin: np.ndarray, config: str, usar_spa: bool = True)
         return pytesseract.image_to_string(img_bin, config=config) or ""
     except Exception:
         return ""
+
+
+def _parsear_fecha_plausible(dia_s: str, mes_s: str, anio_s: str) -> date | None:
+    try:
+        d = date(int(anio_s), int(mes_s), int(dia_s))
+    except ValueError:
+        return None
+    hoy = date.today()
+    # Todo portador de cédula venezolana tiene al menos 8-9 años y nació después de 1910
+    if d.year < 1910 or d.year > hoy.year - 8:
+        return None
+    return d
+
+
+def _extraer_fecha_nacimiento_texto(texto: str) -> str | None:
+    """Extrae silenciosamente F. NACIMIENTO desde el texto OCR de una cédula venezolana."""
+    if not texto:
+        return None
+
+    candidatos_texto = [texto, texto.translate(_OCR_DIGIT_TRANS)]
+
+    # Prioridad 1: fecha explícitamente junto a etiqueta F. NACIMIENTO / NACIMIENTO
+    for fuente in candidatos_texto:
+        m = FECHA_NAC_ETIQUETA_REGEX.search(fuente)
+        if m:
+            fecha_ok = _parsear_fecha_plausible(m.group(1), m.group(2), m.group(3))
+            if fecha_ok:
+                return fecha_ok.isoformat()
+
+    # Prioridad 2: fecha válida más antigua en la cédula (F. NACIMIENTO siempre precede a EXPEDICIÓN y VENCIMIENTO)
+    fechas_validas: list[date] = []
+    for fuente in candidatos_texto:
+        for m in FECHA_REGEX.finditer(fuente):
+            fecha_ok = _parsear_fecha_plausible(m.group(1), m.group(2), m.group(3))
+            if fecha_ok:
+                fechas_validas.append(fecha_ok)
+
+    if fechas_validas:
+        return min(fechas_validas).isoformat()
+    return None
 
 
 def _evaluar_texto(texto: str, esperado_digits: str) -> tuple[bool, float, str, list[str]]:
@@ -244,6 +292,18 @@ def analizar_imagen_cedula(imagen_bytes: bytes, documento_esperado: str) -> dict
                 mejor_detectado = coincidencias[0]
 
             if ok:
+                fecha_nac_detectada = (
+                    _extraer_fecha_nacimiento_texto(texto)
+                    or _extraer_fecha_nacimiento_texto(mejor_texto)
+                )
+                # Si el pase ganador usó whitelist de dígitos sin barras, hacemos una pasada
+                # silenciosa rápida sobre la orientación ya correcta para capturar F. NACIMIENTO
+                if not fecha_nac_detectada and "whitelist" in estrategia:
+                    gray_rot = cv2.cvtColor(img_rot, cv2.COLOR_BGR2GRAY)
+                    clahe_rot = _aplicar_clahe_y_nitidez(gray_rot)
+                    texto_full = _ejecutar_tesseract(clahe_rot, config="--oem 3 --psm 6", usar_spa=True)
+                    fecha_nac_detectada = _extraer_fecha_nacimiento_texto(texto_full)
+
                 return {
                     "verificado": True,
                     "confianza": confianza,
@@ -251,6 +311,7 @@ def analizar_imagen_cedula(imagen_bytes: bytes, documento_esperado: str) -> dict
                     "texto_extraido": texto.strip()[:300],
                     "rotacion_aplicada": angulo,
                     "estrategia": estrategia,
+                    "fecha_nacimiento_detectada": fecha_nac_detectada,
                     "motivo": "Tu número de cédula fue confirmado correctamente.",
                 }
 
