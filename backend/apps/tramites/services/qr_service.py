@@ -134,11 +134,11 @@ def consultar_qr_polimorfico(
         return None
 
     payload = cachear_qr_en_redis(solicitud)
-    es_titular_dueno = bool(
-        perfil_solicitante_id and solicitud.solicitante_perfil_id == perfil_solicitante_id
-    )
 
-    if es_funcionario_del_ente or es_titular_dueno:
+    # En la vista web pública se mantiene oculto el titular para evitar suplantación;
+    # solo el funcionario de taquilla ve datos completos en pantalla, y el titular verdadero
+    # obtiene sus datos completos al descargar/imprimir su comprobante PDF oficial.
+    if es_funcionario_del_ente:
         documentos_hashes = list(
             solicitud.documentos.values(
                 "documento_uuid", "requisito__nombre", "estado__codigo", "sha256_hash", "version_actual"
@@ -149,7 +149,7 @@ def consultar_qr_polimorfico(
         return {
             **payload,
             "origen_consulta": "POSTGRES_VERIFIED",
-            "modo_vista": "FUNCIONARIO_TAQUILLA" if es_funcionario_del_ente else "TITULAR",
+            "modo_vista": "FUNCIONARIO_TAQUILLA",
             "titular_completo": solicitud.solicitante_perfil.nombre_mostrar,
             "documento_titular": solicitud.solicitante_perfil.documento_formateado,
             "documentos": documentos_hashes,

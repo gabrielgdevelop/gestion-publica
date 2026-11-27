@@ -53,14 +53,14 @@ def generar_comprobante_pdf_bytes(
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 11)
     c.drawString(0.65 * inch, height - 34, "REPÚBLICA BOLIVARIANA DE VENEZUELA · TRÁMITESVE")
-    c.setFont("Helvetica", 9)
+    c.setFont("Helvetica", 8.5)
     c.setFillColor(colors.HexColor("#CBD5E1"))
     c.drawString(
         0.65 * inch,
         height - 50,
-        f"Ventanilla Única Digital de Interoperabilidad Estatal · {solicitud.tipo_tramite.institucion.nombre}",
+        "Ventanilla Única Digital de Interoperabilidad Estatal",
     )
-    c.setFont("Helvetica-Bold", 13)
+    c.setFont("Helvetica-Bold", 12)
     c.setFillColor(colors.white)
     c.drawString(0.65 * inch, height - 72, "COMPROBANTE OFICIAL DE EXPEDIENTE DIGITAL")
 
