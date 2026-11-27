@@ -253,7 +253,26 @@ def seed_tramites_y_dag(
     _link_req(t_emp, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_emp, requisitos["RIF_VIGENTE"])
     _link_req(t_emp, requisitos["ACTA_CONSTITUTIVA"])
-    _add_pago(t_emp, "SAREN_EMPRESA", "Arancel de Constitución Mercantil", 120, usd)
+    opts_emp = _add_regla(
+        t_emp,
+        "tipo_empresa",
+        "¿Qué tipo de sociedad mercantil vas a constituir?",
+        1,
+        [
+            ("ca", "Compañía Anónima / Sociedad Mercantil ordinaria"),
+            ("pyme", "Pequeña y Mediana Empresa (PyME · Exonerada por Providencia 002, Art. 6)"),
+        ],
+    )
+    _add_pago(t_emp, "SAREN_EMPRESA", "Arancel de Constitución Mercantil (C.A.)", 120, usd, opcion=opts_emp["ca"])
+    _add_pago(
+        t_emp,
+        "SAREN_PYME_EXONERADA",
+        "Exoneración legal PyME (Providencia SAREN 002, Art. 6)",
+        0,
+        usd,
+        opcion=opts_emp["pyme"],
+        exonerado=True,
+    )
     tramites[t_emp.slug] = t_emp
 
     # 8. INTT · Licencia de Conducir 3er Grado

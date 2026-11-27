@@ -167,6 +167,7 @@ def autoevaluar_tramite(
     # Tarifas exactas SAIME Pasaporte 2026 (Ordinario: $108/$162/$216; Habilitado 48h: $290/$310/$350)
     aranceles = []
     total_usd = Decimal("0.00")
+    vigencia_pasaporte_anios: int | None = None
     if tramite.slug == "emision-pasaporte-ordinario":
         rango = respuestas.get("rango_edad")
         if not rango and edad is not None:
@@ -183,6 +184,19 @@ def autoevaluar_tramite(
         }
         monto = tarifas.get((rango, modalidad), Decimal("216.00"))
         total_usd = monto
+        # Vigencia legal SAIME: 5 años para menores de 12 años; 10 años para 12+ años
+        vigencia_pasaporte_anios = 5 if (rango == "0_2" or (edad is not None and edad < 12)) else 10
+        if modalidad == "habilitada_48h":
+            alertas.append(
+                {
+                    "codigo": "INFO_PASAPORTE_48H_CSB",
+                    "titulo": "Retiro exclusivo en sede principal (Habilitado 48h)",
+                    "mensaje": (
+                        "La modalidad Pasaporte Habilitado 48h se emite y retira exclusivamente "
+                        "en la Sede Principal del SAIME (Centro Simón Bolívar, Caracas)."
+                    ),
+                }
+            )
         aranceles.append(
             {
                 "codigo": f"PAS_{rango.upper()}_{modalidad.upper()}",
@@ -253,6 +267,7 @@ def autoevaluar_tramite(
         "total_bs": str(_convertir_usd_a_bs(total_usd, tasa_bcv)),
         "requisitos": requisitos_eval,
         "aranceles": aranceles,
+        "vigencia_pasaporte_anios": vigencia_pasaporte_anios,
         "prerrequisitos_dag": prerrequisitos_dag,
         "alertas": alertas,
     }
