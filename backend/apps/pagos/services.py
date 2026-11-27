@@ -92,8 +92,15 @@ def reportar_pago_movil(
         if not orden:
             return 404, {"detail": "Orden de pago no encontrada."}
 
-        if orden.estado.codigo == OrdenPago.EstadoOrden.CONCILIADA:
-            return 200, {"ok": True, "estado": orden.estado.codigo, "codigo_orden": orden.codigo_orden}
+        if orden.estado.codigo in (
+            OrdenPago.EstadoOrden.CONCILIADA,
+            OrdenPago.EstadoOrden.REPORTADA,
+        ):
+            return 200, {
+                "ok": True,
+                "estado": orden.estado.codigo,
+                "codigo_orden": orden.codigo_orden,
+            }
 
         if orden.estado.codigo == OrdenPago.EstadoOrden.BLOQUEADA_INTENTOS:
             return 423, obtener_mensaje("MSG_PAGO_BLOQUEADO", codigo_orden=orden.codigo_orden)
@@ -186,12 +193,12 @@ def reportar_pago_movil(
                     monto_reportado_bs=monto_reportado_bs,
                     captura_comprobante=captura_archivo,
                     captura_sha256=captura_sha256,
-                    conciliado=True,
+                    conciliado=False,
                 )
         except IntegrityError:
             return 409, obtener_mensaje("MSG_PAGO_REFERENCIA_DUPLICADA")
 
-        orden.estado = _estado_orden(OrdenPago.EstadoOrden.CONCILIADA)
+        orden.estado = _estado_orden(OrdenPago.EstadoOrden.REPORTADA)
         orden.save(update_fields=["estado", "actualizado_en"])
 
         sol = orden.solicitud
@@ -206,17 +213,33 @@ def reportar_pago_movil(
                 estado_nuevo=estado_rev,
                 actor_perfil=actor_perfil,
                 institucion=sol.tipo_tramite.institucion,
-                observacion=f"Pago Móvil conciliado (Ref. {reporte.numero_referencia}, Bs. {orden.monto_bs}).",
+                observacion=(
+                    f"Pago Móvil reportado (Ref. {reporte.numero_referencia}, Bs. {orden.monto_bs}). "
+                    "Pendiente de verificación por funcionario junto con la documentación."
+                ),
+            )
+        else:
+            HistorialEstadosSolicitud.objects.create(
+                solicitud=sol,
+                estado_anterior=sol.estado_actual,
+                estado_nuevo=sol.estado_actual,
+                actor_perfil=actor_perfil,
+                institucion=sol.tipo_tramite.institucion,
+                observacion=(
+                    f"Pago Móvil reportado (Ref. {reporte.numero_referencia}, Bs. {orden.monto_bs}). "
+                    "Pendiente de verificación por funcionario."
+                ),
             )
 
         if sol.solicitante_perfil.user.email:
             enviar_notificacion(
-                plantilla="pago_conciliado",
+                plantilla="pago_reportado",
                 destinatario=sol.solicitante_perfil.user.email,
-                titulo="Tu Pago Móvil fue conciliado correctamente",
+                titulo="Recibimos tu reporte de Pago Móvil",
                 cuerpo=(
-                    f"Confirmamos la recepción de Bs. {orden.monto_bs} (Ref. {reporte.numero_referencia}) "
-                    f"para el expediente {sol.codigo_expediente}."
+                    f"Registramos tu reporte por Bs. {orden.monto_bs} (Ref. {reporte.numero_referencia}) "
+                    f"para el expediente {sol.codigo_expediente}. Un funcionario del ente verificará "
+                    "el pago junto con tus recaudos."
                 ),
                 codigo_destacado=orden.codigo_orden,
                 expediente_codigo=sol.codigo_expediente,
@@ -230,4 +253,128 @@ def reportar_pago_movil(
             "referencia": reporte.numero_referencia,
             "monto_bs": str(orden.monto_bs),
             "expediente_estado": sol.estado_actual.codigo,
+            "mensaje": "Pago Móvil reportado. Un funcionario verificará el comprobante junto con tus documentos.",
+        }
+
+
+def verificar_pago_movil_backoffice(
+    *,
+    codigo_orden: str,
+    aprobar: bool,
+    observacion: str,
+    actor_perfil,
+) -> tuple[int, dict]:
+    """Permite a un funcionario validar o rechazar manualmente el reporte de Pago Móvil."""
+    with transaction.atomic():
+        orden = (
+            OrdenPago.objects.select_for_update()
+            .select_related(
+                "estado",
+                "solicitud__tipo_tramite__institucion",
+                "solicitud__estado_actual",
+                "solicitud__solicitante_perfil__user",
+            )
+            .filter(codigo_orden=codigo_orden)
+            .first()
+        )
+        if not orden:
+            return 404, {"detail": "Orden de pago no encontrada."}
+
+        reporte = (
+            ReportePagoMovil.objects.select_related("banco_emisor")
+            .filter(orden_pago=orden)
+            .order_by("-creado_en")
+            .first()
+        )
+        if not reporte:
+            return 400, {"detail": "Esta orden aún no tiene un reporte de Pago Móvil cargado."}
+
+        sol = orden.solicitud
+        obs_limpia = (observacion or "").strip()
+
+        if aprobar:
+            reporte.conciliado = True
+            reporte.motivo_rechazo = ""
+            reporte.save(update_fields=["conciliado", "motivo_rechazo", "actualizado_en"])
+
+            orden.estado = _estado_orden(OrdenPago.EstadoOrden.CONCILIADA)
+            orden.save(update_fields=["estado", "actualizado_en"])
+
+            nota_hist = (
+                f"Pago Móvil verificado por funcionario (Ref. {reporte.numero_referencia}, Bs. {orden.monto_bs})."
+            )
+            if obs_limpia:
+                nota_hist = f"{nota_hist} {obs_limpia}"
+
+            HistorialEstadosSolicitud.objects.create(
+                solicitud=sol,
+                estado_anterior=sol.estado_actual,
+                estado_nuevo=sol.estado_actual,
+                actor_perfil=actor_perfil,
+                institucion=sol.tipo_tramite.institucion,
+                observacion=nota_hist,
+            )
+
+            if sol.solicitante_perfil.user.email:
+                enviar_notificacion(
+                    plantilla="pago_conciliado",
+                    destinatario=sol.solicitante_perfil.user.email,
+                    titulo="Tu Pago Móvil fue verificado correctamente",
+                    cuerpo=(
+                        f"El funcionario de {sol.tipo_tramite.institucion.siglas} validó tu Pago Móvil "
+                        f"por Bs. {orden.monto_bs} (Ref. {reporte.numero_referencia}) del expediente "
+                        f"{sol.codigo_expediente}."
+                    ),
+                    codigo_destacado=orden.codigo_orden,
+                    expediente_codigo=sol.codigo_expediente,
+                    institucion_origen_id=sol.tipo_tramite.institucion_id,
+                )
+
+            return 200, {
+                "ok": True,
+                "estado": orden.estado.codigo,
+                "codigo_orden": orden.codigo_orden,
+                "conciliado": True,
+                "mensaje": "Pago Móvil verificado y aprobado correctamente.",
+            }
+
+        # Rechazo manual: habilita al ciudadano a volver a reportar el pago
+        motivo = obs_limpia or "El comprobante de Pago Móvil no pudo ser verificado. Verifica los datos y vuelve a reportar."
+        reporte.conciliado = False
+        reporte.motivo_rechazo = motivo
+        reporte.save(update_fields=["conciliado", "motivo_rechazo", "actualizado_en"])
+
+        orden.estado = _estado_orden(OrdenPago.EstadoOrden.PENDIENTE)
+        orden.save(update_fields=["estado", "actualizado_en"])
+
+        HistorialEstadosSolicitud.objects.create(
+            solicitud=sol,
+            estado_anterior=sol.estado_actual,
+            estado_nuevo=sol.estado_actual,
+            actor_perfil=actor_perfil,
+            institucion=sol.tipo_tramite.institucion,
+            observacion=f"Pago Móvil rechazado por funcionario (Ref. {reporte.numero_referencia}): {motivo}",
+        )
+
+        if sol.solicitante_perfil.user.email:
+            enviar_notificacion(
+                plantilla="pago_rechazado",
+                destinatario=sol.solicitante_perfil.user.email,
+                titulo="Tu reporte de Pago Móvil requiere corrección",
+                cuerpo=(
+                    f"El funcionario de {sol.tipo_tramite.institucion.siglas} observó tu reporte de Pago Móvil "
+                    f"(Ref. {reporte.numero_referencia}) del expediente {sol.codigo_expediente}: {motivo}"
+                ),
+                codigo_destacado=orden.codigo_orden,
+                expediente_codigo=sol.codigo_expediente,
+                institucion_origen_id=sol.tipo_tramite.institucion_id,
+            )
+
+        return 200, {
+            "ok": True,
+            "estado": orden.estado.codigo,
+            "codigo_orden": orden.codigo_orden,
+            "conciliado": False,
+            "motivo_rechazo": motivo,
+            "mensaje": "Pago Móvil marcado como rechazado. El ciudadano podrá cargar un nuevo comprobante.",
         }

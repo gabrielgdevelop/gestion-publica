@@ -222,6 +222,8 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             "captura_nombre": reporte.captura_comprobante.name.split("/")[-1]
             if reporte and reporte.captura_comprobante
             else None,
+            "conciliado": bool(reporte.conciliado) if reporte else False,
+            "motivo_rechazo": reporte.motivo_rechazo if reporte else "",
         }
 
     def get_solicitante(self, obj: SolicitudTramite) -> dict:

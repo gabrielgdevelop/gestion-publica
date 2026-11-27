@@ -329,7 +329,27 @@ def test_t14_pago_movil_27_bancos_y_conciliacion_exitosa():
         format="json",
     )
     assert r_rep.status_code == 200
-    assert r_rep.data["estado"] == "CONCILIADA"
+    assert r_rep.data["estado"] == "REPORTADA"
+
+    # Un funcionario de otro ente no puede validar un pago de SAREN (403)
+    c_intt = _login_client("func.intt@tramites.gob.ve")
+    r_forbid = c_intt.post(
+        f"/api/v1/pagos/ordenes/{r_ord.data['codigo_orden']}/verificar/",
+        {"aprobar": True},
+        format="json",
+    )
+    assert r_forbid.status_code == 403
+
+    # Funcionario SAREN verifica manualmente el comprobante de Pago Móvil -> CONCILIADA
+    c_saren = _login_client("jefe.saren@tramites.gob.ve")
+    r_ver = c_saren.post(
+        f"/api/v1/pagos/ordenes/{r_ord.data['codigo_orden']}/verificar/",
+        {"aprobar": True, "observacion": "Transferencia BNC confirmada en estado de cuenta."},
+        format="json",
+    )
+    assert r_ver.status_code == 200
+    assert r_ver.data["estado"] == "CONCILIADA"
+    assert r_ver.data["conciliado"] is True
 
 
 @pytest.mark.medium

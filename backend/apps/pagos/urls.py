@@ -5,6 +5,7 @@ from apps.pagos.views import (
     get_detalle_orden_pago,
     post_crear_orden_pago,
     post_reportar_pago_movil,
+    post_verificar_pago_movil,
 )
 
 urlpatterns = [
@@ -12,5 +13,6 @@ urlpatterns = [
     path("ordenes/", post_crear_orden_pago),
     path("ordenes/<str:codigo_orden>/", get_detalle_orden_pago),
     path("ordenes/<str:codigo_orden>/reportar-pago/", post_reportar_pago_movil),
+    path("ordenes/<str:codigo_orden>/verificar/", post_verificar_pago_movil),
     path("reportes/<int:reporte_id>/captura/", get_captura_pago_movil),
 ]
