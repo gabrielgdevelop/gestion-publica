@@ -13,13 +13,14 @@ import {
   obtenerDetalleBackoffice,
   revisarDocumentoBackoffice,
 } from "../services/backoffice.service";
+import type { SeccionBackoffice } from "../components/BackofficeSidebar";
 import type { TipoEntidadCatalogo } from "../types/backoffice.types";
 
 export function useBackofficeState() {
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
 
-  const [tab, setTab] = useState<"expedientes" | "outbox" | "versionado">("expedientes");
+  const [tab, setTab] = useState<SeccionBackoffice>("expedientes");
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("");
   const [filtroTipoEntidad, setFiltroTipoEntidad] = useState("");
@@ -50,6 +51,10 @@ export function useBackofficeState() {
       (a) => a.rol.puede_autogestion_ejecutiva || a.rol.codigo === "PRESIDENTE_INSTITUCION"
     )
   );
+  const esInspector = Boolean(
+    usuario?.asignaciones?.some((a) => a.rol.solo_lectura_auditoria || a.rol.es_ministro_master)
+  );
+  const esMaster = Boolean(usuario?.asignaciones?.some((a) => a.rol.es_ministro_master));
 
   const cargarBandeja = async () => {
     setCargando(true);
@@ -194,6 +199,8 @@ export function useBackofficeState() {
     puedeAprobarDocs,
     puedeVersionar,
     puedeAutogestionEjecutiva,
+    esInspector,
+    esMaster,
     tramitesEditables,
     cargarBandeja,
     handleRevisarDoc,

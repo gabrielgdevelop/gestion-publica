@@ -5,11 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  ArrowLeftRight,
   Building2,
-  Eye,
   FileText,
-  Landmark,
   LifeBuoy,
   LogIn,
   LogOut,
@@ -20,7 +17,6 @@ import {
 } from "lucide-react";
 import {
   SESION_EVENTO,
-  cambiarContextoSesion,
   cerrarSesionServidor,
   hidratarSesion,
   obtenerUsuarioActual,
@@ -34,7 +30,6 @@ function NavbarContenido() {
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
-  const [cambiandoContexto, setCambiandoContexto] = useState(false);
 
   useEffect(() => {
     const sincronizar = () => setUsuario(obtenerUsuarioActual());
@@ -51,26 +46,9 @@ function NavbarContenido() {
   }, [pathname]);
 
   const asignacionPrincipal = usuario?.asignaciones?.[0];
-  const esInspector = Boolean(
-    usuario?.asignaciones?.some((a) => a.rol.solo_lectura_auditoria || a.rol.es_ministro_master)
-  );
-  const esMaster = Boolean(usuario?.asignaciones?.some((a) => a.rol.es_ministro_master));
-  const enModoCiudadano = usuario?.active_scope === "CIUDADANO";
-
-  const handleToggleContexto = async () => {
-    if (!usuario || !asignacionPrincipal || cambiandoContexto) return;
-    setCambiandoContexto(true);
-    try {
-      const target = enModoCiudadano ? asignacionPrincipal.institucion.siglas : "CIUDADANO";
-      const actualizado = await cambiarContextoSesion(target);
-      setUsuario(actualizado);
-    } finally {
-      setCambiandoContexto(false);
-    }
-  };
 
   const navLinkClass = (activo: boolean) =>
-    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
       activo
         ? "bg-[#0F294A] text-white"
         : "text-slate-600 hover:bg-slate-100 hover:text-[#0F294A]"
@@ -100,7 +78,7 @@ function NavbarContenido() {
           </div>
         </div>
 
-        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50 p-1.5 ring-1 ring-slate-200/90">
               <Image
@@ -122,7 +100,8 @@ function NavbarContenido() {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          {/* Navegación principal limpia: solo opciones esenciales */}
+          <nav className="hidden items-center gap-1.5 md:flex">
             <Link href="/" className={navLinkClass(pathname === "/")}>
               Catálogo
             </Link>
@@ -139,55 +118,24 @@ function NavbarContenido() {
                 Mi Panel
               </Link>
             )}
-            {usuario?.es_funcionario && !enModoCiudadano && (
+            {usuario?.es_funcionario && (
               <Link
                 href="/backoffice"
-                className={navLinkClass(pathname.startsWith("/backoffice"))}
+                className={navLinkClass(
+                  pathname.startsWith("/backoffice") ||
+                    pathname.startsWith("/investigaciones") ||
+                    pathname.startsWith("/master")
+                )}
               >
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 Backoffice
-                {asignacionPrincipal && (
-                  <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px]">
-                    {asignacionPrincipal.institucion.siglas}
-                  </span>
-                )}
-              </Link>
-            )}
-            {esInspector && !enModoCiudadano && (
-              <Link
-                href="/investigaciones"
-                className={navLinkClass(pathname.startsWith("/investigaciones"))}
-              >
-                <Eye className="h-3.5 w-3.5 shrink-0" />
-                Auditoría
-              </Link>
-            )}
-            {esMaster && !enModoCiudadano && (
-              <Link
-                href="/master"
-                className={navLinkClass(pathname.startsWith("/master"))}
-              >
-                <Landmark className="h-3.5 w-3.5 shrink-0" />
-                Master
               </Link>
             )}
 
             {usuario ? (
-              <div className="ml-1.5 flex items-center gap-2 border-l border-slate-200 pl-3">
-                {usuario.es_funcionario && asignacionPrincipal && (
-                  <button
-                    type="button"
-                    disabled={cambiandoContexto}
-                    onClick={() => void handleToggleContexto()}
-                    title="Alternar entre contexto Ciudadano y contexto Funcionario"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-[#0F294A] transition hover:bg-slate-100"
-                  >
-                    <ArrowLeftRight className="h-3 w-3 text-[#1D4ED8]" />
-                    {enModoCiudadano ? "Modo Ciudadano" : `Modo ${asignacionPrincipal.institucion.siglas}`}
-                  </button>
-                )}
-                <div className="hidden text-right leading-tight lg:block">
-                  <span className="block max-w-[140px] truncate text-xs font-semibold text-[#0F294A]">
+              <div className="ml-2 flex items-center gap-2.5 border-l border-slate-200 pl-3.5">
+                <Link href="/mi-panel" className="hidden text-right leading-tight lg:block">
+                  <span className="block max-w-[150px] truncate text-xs font-semibold text-[#0F294A] hover:text-[#2563EB]">
                     {usuario.nombre_mostrar}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
@@ -198,12 +146,12 @@ function NavbarContenido() {
                     )}
                     {usuario.tipo_documento.codigo}-{usuario.numero_documento}
                   </span>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={() => void cerrarSesionServidor()}
                   title="Cerrar sesión"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Salir
@@ -213,7 +161,7 @@ function NavbarContenido() {
               <button
                 type="button"
                 onClick={() => setMostrarAuth(true)}
-                className="ml-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0F294A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#163A66]"
+                className="ml-2 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0F294A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#163A66]"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 Ingresar
