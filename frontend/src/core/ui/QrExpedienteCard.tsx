@@ -22,47 +22,6 @@ interface QrExpedienteCardProps {
   institucionSiglas: string;
 }
 
-function generarMatrizQr(semilla: string, size = 21): boolean[][] {
-  const matriz: boolean[][] = Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => false)
-  );
-
-  const dibujarFinder = (r0: number, c0: number) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const borde = r === 0 || r === 6 || c === 0 || c === 6;
-        const centro = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        matriz[r0 + r][c0 + c] = borde || centro;
-      }
-    }
-  };
-
-  dibujarFinder(0, 0);
-  dibujarFinder(0, size - 7);
-  dibujarFinder(size - 7, 0);
-
-  let hash = 2166136261;
-  for (let i = 0; i < semilla.length; i++) {
-    hash ^= semilla.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const enFinder =
-        (r < 8 && c < 8) ||
-        (r < 8 && c >= size - 8) ||
-        (r >= size - 8 && c < 8);
-      if (enFinder) continue;
-
-      hash ^= (r * 31 + c * 17) & 0xff;
-      hash = Math.imul(hash, 16777619);
-      matriz[r][c] = (hash >>> 0) % 2 === 0;
-    }
-  }
-  return matriz;
-}
-
 export function QrExpedienteCard({
   codigoExpediente,
   qrTokenHash,
@@ -71,11 +30,27 @@ export function QrExpedienteCard({
 }: QrExpedienteCardProps) {
   const [copiado, setCopiado] = useState(false);
   const [mostrarInfo, setMostrarInfo] = useState(false);
+  const [originActual, setOriginActual] = useState("");
   const botonInfoRef = useRef<HTMLButtonElement>(null);
   const cerrarInfoRef = useRef<HTMLButtonElement>(null);
   const dialogoInfoRef = useRef<HTMLElement>(null);
-  const matriz = generarMatrizQr(qrTokenHash || codigoExpediente);
-  const rutaVerificacion = `/verificar/${encodeURIComponent(codigoExpediente)}`;
+
+  const identificadorQr = qrTokenHash || codigoExpediente;
+  const rutaVerificacion = `/verificar/${encodeURIComponent(identificadorQr)}`;
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOriginActual(window.location.origin);
+    }
+  }, []);
+
+  const originQuery = originActual ? `?origin=${encodeURIComponent(originActual)}` : "";
+  const qrImagenUrl = `${API_PUBLIC_URL}/tramites/verificar/${encodeURIComponent(
+    identificadorQr
+  )}/qr/${originQuery}`;
+  const pdfOficialUrl = `${API_PUBLIC_URL}/tramites/verificar/${encodeURIComponent(
+    identificadorQr
+  )}/pdf/${originQuery}`;
 
   useEffect(() => {
     if (!mostrarInfo) return;
@@ -135,28 +110,15 @@ export function QrExpedienteCard({
         </button>
       </div>
       <div className="flex w-full justify-center">
-        <div className="shrink-0 rounded-xl border border-slate-200 bg-white p-3">
-          <svg
-            viewBox={`0 0 ${matriz.length} ${matriz.length}`}
-            className="h-32 w-32 text-[#0F294A]"
-            role="img"
-            aria-label={`Código QR del expediente ${codigoExpediente}`}
-          >
-            {matriz.map((fila, r) =>
-              fila.map((activo, c) =>
-                activo ? (
-                  <rect
-                    key={`${r}-${c}`}
-                    x={c}
-                    y={r}
-                    width={1}
-                    height={1}
-                    fill="currentColor"
-                  />
-                ) : null
-              )
-            )}
-          </svg>
+        <div className="shrink-0 rounded-xl border border-slate-200 bg-white p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={qrImagenUrl}
+            alt={`Código QR verificable del expediente ${codigoExpediente}`}
+            width={192}
+            height={192}
+            className="h-44 w-44 sm:h-48 sm:w-48 [image-rendering:pixelated]"
+          />
         </div>
       </div>
 
@@ -190,7 +152,7 @@ export function QrExpedienteCard({
           <span className="break-words">Vista de taquilla</span>
         </Link>
         <a
-          href={`${API_PUBLIC_URL}/tramites/verificar/${encodeURIComponent(codigoExpediente)}/pdf/`}
+          href={pdfOficialUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-center text-xs font-semibold leading-snug text-[#1D4ED8] transition hover:bg-blue-100"

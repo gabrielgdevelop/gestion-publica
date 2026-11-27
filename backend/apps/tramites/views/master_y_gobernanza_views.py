@@ -43,7 +43,11 @@ from apps.tramites.services.gobernanza_service import (
     subir_documento_versionado,
     verificar_jurisdiccion_institucional,
 )
-from apps.tramites.services.pdf_service import generar_comprobante_pdf_bytes
+from apps.tramites.services.pdf_service import (
+    generar_comprobante_pdf_bytes,
+    generar_qr_png_bytes,
+    resolver_base_url_frontend,
+)
 from apps.tramites.services.qr_service import (
     cachear_qr_en_redis,
     consultar_qr_polimorfico,
@@ -107,6 +111,26 @@ def get_verificar_qr_polimorfico(request: Request, token: str) -> Response:
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
+def get_verificar_qr_imagen(request: Request, token: str):
+    """Genera imagen PNG del código QR real (ISO/IEC 18004) listo para escaneo móvil inmediato."""
+    sol = resolver_solicitud_por_identificador(token)
+    if not sol:
+        return Response({"detail": "Expediente no encontrado."}, status=status.HTTP_404_NOT_FOUND)
+
+    base_url = resolver_base_url_frontend(
+        origin_param=request.query_params.get("origin"),
+        referer=request.META.get("HTTP_REFERER") or request.META.get("HTTP_ORIGIN"),
+    )
+    identificador_qr = sol.qr_token_hash or sol.codigo_expediente
+    url_verificacion = f"{base_url}/verificar/{identificador_qr}"
+    png_bytes = generar_qr_png_bytes(url_verificacion)
+    resp = HttpResponse(png_bytes, content_type="image/png")
+    resp["Cache-Control"] = "public, max-age=300"
+    return resp
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
 def get_verificar_qr_pdf(request: Request, token: str):
     sol = resolver_solicitud_por_identificador(token)
     if not sol:
@@ -121,7 +145,13 @@ def get_verificar_qr_pdf(request: Request, token: str):
         ):
             mostrar_completo = True
 
-    pdf_bytes = generar_comprobante_pdf_bytes(sol, mostrar_datos_completos=mostrar_completo)
+    base_url = resolver_base_url_frontend(
+        origin_param=request.query_params.get("origin"),
+        referer=request.META.get("HTTP_REFERER") or request.META.get("HTTP_ORIGIN"),
+    )
+    pdf_bytes = generar_comprobante_pdf_bytes(
+        sol, mostrar_datos_completos=mostrar_completo, base_url=base_url
+    )
     resp = HttpResponse(pdf_bytes, content_type="application/pdf")
     resp["Content-Disposition"] = f'inline; filename="comprobante-{sol.codigo_expediente}.pdf"'
     return resp
@@ -148,7 +178,13 @@ def get_comprobante_pdf_solicitud(request: Request, solicitud_id: int):
     if not (es_dueno or es_func):
         return Response(obtener_mensaje("MSG_SIN_PERMISO_ENTE"), status=status.HTTP_403_FORBIDDEN)
 
-    pdf_bytes = generar_comprobante_pdf_bytes(sol, mostrar_datos_completos=True)
+    base_url = resolver_base_url_frontend(
+        origin_param=request.query_params.get("origin"),
+        referer=request.META.get("HTTP_REFERER") or request.META.get("HTTP_ORIGIN"),
+    )
+    pdf_bytes = generar_comprobante_pdf_bytes(
+        sol, mostrar_datos_completos=True, base_url=base_url
+    )
     resp = HttpResponse(pdf_bytes, content_type="application/pdf")
     resp["Content-Disposition"] = f'attachment; filename="comprobante-{sol.codigo_expediente}.pdf"'
     return resp

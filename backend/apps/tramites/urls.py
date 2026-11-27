@@ -33,6 +33,7 @@ from apps.tramites.views.master_y_gobernanza_views import (
     get_investigaciones_alertas,
     get_investigaciones_auditoria,
     get_mi_boveda,
+    get_verificar_qr_imagen,
     get_verificar_qr_pdf,
     get_verificar_qr_polimorfico,
     master_crear_tramite,
@@ -57,6 +58,7 @@ urlpatterns = [
     path("estados-solicitud/", get_estados_solicitud),
     path("recuperar/diagnosticar/", post_diagnosticar_recuperacion),
     path("verificar/<str:token>/", get_verificar_qr_polimorfico),
+    path("verificar/<str:token>/qr/", get_verificar_qr_imagen),
     path("verificar/<str:token>/pdf/", get_verificar_qr_pdf),
     path("boveda/", get_mi_boveda),
     # Expedientes ciudadanos

@@ -1,6 +1,7 @@
 """Generación de comprobante PDF oficial con código QR escaneable y sello HMAC-SHA256."""
 
 from io import BytesIO
+from urllib.parse import urlparse
 from django.conf import settings
 from django.utils import timezone
 import qrcode
@@ -14,6 +15,34 @@ from apps.tramites.models import SolicitudTramite
 from apps.tramites.services.qr_service import firmar_qr_hmac
 
 
+def resolver_base_url_frontend(origin_param: str | None = None, referer: str | None = None) -> str:
+    """Resuelve de forma segura el origen público (http/https) para enlazar el QR escaneable."""
+    for candidato in (origin_param, referer):
+        raw = (candidato or "").strip()
+        if not raw:
+            continue
+        parsed = urlparse(raw)
+        if parsed.scheme in ("http", "https") and parsed.netloc:
+            return f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
+    return getattr(settings, "FRONTEND_BASE_URL", "http://localhost:3000").rstrip("/")
+
+
+def generar_qr_png_bytes(url_verificacion: str) -> bytes:
+    """Genera un código QR real ISO/IEC 18004 (ECC-M, zona muda 4 módulos, negro puro sobre blanco)."""
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=10,
+        border=4,
+    )
+    qr.add_data(url_verificacion)
+    qr.make(fit=True)
+    qr_img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+    buf = BytesIO()
+    qr_img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def _truncar(texto: str, max_len: int) -> str:
     texto = (texto or "").strip()
     if len(texto) <= max_len:
@@ -24,6 +53,7 @@ def _truncar(texto: str, max_len: int) -> str:
 def generar_comprobante_pdf_bytes(
     solicitud: SolicitudTramite,
     mostrar_datos_completos: bool = False,
+    base_url: str | None = None,
 ) -> bytes:
     """Construye un comprobante institucional oficial en PDF (carta) con QR real y sello HMAC."""
     buffer = BytesIO()
@@ -35,8 +65,9 @@ def generar_comprobante_pdf_bytes(
         solicitud.qr_token_hash,
         solicitud.estado_actual.codigo,
     )
-    frontend_url = getattr(settings, "FRONTEND_BASE_URL", "http://localhost:3000").rstrip("/")
-    url_verificacion = f"{frontend_url}/verificar/{solicitud.codigo_expediente}"
+    frontend_url = resolver_base_url_frontend(base_url)
+    identificador_qr = solicitud.qr_token_hash or solicitud.codigo_expediente
+    url_verificacion = f"{frontend_url}/verificar/{identificador_qr}"
 
     # 1. Banda tricolor institucional superior (3px)
     c.setFillColor(colors.HexColor("#FACC15"))
@@ -109,13 +140,8 @@ def generar_comprobante_pdf_bytes(
     if solicitud.prioridad_adulto_mayor:
         campos.append(("Atención prioritaria:", "Adulto Mayor (Ley de Protección Activa)"))
 
-    # Generar QR escaneable con qrcode
-    qr = qrcode.QRCode(version=1, box_size=8, border=2)
-    qr.add_data(url_verificacion)
-    qr.make(fit=True)
-    qr_img = qr.make_image(fill_color="#0F294A", back_color="white").convert("RGB")
-    qr_buf = BytesIO()
-    qr_img.save(qr_buf, format="PNG")
+    # Generar QR escaneable ISO/IEC 18004 (negro puro sobre blanco, zona muda 4 módulos)
+    qr_buf = BytesIO(generar_qr_png_bytes(url_verificacion))
     qr_buf.seek(0)
 
     qr_size = 1.65 * inch

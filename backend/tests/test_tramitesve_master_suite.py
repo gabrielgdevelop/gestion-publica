@@ -668,6 +668,19 @@ def test_t25_redis_qr_polimorfico_sub_50ms():
     assert r_qr.data["origen_consulta"] == "REDIS_EDGE"
     assert elapsed_ms < 50.0, f"QR tardó {elapsed_ms:.2f}ms (umbral <50ms)"
 
+    # Verificación real de decodificación ISO/IEC 18004 del PNG QR con OpenCV QRCodeDetector
+    import cv2
+    import numpy as np
+
+    r_img = pub.get(f"/api/v1/tramites/verificar/{token}/qr/?origin=https://tramites.gob.ve")
+    assert r_img.status_code == 200
+    assert r_img["Content-Type"] == "image/png"
+    arr = np.frombuffer(r_img.content, dtype=np.uint8)
+    img_cv = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    assert img_cv is not None
+    decodificado, _, _ = cv2.QRCodeDetector().detectAndDecode(img_cv)
+    assert decodificado == f"https://tramites.gob.ve/verificar/{token}"
+
 
 # ---------------------------------------------------------------------------
 # 3FN, N:M ROLES-PERMISOS Y AUDITORÍA HISTÓRICA APPEND-ONLY (T-26 a T-28)
