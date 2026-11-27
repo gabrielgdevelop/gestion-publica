@@ -61,7 +61,7 @@ interface BackofficeExpedienteDetalleProps {
 const PASOS_OPERATIVOS = [
   { id: 1, titulo: "Revisión documental", desc: "Validar recaudos adjuntos" },
   { id: 2, titulo: "Validación / Taquilla", desc: "Confirmar cita o trámite digital" },
-  { id: 3, titulo: "Resolución y aviso", desc: "Aprobar e indicar retiro/descarga" },
+  { id: 3, titulo: "Resolución y aviso", desc: "Aprobar e indicar retiro" },
   { id: 4, titulo: "Entregado / Cierre", desc: "Expediente culminado" },
 ];
 
@@ -253,7 +253,7 @@ export function BackofficeExpedienteDetalle({
         : "Paso 2 de 4 · Recaudos pre-validados. Confirma la recepción en taquilla o emite aprobación indicando las instrucciones de retiro.";
     }
     if (pasoActual === 3) {
-      return "Paso 3 de 4 · Expediente en taquilla. Escribe las instrucciones de entrega o descarga para el ciudadano y emite la resolución.";
+      return "Paso 3 de 4 · Expediente en taquilla. Escribe las instrucciones de entrega para el ciudadano y emite la resolución.";
     }
     if (pasoActual === 3.5) {
       return "Paso 4 de 4 · Expediente aprobado y ciudadano notificado. Cuando se complete la entrega definitiva, finaliza el expediente.";

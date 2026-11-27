@@ -33,7 +33,7 @@ export function LoginForm({
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-[#0F294A]">Inicia sesión</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Accede con tu correo para ver tus trámites y expedientes.
+          Accede para ver tus trámites y expedientes.
         </p>
       </div>
 

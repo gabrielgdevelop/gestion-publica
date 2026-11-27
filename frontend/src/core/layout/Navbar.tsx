@@ -67,11 +67,11 @@ function NavbarContenido() {
                 className="h-[18px] w-[26px] shrink-0 rounded-[3px] border border-slate-300/70 object-cover shadow-2xs"
               />
               <span className="truncate font-medium text-slate-700">
-                Portal Oficial Unificado · República Bolivariana de Venezuela
+                Portal Unificado Hackathon· República Bolivariana de Venezuela
               </span>
             </div>
             <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
-              Interoperabilidad Estatal · Cero Duplicidad
+              Interoperabilidad Estatal 
             </span>
           </div>
         </div>
