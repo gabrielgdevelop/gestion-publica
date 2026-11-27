@@ -11,6 +11,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { useLockBodyScroll } from "@/core/hooks/useLockBodyScroll";
 import { obtenerBlobDocumentoSeguro } from "@/modules/prevalidacion/services/expedientes.service";
 
 interface DocumentoVisorModalProps {
@@ -36,6 +37,7 @@ export function DocumentoVisorModal({
   const [rotacion, setRotacion] = useState(0);
 
   const abierto = Boolean(documentoId || urlPersonalizada);
+  useLockBodyScroll(abierto);
 
   useEffect(() => {
     if (!abierto) return;
@@ -112,7 +114,7 @@ export function DocumentoVisorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-xs sm:p-5"
+      className="fixed inset-0 z-50 flex touch-none overscroll-none items-center justify-center bg-slate-950/70 p-3 backdrop-blur-xs sm:p-5"
       onClick={onCerrar}
     >
       <section
