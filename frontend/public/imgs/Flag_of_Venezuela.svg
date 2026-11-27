@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Bandera de la República Bolivariana de Venezuela">
+  <rect width="900" height="200" y="0" fill="#FFCC00"/>
+  <rect width="900" height="200" y="200" fill="#00247D"/>
+  <rect width="900" height="200" y="400" fill="#CF142B"/>
+  <g fill="#FFFFFF" transform="translate(450,355)">
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(-70) translate(0,-125) scale(0.85)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(-50) translate(0,-125) scale(0.85)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(-30) translate(0,-125) scale(0.85)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(-10) translate(0,-125) scale(0.85)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(10) translate(0,-125) scale(0.85)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(30) translate(0,-125) scale(0.85)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(50) translate(0,-125) scale(0.85)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,5 12,18 0,10 -12,18 -8,5 -19,-4 -5,-4" transform="rotate(70) translate(0,-125) scale(0.85)"/>
+  </g>
+</svg>

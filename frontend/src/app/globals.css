@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  /* Regla de 3 colores (60 / 30 / 10) inspirada en foco sereno y cero distracción */
+  /* Sistema de diseño institucional sobrio: Apple/Chrome + USWDS */
   --surface-canvas: #ffffff;
-  --surface-subtle: #f8fafc;
+  --surface-subtle: #f5f7fa;
+  --surface-panel: #f8fafc;
   --ink-primary: #0f294a;
   --ink-secondary: #475569;
-  --focus-blue: #2563eb;
-  --focus-blue-bright: #3b82f6;
+  --ink-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --focus-blue: #1d4ed8;
   --focus-blue-soft: #eff6ff;
 
   --background: var(--surface-subtle);
@@ -22,7 +24,6 @@
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Fundamentos mobile-native: sin flash gris al tocar, sin scroll horizontal accidental */
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -38,189 +39,92 @@ body {
   overflow-x: clip;
 }
 
-h1,
-h2,
-h3,
-h4 {
+h1, h2, h3, h4 {
   font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Elimina retardo de 300ms en tap y evita selección accidental al mantener pulsado un botón */
-button,
-a,
-[role="button"] {
+button, a, [role="button"] {
   touch-action: manipulation;
 }
 
-button,
-[role="button"] {
+button, [role="button"] {
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Evita zoom involuntario de iOS Safari en pantallas táctiles */
 @media (pointer: coarse) {
-  input,
-  textarea,
-  select {
+  input, textarea, select {
     font-size: 16px;
   }
 }
 
-/* Evita el halo rojo nativo de Firefox (:-moz-ui-invalid) al navegar con Tab por campos vacíos */
-input:invalid,
-input:-moz-ui-invalid,
-textarea:-moz-ui-invalid {
+input:invalid, input:-moz-ui-invalid, textarea:-moz-ui-invalid {
   box-shadow: none;
 }
 
-/* Aura radial azul luminosa: atrae la mirada al punto de acción sin ruido visual */
-.focus-blue-aura {
-  background: radial-gradient(
-    ellipse 62% 58% at 50% 50%,
-    rgba(59, 130, 246, 0.28) 0%,
-    rgba(96, 165, 250, 0.2) 34%,
-    rgba(147, 197, 253, 0.11) 60%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  filter: blur(28px);
-}
-
-/* Píldora flotante principal con resplandor azul sutil al enfocar */
-.focus-pill {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(15, 41, 74, 0.08);
-  box-shadow:
-    0 12px 36px -10px rgba(37, 99, 235, 0.16),
-    0 2px 10px -2px rgba(15, 41, 74, 0.05);
-  transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.focus-pill:focus-within {
-  border-color: rgba(37, 99, 235, 0.45);
-  box-shadow:
-    0 16px 44px -8px rgba(37, 99, 235, 0.26),
-    0 0 0 4px rgba(37, 99, 235, 0.1);
-  transform: translateY(-1px);
-}
-
-/* Tarjeta limpia con feedback táctil inmediato y hover solo en puntero preciso */
+/* Superficie de tarjeta institucional sin halos artificiales */
 .card-focus-hover {
   transition:
-    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.2s ease,
-    box-shadow 0.24s ease;
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s ease,
+    box-shadow 0.2s ease;
 }
 
 .card-focus-hover:active {
-  transform: scale(0.99);
+  transform: scale(0.995);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card-focus-hover:hover {
-    transform: translateY(-3px);
-    border-color: rgba(37, 99, 235, 0.35);
-    box-shadow:
-      0 14px 32px -12px rgba(37, 99, 235, 0.16),
-      0 4px 12px -4px rgba(15, 41, 74, 0.04);
+    transform: translateY(-2px);
+    border-color: rgba(15, 41, 74, 0.24);
+    box-shadow: 0 10px 24px -12px rgba(15, 41, 74, 0.14);
   }
 }
 
-@keyframes ambient-float {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.82;
-  }
-  50% {
-    transform: translate(-50%, -51%) scale(1.06);
-    opacity: 1;
-  }
+/* Tintes semánticos sobrios (4%-6%) + barra lateral 3px para estados de expediente */
+.status-card-emerald {
+  background-color: rgba(16, 185, 129, 0.05);
+  border-left: 3px solid #059669;
+}
+.status-card-amber {
+  background-color: rgba(245, 158, 11, 0.06);
+  border-left: 3px solid #d97706;
+}
+.status-card-rose {
+  background-color: rgba(225, 29, 72, 0.05);
+  border-left: 3px solid #e11d48;
+}
+.status-card-blue {
+  background-color: rgba(29, 78, 216, 0.05);
+  border-left: 3px solid #1d4ed8;
+}
+.status-card-slate {
+  background-color: rgba(15, 41, 74, 0.04);
+  border-left: 3px solid #475569;
 }
 
 @keyframes modal-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes step-enter {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-ambient-glow {
-  animation: ambient-float 11s ease-in-out infinite;
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-modal-enter {
-  animation: modal-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-step-enter {
-  animation: step-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modal-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-fade-up {
-  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.reveal-card {
-  opacity: 0;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease-out;
-  will-change: transform, opacity;
-}
-
-.reveal-from-left {
-  transform: translate3d(-32px, 0, 0);
-}
-
-.reveal-from-right {
-  transform: translate3d(32px, 0, 0);
-}
-
-.reveal-card.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+  animation: fade-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-ambient-glow,
   .animate-modal-enter,
-  .animate-step-enter,
   .animate-fade-up {
     animation: none !important;
-  }
-
-  .reveal-card,
-  .reveal-from-left,
-  .reveal-from-right {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 }
