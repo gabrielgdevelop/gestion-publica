@@ -192,8 +192,7 @@ def post_verificar_cedula_ocr(request: Request) -> Response:
         perfil = obtener_perfil_por_user(request.user)
         if perfil:
             perfil.identidad_verificada_ocr = True
-            perfil.ocr_confianza = resultado["confianza"]
-            perfil.save(update_fields=["identidad_verificada_ocr", "ocr_confianza", "actualizado_en"])
+            perfil.save(update_fields=["identidad_verificada_ocr", "actualizado_en"])
             registrar_auditoria(
                 request,
                 "OCR_CEDULA_VERIFICADA",

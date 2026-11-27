@@ -42,6 +42,7 @@ def serializar_usuario_sesion(
                     "id": str(asig.rol.id),
                     "codigo": asig.rol.codigo,
                     "nombre": asig.rol.nombre,
+                    "permisos": sorted(asig.rol.codigos_permisos),
                     "puede_aprobar_docs": asig.rol.puede_aprobar_docs,
                     "puede_emitir_resolucion": asig.rol.puede_emitir_resolucion,
                     "puede_versionar_tramites": asig.rol.puede_versionar_tramites,
@@ -75,6 +76,8 @@ def serializar_usuario_sesion(
         "rol_contexto": rol_contexto,
         "active_scope": scope_final,
         "nombre_mostrar": perfil.nombre_mostrar,
+        "denominacion_principal": perfil.denominacion_principal,
+        "denominacion_secundaria": perfil.denominacion_secundaria,
         "nombres": perfil.nombres,
         "apellidos": perfil.apellidos,
         "nombre_organizacion": perfil.nombre_organizacion,
@@ -82,16 +85,16 @@ def serializar_usuario_sesion(
         "telefono": perfil.telefono,
         "rif": perfil.rif,
         "fecha_nacimiento": perfil.fecha_nacimiento.isoformat() if perfil.fecha_nacimiento else None,
-        "sexo": perfil.sexo,
+        "sexo": perfil.sexo_codigo,
         "edad": perfil.edad,
         "rango_edad_legal": perfil.rango_edad_legal,
         "es_adulto_mayor": perfil.es_adulto_mayor,
         "identidad_verificada_ocr": perfil.identidad_verificada_ocr,
-        "ocr_confianza": perfil.ocr_confianza,
         "tipo_documento": {
             "id": str(perfil.tipo_documento.id),
             "codigo": perfil.tipo_documento.codigo,
             "nombre": perfil.tipo_documento.nombre,
+            "tipo_persona": perfil.tipo_documento.tipo_persona.codigo,
         },
         "numero_documento": perfil.numero_documento,
         "documento_formateado": perfil.documento_formateado,
@@ -131,7 +134,6 @@ def construir_payload_sesion(
     )
     refresh["roles"] = [a["rol"]["codigo"] for a in usuario_payload["asignaciones"]]
 
-    # Institución activa si el scope actual es institucional
     if usuario_payload["active_scope"].startswith("FUNCIONARIO:"):
         partes = usuario_payload["active_scope"].split(":")
         siglas_activa = partes[1] if len(partes) > 1 else ""

@@ -55,11 +55,13 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
         raise ValidationError({"detail": "Este correo ya está registrado."})
 
     try:
-        tipo_doc = TipoDocumentoIdentidad.objects.get(id=datos["tipo_documento_id"], activo=True)
+        tipo_doc = TipoDocumentoIdentidad.objects.select_related("tipo_persona").get(
+            id=datos["tipo_documento_id"], activo=True
+        )
     except TipoDocumentoIdentidad.DoesNotExist:
         raise ValidationError({"detail": "Tipo de documento inválido."})
 
-    if tipo_doc.aplica_a not in (TipoDocumentoIdentidad.AplicaA.AMBOS, tipo_persona):
+    if tipo_doc.tipo_persona.codigo != tipo_persona:
         raise ValidationError(
             {"detail": f"El tipo de documento {tipo_doc.codigo} no aplica para {tipo_persona}."}
         )
@@ -76,6 +78,14 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
     if dir_data and not Parroquia.objects.filter(id=dir_data["parroquia_id"]).exists():
         raise ValidationError({"detail": "La parroquia seleccionada no es válida."})
 
+    es_org = tipo_persona == Perfil.TipoPersona.ORGANIZACION
+    denom_principal = (
+        datos.get("nombre_organizacion", "").strip() if es_org else datos.get("nombres", "").strip()
+    )
+    denom_secundaria = (
+        datos.get("firma_personal", "").strip() if es_org else datos.get("apellidos", "").strip()
+    )
+
     codigo = f"{random.randint(0, 999999):06d}"
 
     cache.set(
@@ -83,14 +93,11 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
         {
             "email": email,
             "password_hash": make_password(datos["password"]),
-            "tipo_persona": tipo_persona,
             "tipo_doc_id": str(tipo_doc.id),
             "numero_doc": numero_doc,
             "telefono": datos.get("telefono", "").strip(),
-            "nombres": datos.get("nombres", "").strip(),
-            "apellidos": datos.get("apellidos", "").strip(),
-            "nombre_organizacion": datos.get("nombre_organizacion", "").strip(),
-            "firma_personal": datos.get("firma_personal", "").strip(),
+            "denominacion_principal": denom_principal,
+            "denominacion_secundaria": denom_secundaria,
             "direccion": dir_data,
             "codigo": codigo,
         },
@@ -98,20 +105,14 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
     )
 
     smtp_activo = bool(getattr(settings, "EMAIL_HOST", ""))
-    nombre_saludo = (
-        datos.get("nombres", "").strip()
-        if tipo_persona == Perfil.TipoPersona.NATURAL
-        else datos.get("nombre_organizacion", "").strip()
-    )
     try:
-        enviar_correo_otp(email, codigo, nombre=nombre_saludo)
+        enviar_correo_otp(email, codigo, nombre=denom_principal)
     except Exception as exc:
         if smtp_activo:
             raise ValidationError(
                 {"detail": "No pudimos enviar el correo de verificación en este momento. Intenta nuevamente."}
             ) from exc
 
-    # En desarrollo sin SMTP, el código solo se registra en los logs del servidor, nunca en la respuesta HTTP.
     if settings.DEBUG and not smtp_activo:
         print(f"\n[TrámitesVE · OTP {email}] -> {codigo}\n", flush=True)
 
@@ -125,17 +126,21 @@ def confirmar_registro_otp(email: str, codigo: str) -> dict[str, Any]:
     if not pendiente or pendiente["codigo"] != codigo.strip():
         raise ValidationError({"detail": "Código incorrecto o expirado."})
 
-    tipo_doc = TipoDocumentoIdentidad.objects.get(id=pendiente["tipo_doc_id"])
+    tipo_doc = TipoDocumentoIdentidad.objects.select_related("tipo_persona").get(
+        id=pendiente["tipo_doc_id"]
+    )
     username_unico = f"{tipo_doc.codigo}-{pendiente['numero_doc']}"
     dir_data = pendiente.get("direccion")
+    denom_p = pendiente["denominacion_principal"]
+    denom_s = pendiente["denominacion_secundaria"]
 
     with transaction.atomic():
         user = User(
             username=username_unico,
             email=email,
             password=pendiente["password_hash"],
-            first_name=pendiente["nombres"][:150],
-            last_name=pendiente["apellidos"][:150],
+            first_name=denom_p[:150],
+            last_name=denom_s[:150],
         )
         user.save()
 
@@ -143,15 +148,12 @@ def confirmar_registro_otp(email: str, codigo: str) -> dict[str, Any]:
 
         perfil = Perfil.objects.create(
             user=user,
-            tipo_persona=pendiente["tipo_persona"],
             tipo_documento=tipo_doc,
             numero_documento=pendiente["numero_doc"],
+            denominacion_principal=denom_p,
+            denominacion_secundaria=denom_s,
             direccion=direccion,
             telefono=pendiente.get("telefono", ""),
-            nombres=pendiente["nombres"],
-            apellidos=pendiente["apellidos"],
-            nombre_organizacion=pendiente["nombre_organizacion"],
-            firma_personal=pendiente["firma_personal"],
         )
 
     cache.delete(f"reg_otp:{email}")

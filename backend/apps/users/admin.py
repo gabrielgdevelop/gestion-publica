@@ -6,15 +6,29 @@ from apps.users.models import (
     Municipio,
     Parroquia,
     Perfil,
+    Permiso,
     RolFuncionario,
+    RolPermiso,
+    Sexo,
     TipoDocumentoIdentidad,
+    TipoPersona,
 )
+
+
+@admin.register(TipoPersona)
+class TipoPersonaAdmin(admin.ModelAdmin):
+    list_display = ("codigo", "nombre")
+
+
+@admin.register(Sexo)
+class SexoAdmin(admin.ModelAdmin):
+    list_display = ("codigo", "nombre")
 
 
 @admin.register(TipoDocumentoIdentidad)
 class TipoDocumentoIdentidadAdmin(admin.ModelAdmin):
-    list_display = ("codigo", "nombre", "aplica_a", "regex_validacion", "activo")
-    list_filter = ("aplica_a", "activo")
+    list_display = ("codigo", "nombre", "tipo_persona", "regex_validacion", "activo")
+    list_filter = ("tipo_persona", "activo")
 
 
 @admin.register(Estado)
@@ -46,19 +60,24 @@ class DireccionAdmin(admin.ModelAdmin):
 @admin.register(Perfil)
 class PerfilAdmin(admin.ModelAdmin):
     list_display = ("documento_formateado", "nombre_mostrar", "tipo_persona", "telefono")
-    list_filter = ("tipo_persona", "tipo_documento")
-    search_fields = ("numero_documento", "nombres", "apellidos", "nombre_organizacion")
+    list_filter = ("tipo_documento__tipo_persona", "tipo_documento")
+    search_fields = ("numero_documento", "denominacion_principal", "denominacion_secundaria")
+
+
+@admin.register(Permiso)
+class PermisoAdmin(admin.ModelAdmin):
+    list_display = ("codigo", "nombre")
 
 
 @admin.register(RolFuncionario)
 class RolFuncionarioAdmin(admin.ModelAdmin):
-    list_display = (
-        "codigo",
-        "nombre",
-        "puede_aprobar_docs",
-        "puede_emitir_resolucion",
-        "puede_versionar_tramites",
-    )
+    list_display = ("codigo", "nombre")
+
+
+@admin.register(RolPermiso)
+class RolPermisoAdmin(admin.ModelAdmin):
+    list_display = ("rol", "permiso")
+    list_filter = ("rol", "permiso")
 
 
 @admin.register(AsignacionFuncionario)

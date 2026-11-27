@@ -2,28 +2,30 @@ from datetime import date
 from django.conf import settings
 from django.db import models
 from apps.core.models import TimeStampedModel
+from .catalogos_identidad import Sexo
 from .direccion import Direccion
 from .tipo_documento import TipoDocumentoIdentidad
 
 
 class Perfil(TimeStampedModel):
-    class TipoPersona(models.TextChoices):
-        NATURAL = "NATURAL", "Persona Natural"
-        ORGANIZACION = "ORGANIZACION", "Organización"
+    """Perfil normalizado en 3FN.
 
-    class Sexo(models.TextChoices):
-        MASCULINO = "M", "Masculino"
-        FEMENINO = "F", "Femenino"
+    - El tipo de persona se deriva estrictamente de `tipo_documento.tipo_persona` (cero dependencia transitiva).
+    - `denominacion_principal` / `denominacion_secundaria` unifican nombres/apellidos (Natural)
+      y razón social/firma personal (Organización) en exactamente 2 columnas.
+    """
+
+    class TipoPersonaCodigo:
+        NATURAL = "NATURAL"
+        ORGANIZACION = "ORGANIZACION"
+
+    # Compatibilidad con referencias existentes Perfil.TipoPersona.*
+    TipoPersona = TipoPersonaCodigo
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="perfil",
-    )
-    tipo_persona = models.CharField(
-        max_length=20,
-        choices=TipoPersona.choices,
-        default=TipoPersona.NATURAL,
     )
     tipo_documento = models.ForeignKey(
         TipoDocumentoIdentidad,
@@ -31,11 +33,18 @@ class Perfil(TimeStampedModel):
         related_name="perfiles",
     )
     numero_documento = models.CharField(max_length=20)
+    denominacion_principal = models.CharField(max_length=150)
+    denominacion_secundaria = models.CharField(max_length=150, blank=True, default="")
     rif = models.CharField(max_length=20, blank=True, default="")
     fecha_nacimiento = models.DateField(null=True, blank=True)
-    sexo = models.CharField(max_length=1, choices=Sexo.choices, blank=True, default="")
+    sexo = models.ForeignKey(
+        Sexo,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="perfiles",
+    )
     identidad_verificada_ocr = models.BooleanField(default=False)
-    ocr_confianza = models.FloatField(default=0.0)
     direccion = models.ForeignKey(
         Direccion,
         on_delete=models.PROTECT,
@@ -44,11 +53,6 @@ class Perfil(TimeStampedModel):
         related_name="perfiles",
     )
     telefono = models.CharField(max_length=30, blank=True, default="")
-
-    nombres = models.CharField(max_length=100, blank=True)
-    apellidos = models.CharField(max_length=100, blank=True)
-    nombre_organizacion = models.CharField(max_length=150, blank=True)
-    firma_personal = models.CharField(max_length=150, blank=True)
 
     class Meta:
         db_table = '"identidad"."perfiles"'
@@ -60,10 +64,54 @@ class Perfil(TimeStampedModel):
         ]
 
     @property
+    def tipo_persona(self) -> str:
+        return self.tipo_documento.tipo_persona.codigo
+
+    @property
+    def es_organizacion(self) -> bool:
+        return self.tipo_persona == self.TipoPersonaCodigo.ORGANIZACION
+
+    @property
+    def nombres(self) -> str:
+        return "" if self.es_organizacion else self.denominacion_principal
+
+    @nombres.setter
+    def nombres(self, value: str) -> None:
+        self.denominacion_principal = (value or "").strip()
+
+    @property
+    def apellidos(self) -> str:
+        return "" if self.es_organizacion else self.denominacion_secundaria
+
+    @apellidos.setter
+    def apellidos(self, value: str) -> None:
+        self.denominacion_secundaria = (value or "").strip()
+
+    @property
+    def nombre_organizacion(self) -> str:
+        return self.denominacion_principal if self.es_organizacion else ""
+
+    @nombre_organizacion.setter
+    def nombre_organizacion(self, value: str) -> None:
+        self.denominacion_principal = (value or "").strip()
+
+    @property
+    def firma_personal(self) -> str:
+        return self.denominacion_secundaria if self.es_organizacion else ""
+
+    @firma_personal.setter
+    def firma_personal(self, value: str) -> None:
+        self.denominacion_secundaria = (value or "").strip()
+
+    @property
+    def sexo_codigo(self) -> str:
+        return self.sexo.codigo if self.sexo_id and self.sexo else ""
+
+    @property
     def nombre_mostrar(self) -> str:
-        if self.tipo_persona == self.TipoPersona.ORGANIZACION:
-            return self.nombre_organizacion or self.firma_personal
-        return f"{self.nombres} {self.apellidos}".strip()
+        if self.es_organizacion:
+            return self.denominacion_principal or self.denominacion_secundaria
+        return f"{self.denominacion_principal} {self.denominacion_secundaria}".strip()
 
     @property
     def documento_formateado(self) -> str:
@@ -99,7 +147,7 @@ class Perfil(TimeStampedModel):
         e = self.edad
         if e is None:
             return False
-        if self.sexo == self.Sexo.FEMENINO:
+        if self.sexo_codigo == "F":
             return e >= 55
         return e >= 60
 

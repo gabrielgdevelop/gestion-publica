@@ -4,12 +4,20 @@ from apps.users.models import Perfil, RolFuncionario, TipoDocumentoIdentidad
 
 
 class TipoDocumentoSerializer(serializers.ModelSerializer):
+    aplica_a = serializers.CharField(source="tipo_persona.codigo", read_only=True)
+    tipo_persona = serializers.CharField(source="tipo_persona.codigo", read_only=True)
+
     class Meta:
         model = TipoDocumentoIdentidad
-        fields = ["id", "codigo", "nombre", "regex_validacion", "aplica_a"]
+        fields = ["id", "codigo", "nombre", "regex_validacion", "aplica_a", "tipo_persona"]
 
 
 class RolFuncionarioSerializer(serializers.ModelSerializer):
+    permisos = serializers.SerializerMethodField()
+    puede_aprobar_docs = serializers.BooleanField(read_only=True)
+    puede_emitir_resolucion = serializers.BooleanField(read_only=True)
+    puede_versionar_tramites = serializers.BooleanField(read_only=True)
+
     class Meta:
         model = RolFuncionario
         fields = [
@@ -17,10 +25,14 @@ class RolFuncionarioSerializer(serializers.ModelSerializer):
             "codigo",
             "nombre",
             "descripcion",
+            "permisos",
             "puede_aprobar_docs",
             "puede_emitir_resolucion",
             "puede_versionar_tramites",
         ]
+
+    def get_permisos(self, obj: RolFuncionario) -> list[str]:
+        return sorted(obj.codigos_permisos)
 
 
 class DireccionInputSerializer(serializers.Serializer):
@@ -32,13 +44,15 @@ class DireccionInputSerializer(serializers.Serializer):
 class IniciarRegistroSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(min_length=8, write_only=True)
-    tipo_persona = serializers.ChoiceField(choices=Perfil.TipoPersona.choices)
+    tipo_persona = serializers.ChoiceField(
+        choices=[("NATURAL", "Persona Natural"), ("ORGANIZACION", "Organización")]
+    )
     tipo_documento_id = serializers.IntegerField()
     numero_documento = serializers.CharField(max_length=20)
     telefono = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
 
-    nombres = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-    apellidos = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+    nombres = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
+    apellidos = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     nombre_organizacion = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     firma_personal = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
 
@@ -68,8 +82,8 @@ class LoginEmailSerializer(serializers.Serializer):
 
 
 class ActualizarPerfilSerializer(serializers.Serializer):
-    nombres = serializers.CharField(max_length=100, required=False, allow_blank=True)
-    apellidos = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    nombres = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    apellidos = serializers.CharField(max_length=150, required=False, allow_blank=True)
     nombre_organizacion = serializers.CharField(max_length=150, required=False, allow_blank=True)
     firma_personal = serializers.CharField(max_length=150, required=False, allow_blank=True)
     telefono = serializers.CharField(max_length=30, required=False, allow_blank=True)
