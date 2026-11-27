@@ -4,16 +4,16 @@ import { Search } from "lucide-react";
 import { CustomSelect } from "@/core/ui/CustomSelect";
 import type { TipoEntidadCatalogo } from "../types/backoffice.types";
 
-const ESTADOS_FILTRO = [
-  "BORRADOR",
-  "EN_REVISION_DOCS",
-  "OBSERVADA",
-  "PREVALIDADA_QR",
-  "CITA_AGENDADA",
-  "EN_TAQUILLA",
-  "APROBADA",
-  "RECHAZADA",
-  "FINALIZADA",
+const ESTADOS_FILTRO: { value: string; label: string }[] = [
+  { value: "BORRADOR", label: "Borrador" },
+  { value: "EN_REVISION_DOCS", label: "En Revisión Documental" },
+  { value: "OBSERVADA", label: "Observada / Subsanación" },
+  { value: "PREVALIDADA_QR", label: "Pre-validada con QR" },
+  { value: "CITA_AGENDADA", label: "Cita Agendada" },
+  { value: "EN_TAQUILLA", label: "En Taquilla Presencial" },
+  { value: "APROBADO", label: "Aprobado" },
+  { value: "RECHAZADA", label: "Rechazado" },
+  { value: "FINALIZADA", label: "Finalizado" },
 ];
 
 interface BackofficeFiltrosProps {
@@ -67,10 +67,7 @@ export function BackofficeFiltros({
         placeholder="Todos los estados"
         options={[
           { value: "", label: "Todos los estados" },
-          ...ESTADOS_FILTRO.map((est) => ({
-            value: est,
-            label: est.replaceAll("_", " "),
-          })),
+          ...ESTADOS_FILTRO,
         ]}
       />
 

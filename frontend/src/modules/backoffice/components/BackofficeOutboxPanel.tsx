@@ -184,17 +184,17 @@ export function BackofficeOutboxPanel({ onError }: BackofficeOutboxPanelProps) {
                         {enviado ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
                             <CheckCircle2 className="h-3 w-3" />
-                            ENVIADO
+                            Sincronizado
                           </span>
                         ) : fallido ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-rose-700">
                             <AlertTriangle className="h-3 w-3" />
-                            FALLIDO
+                            Requiere reintento
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
                             <Clock className="h-3 w-3" />
-                            {ev.estado}
+                            En cola
                           </span>
                         )}
                       </td>

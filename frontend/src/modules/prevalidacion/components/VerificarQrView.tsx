@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, FileDown, Printer, ShieldCheck, XCircle, Zap } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileDown, Printer, ShieldCheck, XCircle } from "lucide-react";
 import { apiFetch } from "@/core/api/apiClient";
 
 const API_PUBLIC_URL =
@@ -23,8 +23,6 @@ interface VerificacionQrResponse {
   prioridad_adulto_mayor?: boolean;
   sello_hmac: string;
   numero_registro_ente?: string;
-  origen_consulta: string;
-  modo_vista: string;
   emitido_en: string;
 }
 
@@ -35,13 +33,15 @@ export function VerificarQrView({ identificador }: { identificador: string }) {
 
   useEffect(() => {
     let activo = true;
-    apiFetch<VerificacionQrResponse>(`/tramites/verificar/${encodeURIComponent(identificador)}/`)
+    apiFetch<VerificacionQrResponse>(`/tramites/verificar/${encodeURIComponent(identificador)}/`, {
+      credentials: "include",
+    })
       .then((res) => {
         if (activo) setData(res);
       })
       .catch((err) => {
         if (activo) {
-          setError(err instanceof Error ? err.message : "Comprobante QR no encontrado o inválido.");
+          setError(err instanceof Error ? err.message : "Comprobante no encontrado o inválido.");
         }
       })
       .finally(() => {
@@ -87,13 +87,15 @@ export function VerificarQrView({ identificador }: { identificador: string }) {
 
       {cargando ? (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Verificando sello criptográfico HMAC-SHA256...
+          Verificando autenticidad del comprobante...
         </div>
       ) : error || !data ? (
         <div className="rounded-xl border border-rose-200 bg-white p-6 text-center">
           <XCircle className="mx-auto h-10 w-10 text-rose-600" />
           <h1 className="mt-3 text-lg font-bold text-[#0F294A]">Comprobante No Válido</h1>
-          <p className="mt-1 text-sm text-slate-600">{error || "Token no reconocido."}</p>
+          <p className="mt-1 text-sm text-slate-600">
+            {error || "No encontramos ningún expediente asociado a ese código."}
+          </p>
         </div>
       ) : (
         <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
@@ -117,9 +119,9 @@ export function VerificarQrView({ identificador }: { identificador: string }) {
                   <p className="text-[11px] font-medium text-slate-500">{data.institucion_nombre}</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-1 font-mono text-[10px] font-bold text-emerald-700">
-                <Zap className="h-3 w-3" />
-                {data.origen_consulta}
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Vigente
               </span>
             </div>
 
@@ -134,14 +136,19 @@ export function VerificarQrView({ identificador }: { identificador: string }) {
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-slate-500">Estado Actual</dt>
-                <dd className="rounded bg-blue-50 px-2 py-0.5 text-xs font-bold text-[#1D4ED8]">
+                <dd className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-[#1D4ED8]">
                   {data.estado_nombre}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-slate-500">Titular</dt>
-                <dd className="font-semibold text-[#0F294A]">
+                <dd className="text-right font-semibold text-[#0F294A]">
                   {data.titular_completo || data.titular_enmascarado}
+                  {data.documento_titular && (
+                    <span className="ml-1.5 font-mono text-xs font-normal text-slate-500">
+                      ({data.documento_titular})
+                    </span>
+                  )}
                 </dd>
               </div>
               {data.prioridad_adulto_mayor && (
@@ -151,7 +158,7 @@ export function VerificarQrView({ identificador }: { identificador: string }) {
               )}
               {data.numero_registro_ente && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">Registro Ente Federado</dt>
+                  <dt className="text-slate-500">Registro Institucional</dt>
                   <dd className="font-mono text-xs font-bold text-emerald-700">{data.numero_registro_ente}</dd>
                 </div>
               )}
@@ -160,9 +167,11 @@ export function VerificarQrView({ identificador }: { identificador: string }) {
             <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                Sello Criptográfico HMAC-SHA256
+                Código de respaldo institucional
               </div>
-              <p className="mt-1 break-all font-mono text-[10px] text-slate-500">{data.sello_hmac}</p>
+              <p className="mt-1 break-all font-mono text-[10px] text-slate-500">
+                {data.sello_hmac.slice(0, 32).toUpperCase()}
+              </p>
             </div>
           </div>
         </article>

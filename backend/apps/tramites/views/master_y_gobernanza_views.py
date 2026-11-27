@@ -81,11 +81,18 @@ def post_diagnosticar_recuperacion(request: Request) -> Response:
 @permission_classes([AllowAny])
 def get_verificar_qr_polimorfico(request: Request, token: str) -> Response:
     es_func = False
+    perfil_id = None
     if getattr(request.user, "is_authenticated", False):
         perfil = obtener_perfil_por_user(request.user)
-        if perfil and AsignacionFuncionario.objects.filter(perfil=perfil, activo=True).exists():
-            es_func = True
-    data = consultar_qr_polimorfico(token, es_funcionario_del_ente=es_func)
+        if perfil:
+            perfil_id = perfil.id
+            if AsignacionFuncionario.objects.filter(perfil=perfil, activo=True).exists():
+                es_func = True
+    data = consultar_qr_polimorfico(
+        token,
+        es_funcionario_del_ente=es_func,
+        perfil_solicitante_id=perfil_id,
+    )
     if not data:
         return Response({"valido": False, "detail": "Código QR no encontrado o inválido."}, status=status.HTTP_404_NOT_FOUND)
     return Response(data)

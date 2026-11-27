@@ -47,12 +47,17 @@ def invalidar_cache_qr(verification_token: str) -> None:
     cache.delete(f"qr:{verification_token}")
 
 
-def consultar_qr_polimorfico(verification_token: str, es_funcionario_del_ente: bool = False) -> dict | None:
-    """Consulta en <50ms vía Redis para vista pública; expande detalles si escanea funcionario autorizado."""
-    cache_key = f"qr:{verification_token}"
+def consultar_qr_polimorfico(
+    verification_token: str,
+    es_funcionario_del_ente: bool = False,
+    perfil_solicitante_id: int | None = None,
+) -> dict | None:
+    """Consulta en <50ms vía Redis para vista anónima; muestra titular real al propio titular o funcionario."""
+    token_limpio = (verification_token or "").strip()
+    cache_key = f"qr:{token_limpio}"
     cached = cache.get(cache_key)
 
-    if cached and not es_funcionario_del_ente:
+    if cached and not es_funcionario_del_ente and not perfil_solicitante_id:
         return {**cached, "origen_consulta": "REDIS_EDGE", "modo_vista": "PUBLICO"}
 
     solicitud = (
@@ -61,7 +66,7 @@ def consultar_qr_polimorfico(verification_token: str, es_funcionario_del_ente: b
             "estado_actual",
             "solicitante_perfil__tipo_documento",
         )
-        .filter(qr_token_hash=verification_token)
+        .filter(qr_token_hash=token_limpio)
         .first()
     )
     if not solicitud:
@@ -71,7 +76,7 @@ def consultar_qr_polimorfico(verification_token: str, es_funcionario_del_ente: b
                 "estado_actual",
                 "solicitante_perfil__tipo_documento",
             )
-            .filter(codigo_expediente__iexact=verification_token)
+            .filter(codigo_expediente__iexact=token_limpio)
             .first()
         )
     if not solicitud:
@@ -81,7 +86,7 @@ def consultar_qr_polimorfico(verification_token: str, es_funcionario_del_ente: b
                 "solicitud__estado_actual",
                 "solicitud__solicitante_perfil__tipo_documento",
             )
-            .filter(verification_token=verification_token, vigente=True)
+            .filter(verification_token=token_limpio, vigente=True)
             .first()
         )
         solicitud = cert.solicitud if cert else None
@@ -90,7 +95,11 @@ def consultar_qr_polimorfico(verification_token: str, es_funcionario_del_ente: b
         return None
 
     payload = cachear_qr_en_redis(solicitud)
-    if es_funcionario_del_ente:
+    es_titular_dueno = bool(
+        perfil_solicitante_id and solicitud.solicitante_perfil_id == perfil_solicitante_id
+    )
+
+    if es_funcionario_del_ente or es_titular_dueno:
         documentos_hashes = list(
             solicitud.documentos.values(
                 "documento_uuid", "requisito__nombre", "estado__codigo", "sha256_hash", "version_actual"
@@ -101,7 +110,7 @@ def consultar_qr_polimorfico(verification_token: str, es_funcionario_del_ente: b
         return {
             **payload,
             "origen_consulta": "POSTGRES_VERIFIED",
-            "modo_vista": "FUNCIONARIO_TAQUILLA",
+            "modo_vista": "FUNCIONARIO_TAQUILLA" if es_funcionario_del_ente else "TITULAR",
             "titular_completo": solicitud.solicitante_perfil.nombre_mostrar,
             "documento_titular": solicitud.solicitante_perfil.documento_formateado,
             "documentos": documentos_hashes,

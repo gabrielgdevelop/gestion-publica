@@ -64,15 +64,15 @@ def generar_comprobante_pdf_bytes(
     c.setFillColor(colors.white)
     c.drawString(0.65 * inch, height - 72, "COMPROBANTE OFICIAL DE EXPEDIENTE DIGITAL")
 
-    # Badge de expediente en esquina derecha del header
+    # Badge de expediente en esquina derecha del header (ancho suficiente para códigos TVE largos)
     c.setFillColor(colors.HexColor("#1E3A5F"))
-    c.roundRect(width - 2.7 * inch, height - 76, 2.05 * inch, 44, 6, stroke=0, fill=1)
+    c.roundRect(width - 3.05 * inch, height - 76, 2.45 * inch, 44, 6, stroke=0, fill=1)
     c.setFillColor(colors.HexColor("#93C5FD"))
     c.setFont("Helvetica-Bold", 7)
-    c.drawString(width - 2.55 * inch, height - 46, "CÓDIGO DE EXPEDIENTE")
+    c.drawString(width - 2.93 * inch, height - 46, "CÓDIGO DE EXPEDIENTE")
     c.setFillColor(colors.white)
-    c.setFont("Courier-Bold", 9.5)
-    c.drawString(width - 2.55 * inch, height - 62, _truncar(solicitud.codigo_expediente, 24))
+    c.setFont("Courier-Bold", 8.2)
+    c.drawString(width - 2.93 * inch, height - 62, _truncar(solicitud.codigo_expediente, 34))
 
     # 3. Bloque principal de datos + QR real a la derecha
     y = height - 122
@@ -96,13 +96,13 @@ def generar_comprobante_pdf_bytes(
         doc_str = f"{perfil.tipo_documento.codigo}-****{str(perfil.numero_documento)[-3:]}"
 
     campos = [
-        ("Institución emisora:", f"{solicitud.tipo_tramite.institucion.siglas} · {solicitud.tipo_tramite.institucion.nombre}"),
+        ("Institución emisora:", solicitud.tipo_tramite.institucion.nombre),
         ("Trámite:", solicitud.tipo_tramite.titulo),
-        ("Versión de reglas:", solicitud.version_tramite),
-        ("Estado actual:", f"{solicitud.estado_actual.nombre} ({solicitud.estado_actual.codigo})"),
+        ("Versión del trámite:", solicitud.version_tramite),
+        ("Estado actual:", solicitud.estado_actual.nombre),
         ("Titular:", titular_str),
         ("Documento de identidad:", doc_str),
-        ("Fecha de inicio:", solicitud.creado_en.strftime("%d/%m/%Y %H:%M UTC")),
+        ("Fecha de inicio:", solicitud.creado_en.strftime("%d/%m/%Y %H:%M")),
     ]
     if solicitud.numero_registro_ente:
         campos.append(("Registro ente federado:", solicitud.numero_registro_ente))
@@ -201,7 +201,7 @@ def generar_comprobante_pdf_bytes(
             c.drawString(3.85 * inch, y, _truncar(doc.estado.nombre, 24))
             c.setFillColor(colors.HexColor("#475569"))
             c.setFont("Courier", 7.5)
-            huella = (doc.sha256_hash[:22] + "…") if doc.sha256_hash else "INTEROP / SIN ARCHIVO"
+            huella = (doc.sha256_hash[:22] + "…") if doc.sha256_hash else "Validado con ente emisor"
             c.drawString(5.45 * inch, y, huella)
             c.setStrokeColor(colors.HexColor("#F1F5F9"))
             c.line(0.65 * inch, y - 5, width - 0.65 * inch, y - 5)
