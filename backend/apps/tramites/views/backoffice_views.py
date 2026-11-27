@@ -25,7 +25,10 @@ from apps.tramites.serializers.expediente_serializers import (
     TransicionEstadoBackofficeSerializer,
 )
 from apps.tramites.serializers.tramite_serializers import TramiteDetalleSerializer
-from apps.tramites.services.citas import agendar_cita_taquilla
+from apps.tramites.services.citas import (
+    agendar_cita_taquilla,
+    resolver_autorizacion_superior_cita,
+)
 from apps.tramites.services.revision_backoffice import (
     _verificar_alcance_institucional,
     cambiar_estado_expediente_backoffice,
@@ -158,6 +161,52 @@ def post_backoffice_agendar_cita(request: Request, solicitud_id: str) -> Respons
             "sede_id": str(data["sede_id"]),
             "fecha": data["fecha"].isoformat(),
             "bloque_horario": data["bloque_horario"],
+        },
+    )
+    return Response(SolicitudTramiteSerializer(solicitud_refrescada).data)
+
+
+@api_view(["POST"])
+@permission_classes([EsFuncionarioActivo])
+def post_backoffice_autorizar_cita_superior(request: Request, solicitud_id: str) -> Response:
+    """Superior (Jefe de Sede / Presidente) autoriza o corrige una cita propuesta > 1 año."""
+    from datetime import date as date_cls
+
+    solicitud = obtener_solicitud_por_id(solicitud_id)
+    superior_perfil = _verificar_alcance_institucional(
+        request.user, solicitud.tipo_tramite.institucion
+    )
+
+    aprobar = bool(request.data.get("aprobar", False))
+    nueva_fecha_raw = str(request.data.get("nueva_fecha") or "").strip()
+    nueva_fecha = None
+    if nueva_fecha_raw:
+        try:
+            nueva_fecha = date_cls.fromisoformat(nueva_fecha_raw)
+        except ValueError:
+            return Response(
+                {"detail": "Formato de nueva_fecha inválido (usa YYYY-MM-DD)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    cita = resolver_autorizacion_superior_cita(
+        solicitud=solicitud,
+        superior_perfil=superior_perfil,
+        aprobar=aprobar,
+        nueva_fecha=nueva_fecha,
+        nuevo_bloque_horario=str(request.data.get("nuevo_bloque_horario") or "").strip(),
+        observacion=str(request.data.get("observacion") or "").strip(),
+    )
+    solicitud_refrescada = obtener_solicitud_por_id(str(solicitud.id))
+    registrar_auditoria(
+        request,
+        "BACKOFFICE_CITA_SUPERIOR_RESUELTA",
+        "SolicitudTramite",
+        entidad_id=solicitud_refrescada.id,
+        detalle={
+            "expediente": solicitud_refrescada.codigo_expediente,
+            "aprobar": aprobar,
+            "fecha_final": cita.fecha.isoformat(),
         },
     )
     return Response(SolicitudTramiteSerializer(solicitud_refrescada).data)

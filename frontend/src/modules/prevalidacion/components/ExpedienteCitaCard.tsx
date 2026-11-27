@@ -21,6 +21,10 @@ const ETIQUETA_ESTADO_CITA: Record<string, { texto: string; clase: string }> = {
   REPROGRAMADA: { texto: "Reprogramada", clase: "bg-amber-50 text-amber-800" },
   ATENDIDA: { texto: "Atendida en taquilla", clase: "bg-emerald-50 text-emerald-700" },
   NO_ASISTIO: { texto: "Inasistencia registrada", clase: "bg-rose-50 text-rose-700" },
+  PENDIENTE_SUPERIOR: {
+    texto: "En validación institucional",
+    clase: "bg-amber-50 text-amber-800",
+  },
 };
 
 export function ExpedienteCitaCard({ solicitud }: ExpedienteCitaCardProps) {
@@ -34,6 +38,26 @@ export function ExpedienteCitaCard({ solicitud }: ExpedienteCitaCardProps) {
     "RECHAZADA",
     "RECHAZADO",
   ].includes(cod);
+
+  if (cita?.estado_cita === "PENDIENTE_SUPERIOR") {
+    return (
+      <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 shadow-xs">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+            <Info className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-amber-950">
+              Cita en revisión por supervisión de {solicitud.institucion}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-amber-900">
+              Tu fecha de atención presencial está siendo evaluada por un superior de la institución para garantizar un plazo adecuado. Apenas se apruebe o ajuste la fecha definitiva, aparecerá aquí y recibirás un correo con el día, fecha, hora y sede.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (!cita) {
     return (

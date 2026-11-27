@@ -200,8 +200,10 @@ export function BackofficeView() {
                 onCambiarEstado={s.handleCambiarEstado}
                 onRevisarDoc={s.handleRevisarDoc}
                 onVerificarPago={s.handleVerificarPago}
+                esSuperior={s.esSuperior}
                 sedesCita={s.sedesCita}
                 onAgendarCita={s.handleAgendarCitaBackoffice}
+                onAutorizarCitaSuperior={s.handleAutorizarCitaSuperior}
                 onAutogestionCompletada={s.recargarExpedienteActivo}
                 onVolverBandeja={() => s.setActivaId(null)}
                 onError={s.setError}

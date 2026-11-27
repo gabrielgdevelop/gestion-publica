@@ -52,8 +52,15 @@ export interface CitaTaquilla {
   sede: SedeInstitucion;
   fecha: string;
   bloque_horario: string;
-  estado_cita: "PROGRAMADA" | "ATENDIDA" | "NO_ASISTIO" | "REPROGRAMADA";
+  estado_cita:
+    | "PROGRAMADA"
+    | "ATENDIDA"
+    | "NO_ASISTIO"
+    | "REPROGRAMADA"
+    | "PENDIENTE_SUPERIOR";
   atendido_por: string | null;
+  requiere_autorizacion_superior?: boolean;
+  motivo_plazo_largo?: string;
   creado_en: string;
 }
 

@@ -24,6 +24,7 @@ PLANTILLAS_ASUNTO = {
     "documento_rechazado": "Subsanación requerida en {codigo} · TrámitesVE",
     "expediente_aprobado": "Tu trámite está listo · {codigo} · TrámitesVE",
     "alerta_reintentos_pago": "[ALERTA AUDITORÍA] Bloqueo por reintentos de pago · {codigo}",
+    "alerta_cita_mayor_un_anio": "[AUTORIZACIÓN SUPERIOR] Cita propuesta > 1 año · {codigo}",
     "alerta_autogestion_presidencial": "[ALERTA EJECUTIVA] Autogestión presidencial auditada · {codigo}",
     "vencimiento_documento_boveda": "Aviso de vencimiento de documento en tu Bóveda · TrámitesVE",
 }

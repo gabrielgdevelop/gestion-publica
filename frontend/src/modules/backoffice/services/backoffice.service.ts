@@ -158,3 +158,21 @@ export function agendarCitaBackoffice(
     }
   );
 }
+
+export function autorizarCitaSuperiorBackoffice(
+  solicitudId: string,
+  payload: {
+    aprobar: boolean;
+    nueva_fecha?: string;
+    nuevo_bloque_horario?: string;
+    observacion?: string;
+  }
+): Promise<SolicitudTramite> {
+  return apiAuthFetch<SolicitudTramite>(
+    `/tramites/backoffice/solicitudes/${solicitudId}/cita/autorizar/`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}

@@ -13,6 +13,7 @@ import type { SedeInstitucion } from "@/modules/motor-reglas/types/reglas.types"
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
 import {
   agendarCitaBackoffice,
+  autorizarCitaSuperiorBackoffice,
   cambiarEstadoExpedienteBackoffice,
   listarSolicitudesBackoffice,
   listarTiposEntidad,
@@ -63,6 +64,12 @@ export function useBackofficeState() {
     usuario?.asignaciones?.some((a) => a.rol.solo_lectura_auditoria || a.rol.es_ministro_master)
   );
   const esMaster = Boolean(usuario?.asignaciones?.some((a) => a.rol.es_ministro_master));
+  const esSuperior = Boolean(
+    esAdminGlobal ||
+      usuario?.asignaciones?.some((a) =>
+        ["JEFE_SEDE_DIRECTOR", "PRESIDENTE_INSTITUCION", "ADMIN_GLOBAL"].includes(a.rol.codigo)
+      )
+  );
 
   const cargarBandeja = async () => {
     setCargando(true);
@@ -208,11 +215,42 @@ export function useBackofficeState() {
     try {
       const updated = await agendarCitaBackoffice(activa.id, payload);
       setSolicitudes((prev) => prev.map((s) => (s.id === activa.id ? updated : s)));
-      setMensajeExito(
-        `Cita asignada y notificada al ciudadano (${payload.fecha} · ${payload.bloque_horario}).`
-      );
+      if (updated.cita_taquilla?.estado_cita === "PENDIENTE_SUPERIOR") {
+        setMensajeExito(
+          "La fecha propuesta supera 1 año: fue enviada a revisión de tu superior antes de notificarse al ciudadano."
+        );
+      } else {
+        setMensajeExito(
+          `Cita asignada y notificada al ciudadano (${payload.fecha} · ${payload.bloque_horario}).`
+        );
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "No se pudo asignar la cita presencial.");
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
+  const handleAutorizarCitaSuperior = async (payload: {
+    aprobar: boolean;
+    nueva_fecha?: string;
+    nuevo_bloque_horario?: string;
+    observacion?: string;
+  }) => {
+    if (!activa) return;
+    setError(null);
+    setMensajeExito(null);
+    setProcesandoId("AUTORIZAR_CITA_SUPERIOR");
+    try {
+      const updated = await autorizarCitaSuperiorBackoffice(activa.id, payload);
+      setSolicitudes((prev) => prev.map((s) => (s.id === activa.id ? updated : s)));
+      setMensajeExito(
+        payload.aprobar
+          ? "Cita mayor a 1 año autorizada y notificada al ciudadano."
+          : `Fecha corregida al ${updated.cita_taquilla?.fecha || payload.nueva_fecha} y notificada al ciudadano.`
+      );
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo resolver la autorización de la cita.");
     } finally {
       setProcesandoId(null);
     }
@@ -277,6 +315,7 @@ export function useBackofficeState() {
     puedeAutogestionEjecutiva,
     esInspector,
     esMaster,
+    esSuperior,
     tramitesEditables,
     sedesCita,
     cargarBandeja,
@@ -284,6 +323,7 @@ export function useBackofficeState() {
     handleCambiarEstado,
     handleVerificarPago,
     handleAgendarCitaBackoffice,
+    handleAutorizarCitaSuperior,
     recargarTramites,
     recargarExpedienteActivo,
   };

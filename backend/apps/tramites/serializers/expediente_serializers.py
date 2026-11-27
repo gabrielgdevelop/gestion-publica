@@ -86,6 +86,8 @@ class CitaTaquillaSerializer(serializers.ModelSerializer):
     estado_cita = serializers.CharField(source="estado_cita.codigo", read_only=True)
     bloque_horario = serializers.CharField(source="bloque_horario.etiqueta", read_only=True)
     atendido_por = serializers.SerializerMethodField()
+    requiere_autorizacion_superior = serializers.SerializerMethodField()
+    motivo_plazo_largo = serializers.SerializerMethodField()
 
     class Meta:
         model = CitaTaquilla
@@ -96,11 +98,26 @@ class CitaTaquillaSerializer(serializers.ModelSerializer):
             "bloque_horario",
             "estado_cita",
             "atendido_por",
+            "requiere_autorizacion_superior",
+            "motivo_plazo_largo",
             "creado_en",
         ]
 
     def get_atendido_por(self, obj: CitaTaquilla) -> str | None:
         return obj.atendido_por_perfil.nombre_mostrar if obj.atendido_por_perfil else None
+
+    def get_requiere_autorizacion_superior(self, obj: CitaTaquilla) -> bool:
+        return obj.estado_cita.codigo == "PENDIENTE_SUPERIOR"
+
+    def get_motivo_plazo_largo(self, obj: CitaTaquilla) -> str:
+        if obj.estado_cita.codigo != "PENDIENTE_SUPERIOR":
+            return ""
+        hist = (
+            obj.solicitud.historial_estados.filter(observacion__icontains="superior")
+            .order_by("-creado_en")
+            .first()
+        )
+        return hist.observacion if hist else ""
 
 
 class VerificacionRegistroSerializer(serializers.ModelSerializer):
@@ -254,8 +271,10 @@ class AgendarCitaSerializer(serializers.Serializer):
         from datetime import date
         if value < date.today():
             raise serializers.ValidationError("La fecha de la cita no puede ser anterior a hoy.")
-        if value.year > 2027:
-            raise serializers.ValidationError("Ingresa una fecha válida de 4 dígitos (hasta 2027).")
+        if value.year > date.today().year + 5:
+            raise serializers.ValidationError(
+                f"Ingresa una fecha válida de 4 dígitos (hasta {date.today().year + 5})."
+            )
         return value
 
 

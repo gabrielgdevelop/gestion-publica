@@ -39,11 +39,18 @@ interface BackofficeExpedienteDetalleProps {
   onCambiarEstado: (estadoCodigo: string) => void;
   onRevisarDoc: (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => void;
   onVerificarPago?: (codigoOrden: string, aprobar: boolean, observacion?: string) => void;
+  esSuperior?: boolean;
   sedesCita?: SedeInstitucion[];
   onAgendarCita?: (payload: {
     sede_id: string;
     fecha: string;
     bloque_horario: string;
+    observacion?: string;
+  }) => void;
+  onAutorizarCitaSuperior?: (payload: {
+    aprobar: boolean;
+    nueva_fecha?: string;
+    nuevo_bloque_horario?: string;
     observacion?: string;
   }) => void;
   onAutogestionCompletada?: (mensaje: string) => void;
@@ -96,8 +103,10 @@ export function BackofficeExpedienteDetalle({
   onCambiarEstado,
   onRevisarDoc,
   onVerificarPago,
+  esSuperior = false,
   sedesCita = [],
   onAgendarCita,
+  onAutorizarCitaSuperior,
   onAutogestionCompletada,
   onVolverBandeja,
   onError,
@@ -111,6 +120,10 @@ export function BackofficeExpedienteDetalle({
   const [bloqueCita, setBloqueCita] = useState(BLOQUES_HORARIOS[1]);
   const [notaCita, setNotaCita] = useState("");
   const [editandoReprogramar, setEditandoReprogramar] = useState(false);
+  const [fechaCorregidaSup, setFechaCorregidaSup] = useState("");
+  const [bloqueCorregidoSup, setBloqueCorregidoSup] = useState(BLOQUES_HORARIOS[1]);
+  const [notaSuperior, setNotaSuperior] = useState("");
+  const [modoCorregirSup, setModoCorregirSup] = useState(false);
 
   useEffect(() => {
     if (sedesCita.length > 0 && !sedeCitaId) {
@@ -524,7 +537,124 @@ export function BackofficeExpedienteDetalle({
               <h3 className="text-sm font-bold text-[#0F294A]">{tituloPasoActual}</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{guiaPasoTexto}</p>
 
-              {solicitud.cita_taquilla && (
+              {solicitud.cita_taquilla?.estado_cita === "PENDIENTE_SUPERIOR" ? (
+                <div className="mt-3 space-y-3 rounded-xl border border-amber-300 bg-amber-50/80 p-3.5 text-xs text-amber-950">
+                  <div>
+                    <p className="font-bold">Cita mayor a 1 año pendiente de autorización superior</p>
+                    <p className="mt-1 text-[11px] text-amber-900">
+                      Propuesta: <strong>{solicitud.cita_taquilla.fecha}</strong> (
+                      {solicitud.cita_taquilla.bloque_horario}) en{" "}
+                      <strong>{solicitud.cita_taquilla.sede.nombre}</strong>.
+                    </p>
+                    {solicitud.cita_taquilla.motivo_plazo_largo && (
+                      <p className="mt-1 rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] text-slate-700">
+                        {solicitud.cita_taquilla.motivo_plazo_largo}
+                      </p>
+                    )}
+                  </div>
+
+                  {esSuperior && onAutorizarCitaSuperior ? (
+                    <div className="space-y-2.5 border-t border-amber-200 pt-2.5">
+                      <input
+                        type="text"
+                        value={notaSuperior}
+                        onChange={(e) => setNotaSuperior(e.target.value)}
+                        placeholder="Observación de supervisión (opcional)..."
+                        className="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                      />
+
+                      {!modoCorregirSup ? (
+                        <div className="flex flex-col gap-2">
+                          <button
+                            type="button"
+                            disabled={procesandoId === "AUTORIZAR_CITA_SUPERIOR"}
+                            onClick={() => {
+                              onAutorizarCitaSuperior({
+                                aprobar: true,
+                                observacion: notaSuperior.trim(),
+                              });
+                              setNotaSuperior("");
+                            }}
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                          >
+                            {procesandoId === "AUTORIZAR_CITA_SUPERIOR" && (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            )}
+                            Autorizar fecha propuesta y notificar al ciudadano
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setModoCorregirSup(true)}
+                            className="inline-flex w-full items-center justify-center rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100/60"
+                          >
+                            Rechazar plazo y asignar nueva fecha
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-2 rounded-lg border border-amber-200 bg-white p-2.5">
+                          <p className="text-[11px] font-bold text-[#0F294A]">
+                            Modificar fecha asignada al ciudadano (máx. 1 año)
+                          </p>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <input
+                              type="date"
+                              required
+                              min={new Date().toISOString().split("T")[0]}
+                              max={
+                                new Date(Date.now() + 365 * 86400 * 1000)
+                                  .toISOString()
+                                  .split("T")[0]
+                              }
+                              value={fechaCorregidaSup}
+                              onChange={(e) => setFechaCorregidaSup(e.target.value)}
+                              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                            />
+                            <CustomSelect
+                              ariaLabel="Nuevo bloque horario"
+                              value={bloqueCorregidoSup}
+                              onChange={setBloqueCorregidoSup}
+                              placeholder="Horario"
+                              options={BLOQUES_HORARIOS.map((b) => ({ value: b, label: b }))}
+                            />
+                          </div>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              disabled={
+                                procesandoId === "AUTORIZAR_CITA_SUPERIOR" || !fechaCorregidaSup
+                              }
+                              onClick={() => {
+                                onAutorizarCitaSuperior({
+                                  aprobar: false,
+                                  nueva_fecha: fechaCorregidaSup,
+                                  nuevo_bloque_horario: bloqueCorregidoSup,
+                                  observacion: notaSuperior.trim(),
+                                });
+                                setModoCorregirSup(false);
+                                setNotaSuperior("");
+                              }}
+                              className="flex-1 rounded-lg bg-[#0F294A] px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                            >
+                              Guardar fecha corregida
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setModoCorregirSup(false)}
+                              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] font-medium text-amber-800">
+                      Esperando evaluación del Jefe de Sede / Director o Presidente para confirmar o corregir esta fecha.
+                    </p>
+                  )}
+                </div>
+              ) : solicitud.cita_taquilla ? (
                 <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-3 text-xs text-[#0F294A]">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-bold">Cita presencial asignada al ciudadano</p>
@@ -543,12 +673,13 @@ export function BackofficeExpedienteDetalle({
                     {solicitud.cita_taquilla.bloque_horario})
                   </p>
                 </div>
-              )}
+              ) : null}
 
               {/* Asignación de cita presencial por el funcionario (flujo core en Paso 2) */}
               {!es100Digital &&
                 onAgendarCita &&
                 sedesCita.length > 0 &&
+                solicitud.cita_taquilla?.estado_cita !== "PENDIENTE_SUPERIOR" &&
                 (codEstado === "PREVALIDADA_QR" ||
                   codEstado === "PREVALIDADO_QR" ||
                   (codEstado === "CITA_AGENDADA" && editandoReprogramar)) && (
@@ -591,7 +722,7 @@ export function BackofficeExpedienteDetalle({
                         type="date"
                         required
                         min={new Date().toISOString().split("T")[0]}
-                        max="2027-12-31"
+                        max="2031-12-31"
                         value={fechaCita}
                         onChange={(e) => setFechaCita(e.target.value)}
                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
@@ -605,11 +736,19 @@ export function BackofficeExpedienteDetalle({
                       />
                     </div>
 
+                    {fechaCita &&
+                      !esSuperior &&
+                      new Date(fechaCita).getTime() > Date.now() + 365 * 86400 * 1000 && (
+                        <p className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-900">
+                          Esta fecha supera 1 año: debes indicar el motivo abajo y será examinada por tu superior antes de ejecutarse.
+                        </p>
+                      )}
+
                     <input
                       type="text"
                       value={notaCita}
                       onChange={(e) => setNotaCita(e.target.value)}
-                      placeholder="Instrucciones para la cita (ej. traer originales)..."
+                      placeholder="Instrucciones o motivo (obligatorio si la fecha supera 1 año)..."
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
                     />
 
