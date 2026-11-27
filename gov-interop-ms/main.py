@@ -202,11 +202,121 @@ async def registrar_recepcion(
                 (x_idempotency_key, body.expediente_codigo, numero_registro, json.dumps(body.payload)),
             )
             inserted = cur.fetchone()
+
+            # Sincronización real hacia la tabla maestra del ente federado cuando un documento/trámite es aprobado al 100%
+            doc_ciudadano = str(body.payload.get("documento") or "").strip().upper()
+            tipo_recaudo = str(body.payload.get("tipo_recaudo") or "").strip().upper()
+            tramite_slug = str(body.payload.get("tramite_slug") or "").strip().lower()
+            registro_maestro_actualizado = False
+
+            if doc_ciudadano:
+                nombres = str(body.payload.get("nombres") or "Ciudadano").strip()[:120] or "Ciudadano"
+                apellidos = str(body.payload.get("apellidos") or "Verificado").strip()[:120] or "Verificado"
+                fecha_nac = str(body.payload.get("fecha_nacimiento") or "1990-01-01")[:10]
+                sexo = str(body.payload.get("sexo") or "M").strip().upper()
+                if sexo not in ("M", "F"):
+                    sexo = "M"
+
+                if schema == "saime":
+                    es_pas = "PASAPORTE" in tipo_recaudo or "pasaporte" in tramite_slug
+                    cur.execute(
+                        """
+                        INSERT INTO saime.ciudadanos (documento, nombres, apellidos, fecha_nacimiento, sexo, cedula_vigente, pasaporte_activo, actualizado_en)
+                        VALUES (%s, %s, %s, %s::date, %s, TRUE, %s, NOW())
+                        ON CONFLICT (documento) DO UPDATE SET
+                            cedula_vigente = TRUE,
+                            pasaporte_activo = CASE WHEN EXCLUDED.pasaporte_activo THEN TRUE ELSE saime.ciudadanos.pasaporte_activo END,
+                            actualizado_en = NOW()
+                        """,
+                        (doc_ciudadano, nombres, apellidos, fecha_nac, sexo, es_pas),
+                    )
+                    registro_maestro_actualizado = True
+                elif schema == "saren":
+                    es_partida = "PARTIDA" in tipo_recaudo or "partida" in tramite_slug
+                    es_titulo = "TITULO" in tipo_recaudo or "titulo" in tramite_slug
+                    cur.execute(
+                        """
+                        INSERT INTO saren.registros (documento, partida_nacimiento_registrada, titulo_universitario_protocolizado, actualizado_en)
+                        VALUES (%s, %s, %s, NOW())
+                        ON CONFLICT (documento) DO UPDATE SET
+                            partida_nacimiento_registrada = CASE WHEN EXCLUDED.partida_nacimiento_registrada THEN TRUE ELSE saren.registros.partida_nacimiento_registrada END,
+                            titulo_universitario_protocolizado = CASE WHEN EXCLUDED.titulo_universitario_protocolizado THEN TRUE ELSE saren.registros.titulo_universitario_protocolizado END,
+                            actualizado_en = NOW()
+                        """,
+                        (doc_ciudadano, es_partida, es_titulo),
+                    )
+                    registro_maestro_actualizado = True
+                elif schema == "seniat":
+                    rif_val = str(body.payload.get("rif") or f"{doc_ciudadano}-0").strip().upper()[:20]
+                    razon = f"{apellidos} {nombres}".strip().upper()[:180]
+                    cur.execute(
+                        """
+                        INSERT INTO seniat.contribuyentes (documento, rif, razon_social, activo, solvente_islr, actualizado_en)
+                        VALUES (%s, %s, %s, TRUE, TRUE, NOW())
+                        ON CONFLICT (documento) DO UPDATE SET
+                            activo = TRUE,
+                            solvente_islr = TRUE,
+                            actualizado_en = NOW()
+                        """,
+                        (doc_ciudadano, rif_val, razon),
+                    )
+                    registro_maestro_actualizado = True
+                elif schema == "intt":
+                    cur.execute(
+                        """
+                        INSERT INTO intt.conductores (documento, licencia_grado, licencia_vigente, actualizado_en)
+                        VALUES (%s, '3ER_GRADO', TRUE, NOW())
+                        ON CONFLICT (documento) DO UPDATE SET
+                            licencia_vigente = TRUE,
+                            actualizado_en = NOW()
+                        """,
+                        (doc_ciudadano,),
+                    )
+                    registro_maestro_actualizado = True
+                elif schema == "sunavi_catastro":
+                    cod_cat = f"CAT-VE-{uuid.uuid4().hex[:6].upper()}"
+                    cur.execute(
+                        """
+                        INSERT INTO sunavi_catastro.inmuebles (documento, codigo_catastral, solvencia_derecho_frente, gravamenes_activos, actualizado_en)
+                        VALUES (%s, %s, TRUE, FALSE, NOW())
+                        ON CONFLICT (documento) DO UPDATE SET
+                            solvencia_derecho_frente = TRUE,
+                            actualizado_en = NOW()
+                        """,
+                        (doc_ciudadano, cod_cat),
+                    )
+                    registro_maestro_actualizado = True
+                elif schema == "sapi":
+                    cur.execute(
+                        """
+                        INSERT INTO sapi.titulares (documento, en_tramite, actualizado_en)
+                        VALUES (%s, FALSE, NOW())
+                        ON CONFLICT (documento) DO UPDATE SET
+                            en_tramite = FALSE,
+                            actualizado_en = NOW()
+                        """,
+                        (doc_ciudadano,),
+                    )
+                    registro_maestro_actualizado = True
+                elif schema == "rnc":
+                    cur.execute(
+                        """
+                        INSERT INTO rnc.contratistas (documento, habilitado_contratar, actualizado_en)
+                        VALUES (%s, TRUE, NOW())
+                        ON CONFLICT (documento) DO UPDATE SET
+                            habilitado_contratar = TRUE,
+                            actualizado_en = NOW()
+                        """,
+                        (doc_ciudadano,),
+                    )
+                    registro_maestro_actualizado = True
+
             return {
                 "ok": True,
                 "idempotent_replay": False,
                 "ente": body.ente.upper(),
                 "numero_registro_ente": inserted["numero_registro_ente"],
+                "registro_maestro_actualizado": registro_maestro_actualizado,
                 "recibido_en": inserted["recibido_en"].isoformat(),
             }
 

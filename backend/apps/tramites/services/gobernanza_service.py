@@ -283,6 +283,10 @@ def revisar_documento_atomico(
                         "fecha_vencimiento": doc.fecha_vencimiento_doc,
                     },
                 )
+            # Registrar documento evaluado al 100% en base de datos del ente federado vía Outbox
+            from apps.tramites.services.revision_backoffice import sincronizar_documento_aprobado_con_ente
+
+            sincronizar_documento_aprobado_con_ente(doc, actor_perfil)
         else:
             doc.estado = EstadoDocumento.objects.get(codigo="RECHAZADO")
             doc.inmutable = False
