@@ -61,8 +61,8 @@ export function useBackofficeState() {
         tipo_entidad: filtroTipoEntidad || undefined,
       });
       setSolicitudes(lista);
-      if (lista.length > 0 && (!activaId || !lista.some((s) => s.id === activaId))) {
-        setActivaId(lista[0].id);
+      if (activaId && !lista.some((s) => s.id === activaId)) {
+        setActivaId(null);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error cargando la bandeja institucional.");
@@ -92,7 +92,7 @@ export function useBackofficeState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usuario?.uuid, filtroEstado, filtroTipoEntidad]);
 
-  const activa = solicitudes.find((s) => s.id === activaId) || solicitudes[0] || null;
+  const activa = activaId ? solicitudes.find((s) => s.id === activaId) || null : null;
 
   const handleRevisarDoc = async (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => {
     if (!activa) return;

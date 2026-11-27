@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import {
+  ArrowLeft,
   CalendarCheck2,
   CheckCircle2,
+  ClipboardCheck,
   Globe,
   History,
   KeyRound,
@@ -27,6 +29,7 @@ interface BackofficeExpedienteDetalleProps {
   onCambiarEstado: (estadoCodigo: string) => void;
   onRevisarDoc: (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => void;
   onAutogestionCompletada?: (mensaje: string) => void;
+  onVolverBandeja: () => void;
   onError: (mensaje: string) => void;
 }
 
@@ -75,9 +78,11 @@ export function BackofficeExpedienteDetalle({
   onCambiarEstado,
   onRevisarDoc,
   onAutogestionCompletada,
+  onVolverBandeja,
   onError,
 }: BackofficeExpedienteDetalleProps) {
   const [mostrarOtpModal, setMostrarOtpModal] = useState(false);
+  const [vistaInterna, setVistaInterna] = useState<"atender" | "historial">("atender");
 
   const codEstado = solicitud.estado_actual.codigo;
   const pasoActual = obtenerPasoActual(codEstado);
@@ -87,7 +92,6 @@ export function BackofficeExpedienteDetalle({
   );
   const yaAprobado = ["APROBADO", "APROBADA"].includes(codEstado);
 
-  // Acciones contextuales según la etapa actual y si el trámite es 100% digital o presencial
   const acciones: { codigo: string; etiqueta: string; tono: string }[] = (() => {
     if (codEstado === "PREVALIDADA_QR" || codEstado === "PREVALIDADO_QR") {
       if (es100Digital) {
@@ -154,24 +158,64 @@ export function BackofficeExpedienteDetalle({
 
   const guiaPasoTexto = (() => {
     if (pasoActual === 1) {
-      return "Paso 1 de 4 · Revisa los recaudos cargados por el ciudadano en la sección inferior. Al aprobar todos, el expediente avanzará automáticamente al Paso 2.";
+      return "Paso 1 de 4 · Revisa los recaudos cargados por el ciudadano. Al aprobar todos, el expediente avanzará automáticamente al Paso 2.";
     }
     if (pasoActual === 2) {
       return es100Digital
-        ? "Paso 2 de 4 · Todos los recaudos están conformes. Como este trámite es 100% digital, puedes emitir la aprobación final y enviarle el aviso de descarga al ciudadano ahora mismo."
-        : "Paso 2 de 4 · Todos los recaudos fueron pre-validados. Revisa si el ciudadano agendó cita y confírmalo en taquilla o emite aprobación indicando horario de retiro.";
+        ? "Paso 2 de 4 · Recaudos conformes. Como este trámite es 100% digital, puedes emitir la aprobación ahora mismo para que el ciudadano descargue su comprobante."
+        : "Paso 2 de 4 · Recaudos pre-validados. Confirma la recepción en taquilla o emite aprobación indicando las instrucciones de retiro.";
     }
     if (pasoActual === 3) {
-      return "Paso 3 de 4 · Expediente en taquilla. Escribe las instrucciones claras de entrega o descarga para el ciudadano (le llegarán por correo y a su panel) y emite la aprobación.";
+      return "Paso 3 de 4 · Expediente en taquilla. Escribe las instrucciones de entrega o descarga para el ciudadano y emite la resolución.";
     }
     if (pasoActual === 3.5) {
-      return "Paso 4 de 4 · Expediente aprobado y ciudadano notificado. Cuando se confirme la entrega o emisión definitiva, haz clic en finalizar para cerrar el expediente.";
+      return "Paso 4 de 4 · Expediente aprobado y ciudadano notificado. Cuando se complete la entrega definitiva, finaliza el expediente.";
     }
-    return "Expediente finalizado. Todas las actuaciones quedaron selladas en el historial institucional.";
+    return "Expediente cerrado. Todas las actuaciones quedaron registradas en el historial.";
   })();
 
   return (
-    <div className="space-y-5 lg:col-span-8">
+    <div className="space-y-5">
+      {/* Barra superior de retorno + separación limpia entre Atención e Historial */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onVolverBandeja}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Volver a la bandeja de solicitudes
+        </button>
+
+        <div className="inline-flex rounded-xl bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => setVistaInterna("atender")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              vistaInterna === "atender"
+                ? "bg-white text-[#0F294A] shadow-xs"
+                : "text-slate-600 hover:text-[#0F294A]"
+            }`}
+          >
+            <ClipboardCheck className="h-3.5 w-3.5" />
+            Atender solicitud
+          </button>
+          <button
+            type="button"
+            onClick={() => setVistaInterna("historial")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              vistaInterna === "historial"
+                ? "bg-white text-[#0F294A] shadow-xs"
+                : "text-slate-600 hover:text-[#0F294A]"
+            }`}
+          >
+            <History className="h-3.5 w-3.5" />
+            Historial ({solicitud.historial_estados.length})
+          </button>
+        </div>
+      </div>
+
+      {/* Ficha resumida del expediente + Stepper */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -258,82 +302,134 @@ export function BackofficeExpedienteDetalle({
             );
           })}
         </ol>
-
-        {/* Guía clara del paso actual */}
-        <div
-          className={`mt-4 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
-            pasoActual >= 4
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : "border-blue-200 bg-blue-50/70 text-[#0F294A]"
-          }`}
-        >
-          <p className="font-semibold">{guiaPasoTexto}</p>
-          {solicitud.cita_taquilla && (
-            <p className="mt-1 text-[11px] text-slate-600">
-              Cita presencial agendada:{" "}
-              <strong>{solicitud.cita_taquilla.sede.nombre}</strong> ·{" "}
-              {solicitud.cita_taquilla.fecha} ({solicitud.cita_taquilla.bloque_horario})
-            </p>
-          )}
-        </div>
-
-        {/* Panel de acción del paso actual */}
-        {acciones.length > 0 && (
-          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-            <label className="flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
-              <Send className="h-3.5 w-3.5 text-[#2563EB]" />
-              Instrucciones / Mensaje para el ciudadano (se envía por correo y aparece en su panel)
-            </label>
-
-            <textarea
-              rows={2}
-              value={notaEstado}
-              onChange={(e) => onNotaEstadoChange(e.target.value)}
-              placeholder={
-                es100Digital
-                  ? "Ej. Tu RIF digital fue aprobado. Descarga tu comprobante oficial PDF con QR desde Mi Panel."
-                  : "Ej. Aprobado. Puedes retirar tu documento el jueves de 8:00 AM a 2:00 PM en sede con tu cédula y QR."
-              }
-              className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
-            />
-            <div className="mt-3 flex flex-wrap gap-2">
-              {acciones.map((accion) => (
-                <button
-                  key={accion.codigo}
-                  type="button"
-                  disabled={procesandoId === accion.codigo}
-                  onClick={() => onCambiarEstado(accion.codigo)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition disabled:opacity-50 ${accion.tono}`}
-                >
-                  {procesandoId === accion.codigo && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  )}
-                  {accion.etiqueta}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {puedeAutogestionEjecutiva && !expedienteCerrado && !yaAprobado && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3">
-            <div className="text-xs text-amber-950">
-              <p className="font-bold">Autogestión Ejecutiva Auditada (Presidente)</p>
-              <p className="mt-0.5 text-[11px] text-amber-800">
-                Requiere OTP al correo institucional y justificación escrita registrada en Inspectoría.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setMostrarOtpModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Autogestión Ejecutiva (OTP)
-            </button>
-          </div>
-        )}
       </div>
+
+      {vistaInterna === "atender" ? (
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Columna izquierda: Revisión documental */}
+          <div className="lg:col-span-7">
+            <BackofficeRevisionDocumentos
+              solicitud={solicitud}
+              puedeAprobarDocs={puedeAprobarDocs}
+              notasDoc={notasDoc}
+              procesandoId={procesandoId}
+              onNotaChange={onNotaDocChange}
+              onRevisarDoc={onRevisarDoc}
+              onError={onError}
+            />
+          </div>
+
+          {/* Columna derecha: Respuesta y decisión institucional */}
+          <div className="space-y-4 lg:col-span-5">
+            <div
+              className={`rounded-2xl border p-5 shadow-xs ${
+                pasoActual >= 4
+                  ? "border-emerald-200 bg-emerald-50/60"
+                  : "border-slate-200 bg-white"
+              }`}
+            >
+              <h3 className="text-sm font-bold text-[#0F294A]">Acción del paso actual</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{guiaPasoTexto}</p>
+
+              {solicitud.cita_taquilla && (
+                <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs text-[#0F294A]">
+                  <p className="font-bold">Cita presencial agendada</p>
+                  <p className="mt-0.5 text-[11px] text-slate-600">
+                    {solicitud.cita_taquilla.sede.nombre} · {solicitud.cita_taquilla.fecha} (
+                    {solicitud.cita_taquilla.bloque_horario})
+                  </p>
+                </div>
+              )}
+
+              {acciones.length > 0 && (
+                <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
+                    <Send className="h-3.5 w-3.5 text-[#2563EB]" />
+                    Instrucciones / Respuesta para el ciudadano
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={notaEstado}
+                    onChange={(e) => onNotaEstadoChange(e.target.value)}
+                    placeholder={
+                      es100Digital
+                        ? "Escribe las indicaciones para el ciudadano (se enviarán por correo y a su panel)..."
+                        : "Indica horario, sede o requisitos de retiro para el ciudadano..."
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  />
+                  <div className="flex flex-col gap-2">
+                    {acciones.map((accion) => (
+                      <button
+                        key={accion.codigo}
+                        type="button"
+                        disabled={procesandoId === accion.codigo}
+                        onClick={() => onCambiarEstado(accion.codigo)}
+                        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition disabled:opacity-50 ${accion.tono}`}
+                      >
+                        {procesandoId === accion.codigo && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        )}
+                        {accion.etiqueta}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {puedeAutogestionEjecutiva && !expedienteCerrado && !yaAprobado && (
+                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5">
+                  <p className="text-xs font-bold text-amber-950">
+                    Autogestión Ejecutiva Auditada (Presidente)
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-amber-800">
+                    Requiere OTP al correo institucional y justificación escrita en Inspectoría.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setMostrarOtpModal(true)}
+                    className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    Autogestión Ejecutiva (OTP)
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Vista separada exclusivamente para Historial y trazabilidad */
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="flex items-center gap-2">
+            <History className="h-4 w-4 text-[#2563EB]" />
+            <h3 className="text-sm font-bold text-[#0F294A]">
+              Historial cronológico del expediente
+            </h3>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Registro completo de cambios de estado, validaciones y actuaciones institucionales.
+          </p>
+          <ol className="mt-4 space-y-2.5 text-xs">
+            {solicitud.historial_estados.map((h) => (
+              <li
+                key={h.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-4 py-3"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <EstadoBadge
+                    codigo={h.estado_nuevo.codigo}
+                    nombre={h.estado_nuevo.nombre}
+                    colorUi={h.estado_nuevo.color_ui}
+                  />
+                  <span className="text-slate-700">{h.observacion}</span>
+                </div>
+                <span className="text-[11px] font-medium text-slate-400">{h.actor_nombre}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       <PresidentialOtpModal
         abierto={mostrarOtpModal}
@@ -343,41 +439,6 @@ export function BackofficeExpedienteDetalle({
         onCerrar={() => setMostrarOtpModal(false)}
         onCompletado={(msg) => onAutogestionCompletada?.(msg)}
       />
-
-      <BackofficeRevisionDocumentos
-        solicitud={solicitud}
-        puedeAprobarDocs={puedeAprobarDocs}
-        notasDoc={notasDoc}
-        procesandoId={procesandoId}
-        onNotaChange={onNotaDocChange}
-        onRevisarDoc={onRevisarDoc}
-        onError={onError}
-      />
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-[#2563EB]" />
-          <h3 className="text-sm font-bold text-[#0F294A]">Historial del expediente</h3>
-        </div>
-        <ol className="mt-3 space-y-2.5 text-xs">
-          {solicitud.historial_estados.map((h) => (
-            <li
-              key={h.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2"
-            >
-              <div>
-                <EstadoBadge
-                  codigo={h.estado_nuevo.codigo}
-                  nombre={h.estado_nuevo.nombre}
-                  colorUi={h.estado_nuevo.color_ui}
-                />
-                <span className="ml-2 text-slate-700">{h.observacion}</span>
-              </div>
-              <span className="text-[11px] text-slate-400">{h.actor_nombre}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
     </div>
   );
 }
