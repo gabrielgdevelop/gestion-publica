@@ -48,8 +48,27 @@ def generar_codigo_expediente_tve(siglas_ente: str, codigo_estado: str = "DC") -
     return candidato
 
 
-def asignar_funcionario_least_busy(solicitud: SolicitudTramite) -> Perfil | None:
-    """Asigna el expediente al funcionario activo del mismo ente con menor carga abierta."""
+def obtener_limite_carga_funcionario(limite_override: int | None = None) -> int:
+    """Devuelve el tope máximo de expedientes abiertos simultáneos (WIP Limit) por funcionario."""
+    if limite_override is not None:
+        return max(1, int(limite_override))
+    return max(1, int(getattr(settings, "MAX_EXPEDIENTES_ABIERTOS_POR_FUNCIONARIO", 35)))
+
+
+def asignar_funcionario_least_busy(
+    solicitud: SolicitudTramite,
+    *,
+    limite_capacidad: int | None = None,
+) -> Perfil | None:
+    """Bounded Least-Busy con WIP Limit y Backpressure.
+
+    - Asigna el expediente al funcionario activo N1/N2 del mismo ente con menor carga abierta
+      estrictamente por debajo del tope (`carga < limite`).
+    - Si TODOS los funcionarios están saturados (`carga >= limite`), aplica Backpressure:
+      deja `funcionario_asignado = None` en la cola institucional de desborde para evitar
+      secuestrar expedientes en bandejas sobrecargadas.
+    """
+    limite = obtener_limite_carga_funcionario(limite_capacidad)
     asignaciones = (
         AsignacionFuncionario.objects.select_related("perfil", "rol")
         .filter(
@@ -60,9 +79,13 @@ def asignar_funcionario_least_busy(solicitud: SolicitudTramite) -> Perfil | None
         .annotate(
             carga=Count(
                 "perfil__expedientes_asignados",
-                filter=~Q(perfil__expedientes_asignados__estado_actual__es_estado_final=True),
+                filter=Q(
+                    perfil__expedientes_asignados__eliminado_en__isnull=True,
+                    perfil__expedientes_asignados__estado_actual__es_estado_final=False,
+                ),
             )
         )
+        .filter(carga__lt=limite)
         .order_by("carga", "id")
     )
     primero = asignaciones.first()
@@ -70,7 +93,72 @@ def asignar_funcionario_least_busy(solicitud: SolicitudTramite) -> Perfil | None
         solicitud.funcionario_asignado = primero.perfil
         solicitud.save(update_fields=["funcionario_asignado", "actualizado_en"])
         return primero.perfil
+
+    # Backpressure: todos en capacidad máxima -> queda en cola institucional sin asignar
+    if solicitud.funcionario_asignado_id is not None:
+        solicitud.funcionario_asignado = None
+        solicitud.save(update_fields=["funcionario_asignado", "actualizado_en"])
     return None
+
+
+def drenar_cola_desborde_institucional(
+    institucion_id: int,
+    funcionario_perfil: Perfil | None = None,
+    *,
+    limite_capacidad: int | None = None,
+) -> SolicitudTramite | None:
+    """Pull automático: al cerrar un expediente y liberar cupo, toma el siguiente de la cola sin asignar.
+
+    Prioriza `prioridad_adulto_mayor=True` y luego orden estricto FIFO (`creado_en ASC`).
+    Usa `SELECT FOR UPDATE SKIP LOCKED` para operar sin condiciones de carrera entre réplicas.
+    """
+    limite = obtener_limite_carga_funcionario(limite_capacidad)
+    with transaction.atomic():
+        destino: Perfil | None = None
+        if funcionario_perfil is not None:
+            asig = (
+                AsignacionFuncionario.objects.filter(
+                    perfil=funcionario_perfil,
+                    institucion_id=institucion_id,
+                    activo=True,
+                    rol__codigo__in=["FUNCIONARIO_N1", "FUNCIONARIO_N2"],
+                )
+                .annotate(
+                    carga=Count(
+                        "perfil__expedientes_asignados",
+                        filter=Q(
+                            perfil__expedientes_asignados__eliminado_en__isnull=True,
+                            perfil__expedientes_asignados__estado_actual__es_estado_final=False,
+                        ),
+                    )
+                )
+                .filter(carga__lt=limite)
+                .first()
+            )
+            if asig:
+                destino = funcionario_perfil
+
+        siguiente = (
+            SolicitudTramite.objects.select_for_update(skip_locked=True)
+            .select_related("tipo_tramite")
+            .filter(
+                tipo_tramite__institucion_id=institucion_id,
+                funcionario_asignado__isnull=True,
+                estado_actual__es_estado_final=False,
+            )
+            .order_by("-prioridad_adulto_mayor", "creado_en", "id")
+            .first()
+        )
+        if not siguiente:
+            return None
+
+        if destino is not None:
+            siguiente.funcionario_asignado = destino
+            siguiente.save(update_fields=["funcionario_asignado", "actualizado_en"])
+            return siguiente
+
+        asignado = asignar_funcionario_least_busy(siguiente, limite_capacidad=limite)
+        return siguiente if asignado else None
 
 
 def obtener_asignacion_institucional(perfil: Perfil, institucion_id: int | None = None) -> AsignacionFuncionario | None:

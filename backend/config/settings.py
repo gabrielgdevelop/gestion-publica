@@ -129,6 +129,10 @@ GOV_INTEROP_HMAC_SECRET = os.getenv(
 )
 GOV_INTEROP_TIMEOUT = float(os.getenv("GOV_INTEROP_TIMEOUT", "4.0"))
 NODE_NAME = os.getenv("NODE_NAME", os.getenv("HOSTNAME", "api-local"))
+# Límite WIP de carga abierta por funcionario (Bounded Least-Busy + Backpressure)
+MAX_EXPEDIENTES_ABIERTOS_POR_FUNCIONARIO = int(
+    os.getenv("MAX_EXPEDIENTES_ABIERTOS_POR_FUNCIONARIO", "35")
+)
 
 # Correo SMTP (por defecto Mailpit en contenedor; console si no se define EMAIL_HOST)
 EMAIL_HOST = os.getenv("EMAIL_HOST", "").strip()

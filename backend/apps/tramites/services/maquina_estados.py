@@ -93,4 +93,13 @@ def transicionar_estado_solicitud(
         institucion=institucion,
         observacion=observacion,
     )
+
+    if estado_nuevo.es_estado_final:
+        from apps.tramites.services.gobernanza_service import drenar_cola_desborde_institucional
+
+        drenar_cola_desborde_institucional(
+            solicitud.tipo_tramite.institucion_id,
+            funcionario_perfil=solicitud.funcionario_asignado,
+        )
+
     return solicitud
