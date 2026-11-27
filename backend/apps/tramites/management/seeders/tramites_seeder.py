@@ -169,7 +169,7 @@ def seed_tramites_y_dag(
             "institucion": instituciones["SENIAT"],
             "categoria": categorias["tributario-fiscal"],
             "titulo": "Inscripción de RIF por Primera Vez",
-            "descripcion_corta": "Obtén tu Registro Único de Información Fiscal (RIF) con cálculo Módulo 11 y cruce SENIAT.",
+            "descripcion_corta": "Gestiona tu Registro Único de Información Fiscal (RIF) por primera vez ante el SENIAT.",
             "tiempo_estimado": tiempos["INMEDIATO"],
             "tipo_cobro": tipos_cobro["GRATUITO"],
             "moneda_base": usd,

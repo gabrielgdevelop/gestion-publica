@@ -106,14 +106,12 @@ def autoevaluar_tramite(
                 "rif_existente": rif_existente,
                 **obtener_mensaje("MSG_SENIAT_RIF_EXISTE", rif_existente=rif_existente),
             }
-        # Cálculo preliminar de RIF Módulo 11
-        rif_sugerido = calcular_rif(perfil.tipo_documento.codigo, perfil.numero_documento)
+        # Elegible para gestión ante el SENIAT (el ente oficial asigna el RIF al aprobar)
         alertas.append(
             {
                 "codigo": "INFO_RIF_MODULO_11",
-                "titulo": "Cálculo preliminar RIF (Módulo 11 SENIAT)",
-                "mensaje": f"Tu número de RIF asignable será {rif_sugerido}.",
-                "rif_calculado": rif_sugerido,
+                "titulo": "Elegible para inscripción de RIF ante el SENIAT",
+                "mensaje": "No se detectó un RIF previo asociado a tu cédula. Al aprobarse tu solicitud, el SENIAT asignará y emitirá tu comprobante oficial.",
             }
         )
 

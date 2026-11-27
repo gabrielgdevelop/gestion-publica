@@ -156,11 +156,7 @@ def construir_historial_juridico(perfil: Perfil) -> dict:
                         else (
                             f"Solicitud {sol_rif.codigo_expediente} en estado {sol_rif.estado_actual.nombre}."
                             if sol_rif
-                            else (
-                                f"Indispensable para trámites bancarios, laborales y notariales (RIF estimado: {rif_sugerido})."
-                                if rif_sugerido
-                                else "Indispensable para trámites bancarios, laborales y notariales en Venezuela."
-                            )
+                            else "Indispensable para trámites bancarios, laborales y notariales en Venezuela. Solicítalo ante el SENIAT."
                         )
                     ),
                     "tramite_slug": None if (tiene_rif or sol_rif) else "inscripcion-rif-primera-vez",
