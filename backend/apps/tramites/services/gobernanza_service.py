@@ -181,7 +181,7 @@ def subir_documento_versionado(
     with transaction.atomic():
         doc = (
             DocumentoSolicitud.objects.select_for_update()
-            .select_related("estado", "version_vigente")
+            .select_related("estado")
             .filter(solicitud=solicitud, requisito=requisito)
             .first()
         )
@@ -254,7 +254,6 @@ def revisar_documento_atomico(
             "solicitud__tipo_tramite__institucion",
             "solicitud__solicitante_perfil__user",
             "requisito__tipo_recaudo",
-            "version_vigente__algoritmo_hash",
         ).get(pk=documento.pk)
         sol = doc.solicitud
         ver = doc.version_vigente
