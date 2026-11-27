@@ -282,10 +282,17 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
         <AsistentePasoDocumentos
           solicitud={solicitud}
           subiendoDocId={subiendoDocId}
-          montoUsd={(evaluacion?.conceptos_pago ?? []).reduce(
-            (acc, c) => acc + (c.es_exoneracion || c.moneda !== "USD" ? 0 : Number.parseFloat(c.monto) || 0),
-            0
-          )}
+          montoUsd={(() => {
+            const sumaConceptos = (evaluacion?.conceptos_pago ?? []).reduce(
+              (acc, c) =>
+                acc +
+                (c.es_exoneracion || c.moneda !== "USD" ? 0 : Number.parseFloat(c.monto) || 0),
+              0
+            );
+            if (sumaConceptos > 0) return sumaConceptos;
+            const montoBaseSol = Number(solicitud.tramite_monto_usd || 0);
+            return Number.isFinite(montoBaseSol) ? montoBaseSol : 0;
+          })()}
           cedulaUsuario={
             usuario ? `${usuario.tipo_documento.codigo}-${usuario.numero_documento}` : ""
           }

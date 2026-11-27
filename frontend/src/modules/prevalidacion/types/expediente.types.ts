@@ -74,6 +74,22 @@ export interface VerificacionRegistro {
   creado_en: string;
 }
 
+export interface PagoMovilResumen {
+  codigo_orden: string;
+  estado_orden: string;
+  monto_usd: string;
+  monto_bs: string;
+  tasa_bcv: string;
+  reporte_id: number | null;
+  banco_emisor_codigo: string | null;
+  telefono_emisor: string | null;
+  cedula_titular: string | null;
+  numero_referencia: string | null;
+  fecha_pago: string | null;
+  tiene_captura: boolean;
+  captura_nombre: string | null;
+}
+
 export interface SolicitudTramite {
   id: string;
   codigo_expediente: string;
@@ -81,6 +97,7 @@ export interface SolicitudTramite {
   tramite_titulo: string;
   tramite_slug: string;
   tramite_canal?: string;
+  tramite_monto_usd?: string | number;
   institucion: string;
   tipo_entidad: string;
   version_tramite: string;
@@ -99,6 +116,7 @@ export interface SolicitudTramite {
   verificaciones?: VerificacionRegistro[];
   cita_taquilla: CitaTaquilla | null;
   instruccion_institucional?: string | null;
+  pago_movil?: PagoMovilResumen | null;
   creado_en: string;
   actualizado_en: string;
 }

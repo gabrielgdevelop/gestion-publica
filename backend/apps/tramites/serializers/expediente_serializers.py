@@ -124,6 +124,12 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
     tramite_titulo = serializers.CharField(source="tipo_tramite.titulo", read_only=True)
     tramite_slug = serializers.CharField(source="tipo_tramite.slug", read_only=True)
     tramite_canal = serializers.CharField(source="tipo_tramite.canal", read_only=True)
+    tramite_monto_usd = serializers.DecimalField(
+        source="tipo_tramite.monto_base_usd",
+        max_digits=10,
+        decimal_places=2,
+        read_only=True,
+    )
     institucion = serializers.CharField(source="tipo_tramite.institucion.siglas", read_only=True)
     tipo_entidad = serializers.CharField(source="tipo_tramite.institucion.tipo_entidad.codigo", read_only=True)
     solicitante = serializers.SerializerMethodField()
@@ -134,6 +140,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
     verificaciones = VerificacionRegistroSerializer(many=True, read_only=True)
     cita_taquilla = serializers.SerializerMethodField()
     instruccion_institucional = serializers.SerializerMethodField()
+    pago_movil = serializers.SerializerMethodField()
 
     class Meta:
         model = SolicitudTramite
@@ -144,6 +151,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             "tramite_titulo",
             "tramite_slug",
             "tramite_canal",
+            "tramite_monto_usd",
             "institucion",
             "tipo_entidad",
             "version_tramite",
@@ -156,6 +164,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             "verificaciones",
             "cita_taquilla",
             "instruccion_institucional",
+            "pago_movil",
             "creado_en",
             "actualizado_en",
         ]
@@ -168,6 +177,31 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             .first()
         )
         return ultimo.observacion if ultimo else None
+
+    def get_pago_movil(self, obj: SolicitudTramite) -> dict | None:
+        from apps.pagos.models import OrdenPago, ReportePagoMovil
+
+        orden = OrdenPago.objects.filter(solicitud=obj).order_by("-creado_en").first()
+        if not orden:
+            return None
+        reporte = ReportePagoMovil.objects.filter(orden=orden).order_by("-creado_en").first()
+        return {
+            "codigo_orden": orden.codigo_orden,
+            "estado_orden": orden.estado,
+            "monto_usd": str(orden.monto_usd),
+            "monto_bs": str(orden.monto_bs),
+            "tasa_bcv": str(orden.tasa_bcv_congelada),
+            "reporte_id": reporte.id if reporte else None,
+            "banco_emisor_codigo": reporte.banco_emisor_codigo if reporte else None,
+            "telefono_emisor": reporte.telefono_emisor if reporte else None,
+            "cedula_titular": reporte.cedula_titular if reporte else None,
+            "numero_referencia": reporte.numero_referencia if reporte else None,
+            "fecha_pago": reporte.fecha_pago.isoformat() if reporte and reporte.fecha_pago else None,
+            "tiene_captura": bool(reporte and reporte.captura_comprobante),
+            "captura_nombre": reporte.captura_comprobante.name.split("/")[-1]
+            if reporte and reporte.captura_comprobante
+            else None,
+        }
 
     def get_solicitante(self, obj: SolicitudTramite) -> dict:
         p = obj.solicitante_perfil

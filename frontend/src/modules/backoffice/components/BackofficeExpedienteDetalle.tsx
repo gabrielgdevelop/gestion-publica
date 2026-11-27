@@ -6,16 +6,22 @@ import {
   CalendarCheck2,
   CheckCircle2,
   ClipboardCheck,
+  CreditCard,
+  Eye,
   Globe,
   History,
   KeyRound,
   Loader2,
   Send,
 } from "lucide-react";
+import { DocumentoVisorModal } from "@/core/ui/DocumentoVisorModal";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
 import { BackofficeRevisionDocumentos } from "./BackofficeRevisionDocumentos";
 import { PresidentialOtpModal } from "./PresidentialOtpModal";
+
+const API_PUBLIC_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 interface BackofficeExpedienteDetalleProps {
   solicitud: SolicitudTramite;
@@ -83,6 +89,7 @@ export function BackofficeExpedienteDetalle({
 }: BackofficeExpedienteDetalleProps) {
   const [mostrarOtpModal, setMostrarOtpModal] = useState(false);
   const [vistaInterna, setVistaInterna] = useState<"atender" | "historial">("atender");
+  const [verCapturaPago, setVerCapturaPago] = useState(false);
 
   const codEstado = solicitud.estado_actual.codigo;
   const pasoActual = obtenerPasoActual(codEstado);
@@ -330,8 +337,68 @@ export function BackofficeExpedienteDetalle({
             />
           </div>
 
-          {/* Columna derecha: Respuesta y decisión institucional */}
+          {/* Columna derecha: Comprobante de pago (si aplica) + Respuesta institucional */}
           <div className="space-y-4 lg:col-span-5">
+            {Number(solicitud.tramite_monto_usd || 0) > 0 && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CreditCard className="h-4 w-4 text-[#2563EB]" />
+                    <h3 className="text-xs font-bold text-[#0F294A]">
+                      Pago Móvil · BNC (0191)
+                    </h3>
+                  </div>
+                  {solicitud.pago_movil?.estado_orden === "CONCILIADA" ? (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                      Comprobante reportado
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                      Pendiente (${solicitud.tramite_monto_usd} USD)
+                    </span>
+                  )}
+                </div>
+
+                {solicitud.pago_movil?.numero_referencia ? (
+                  <div className="mt-3 space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11px]">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Referencia:</span>
+                      <span className="font-mono font-bold text-[#0F294A]">
+                        {solicitud.pago_movil.numero_referencia}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Monto:</span>
+                      <span className="font-mono font-semibold text-[#0F294A]">
+                        Bs. {solicitud.pago_movil.monto_bs} (${solicitud.pago_movil.monto_usd})
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Emisor:</span>
+                      <span className="font-mono text-slate-700">
+                        {solicitud.pago_movil.cedula_titular} · {solicitud.pago_movil.telefono_emisor}
+                      </span>
+                    </div>
+                    {solicitud.pago_movil.tiene_captura && solicitud.pago_movil.reporte_id && (
+                      <button
+                        type="button"
+                        onClick={() => setVerCapturaPago(true)}
+                        className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Ver captura del Pago Móvil
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    El ciudadano aún no ha cargado su referencia y captura de Pago Móvil desde el
+                    asistente o Mi Panel.
+                  </p>
+                )}
+              </div>
+            )}
+
             <div
               className={`rounded-2xl border p-5 shadow-xs ${
                 pasoActual >= 4
@@ -449,6 +516,18 @@ export function BackofficeExpedienteDetalle({
         tramiteTitulo={solicitud.tramite_titulo}
         onCerrar={() => setMostrarOtpModal(false)}
         onCompletado={(msg) => onAutogestionCompletada?.(msg)}
+      />
+
+      <DocumentoVisorModal
+        documentoId={null}
+        urlPersonalizada={
+          verCapturaPago && solicitud.pago_movil?.reporte_id
+            ? `${API_PUBLIC_URL}/pagos/reportes/${solicitud.pago_movil.reporte_id}/captura/`
+            : null
+        }
+        titulo={`Captura de Pago Móvil · Ref. ${solicitud.pago_movil?.numero_referencia || ""}`}
+        nombreArchivo={solicitud.pago_movil?.captura_nombre || "captura-pago-movil.png"}
+        onCerrar={() => setVerCapturaPago(false)}
       />
     </div>
   );

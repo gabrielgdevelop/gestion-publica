@@ -1,5 +1,7 @@
 from datetime import date
 from decimal import Decimal
+import mimetypes
+from django.http import FileResponse
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -7,10 +9,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.pagos.models import BancoSudeban, OrdenPago
+from apps.pagos.models import BancoSudeban, OrdenPago, ReportePagoMovil
 from apps.pagos.services import DATOS_PAGO_ENTE_DEFAULT, crear_orden_pago, reportar_pago_movil
 from apps.tramites.models import SolicitudTramite
 from apps.tramites.services.autoevaluacion import obtener_tasa_bcv_activa
+from apps.users.models import AsignacionFuncionario
 from apps.users.selectors.usuario_selectors import obtener_perfil_por_user
 
 
@@ -123,4 +126,29 @@ def get_detalle_orden_pago(request: Request, codigo_orden: str) -> Response:
             "expira_en": orden.expira_en.isoformat(),
             "datos_destino_ente": orden.datos_destino_ente,
         }
+    )
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_captura_pago_movil(request: Request, reporte_id: int):
+    perfil = obtener_perfil_por_user(request.user)
+    reporte = (
+        ReportePagoMovil.objects.select_related("orden__solicitud__tipo_tramite__institucion")
+        .filter(id=reporte_id)
+        .first()
+    )
+    if not reporte or not reporte.captura_comprobante:
+        return Response({"detail": "Captura de pago no encontrada."}, status=status.HTTP_404_NOT_FOUND)
+
+    sol = reporte.orden.solicitud
+    es_dueno = sol.solicitante_perfil_id == perfil.id
+    es_func = AsignacionFuncionario.objects.filter(perfil=perfil, activo=True).exists()
+    if not (es_dueno or es_func):
+        return Response({"detail": "No autorizado para ver esta captura."}, status=status.HTTP_403_FORBIDDEN)
+
+    mime, _ = mimetypes.guess_type(reporte.captura_comprobante.name)
+    return FileResponse(
+        reporte.captura_comprobante.open("rb"),
+        content_type=mime or "image/png",
     )

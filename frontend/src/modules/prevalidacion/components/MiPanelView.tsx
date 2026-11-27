@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, Loader2, Plus, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, CreditCard, Eye, Loader2, Plus, RefreshCw } from "lucide-react";
+import { DocumentoVisorModal } from "@/core/ui/DocumentoVisorModal";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
@@ -15,8 +16,12 @@ import { ExpedienteCitaCard } from "./ExpedienteCitaCard";
 import { ExpedienteDocumentosCard } from "./ExpedienteDocumentosCard";
 import { ExpedienteHistorialCard } from "./ExpedienteHistorialCard";
 import { ExpedienteProgresoEstados } from "./ExpedienteProgresoEstados";
+import { PagoMovilCasheaCard } from "./PagoMovilCasheaCard";
 
-type SubseccionTramite = "resumen" | "cita" | "historial";
+type SubseccionTramite = "resumen" | "pago" | "cita" | "historial";
+
+const API_PUBLIC_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 const TONOS_TARJETA_ESTADO: Record<string, string> = {
   slate: "border-l-slate-400 bg-slate-50",
@@ -43,6 +48,10 @@ export function MiPanelView() {
   const [seccion, setSeccion] = useState<SeccionCuenta>("tramites");
   const [subseccionTramite, setSubseccionTramite] =
     useState<SubseccionTramite>("resumen");
+  const [visorCapturaPago, setVisorCapturaPago] = useState<{
+    url: string;
+    nombre: string;
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -242,6 +251,9 @@ export function MiPanelView() {
                             {(
                               [
                                 ["resumen", "Resumen"],
+                                ...(Number(s.activa.tramite_monto_usd || 0) > 0
+                                  ? ([["pago", "Pago Móvil"]] as const)
+                                  : []),
                                 ["cita", "Cita"],
                                 ["historial", "Historial"],
                               ] as const
@@ -304,6 +316,72 @@ export function MiPanelView() {
                             </>
                           )}
 
+                          {subseccionTramite === "pago" &&
+                            Number(s.activa.tramite_monto_usd || 0) > 0 &&
+                            (s.activa.pago_movil?.estado_orden === "CONCILIADA" ? (
+                              <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-xs text-emerald-950">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                                    <div>
+                                      <h3 className="text-sm font-bold text-emerald-900">
+                                        Pago Móvil reportado y registrado
+                                      </h3>
+                                      <p className="text-[11px] text-emerald-800">
+                                        Orden {s.activa.pago_movil.codigo_orden}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  {s.activa.pago_movil.tiene_captura &&
+                                    s.activa.pago_movil.reporte_id && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setVisorCapturaPago({
+                                            url: `${API_PUBLIC_URL}/pagos/reportes/${s.activa?.pago_movil?.reporte_id}/captura/`,
+                                            nombre:
+                                              s.activa?.pago_movil?.captura_nombre ||
+                                              "comprobante-pago-movil.png",
+                                          })
+                                        }
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                                      >
+                                        <Eye className="h-3.5 w-3.5" />
+                                        Ver captura enviada
+                                      </button>
+                                    )}
+                                </div>
+                                <dl className="mt-4 grid gap-2 rounded-xl bg-white/80 p-3.5 sm:grid-cols-2">
+                                  <div>
+                                    <dt className="text-slate-500">Referencia bancaria</dt>
+                                    <dd className="font-mono font-bold text-[#0F294A]">
+                                      {s.activa.pago_movil.numero_referencia || "—"}
+                                    </dd>
+                                  </div>
+                                  <div>
+                                    <dt className="text-slate-500">Monto pagado</dt>
+                                    <dd className="font-mono font-bold text-[#0F294A]">
+                                      Bs. {s.activa.pago_movil.monto_bs} (${s.activa.pago_movil.monto_usd} USD)
+                                    </dd>
+                                  </div>
+                                </dl>
+                              </section>
+                            ) : (
+                              <PagoMovilCasheaCard
+                                solicitudId={String(s.activa.id)}
+                                montoUsd={Number(s.activa.tramite_monto_usd)}
+                                cedulaDefault={
+                                  s.usuario
+                                    ? `${s.usuario.tipo_documento.codigo}-${s.usuario.numero_documento}`
+                                    : ""
+                                }
+                                telefonoDefault={s.usuario?.telefono || ""}
+                                onConciliado={() => {
+                                  s.cargarSolicitudes();
+                                }}
+                              />
+                            ))}
+
                           {subseccionTramite === "cita" && (
                             s.activa.cita_taquilla ||
                             ["PREVALIDADA_QR", "CITA_AGENDADA"].includes(
@@ -363,6 +441,14 @@ export function MiPanelView() {
           )}
         </div>
       </main>
+
+      <DocumentoVisorModal
+        documentoId={null}
+        urlPersonalizada={visorCapturaPago?.url ?? null}
+        titulo="Captura de Pago Móvil (BNC)"
+        nombreArchivo={visorCapturaPago?.nombre ?? "comprobante.png"}
+        onCerrar={() => setVisorCapturaPago(null)}
+      />
     </div>
   );
 }

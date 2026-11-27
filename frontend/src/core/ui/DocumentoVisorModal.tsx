@@ -15,6 +15,7 @@ import { obtenerBlobDocumentoSeguro } from "@/modules/prevalidacion/services/exp
 
 interface DocumentoVisorModalProps {
   documentoId: string | null;
+  urlPersonalizada?: string | null;
   titulo: string;
   nombreArchivo: string;
   onCerrar: () => void;
@@ -22,6 +23,7 @@ interface DocumentoVisorModalProps {
 
 export function DocumentoVisorModal({
   documentoId,
+  urlPersonalizada = null,
   titulo,
   nombreArchivo,
   onCerrar,
@@ -33,8 +35,10 @@ export function DocumentoVisorModal({
   const [zoom, setZoom] = useState(1);
   const [rotacion, setRotacion] = useState(0);
 
+  const abierto = Boolean(documentoId || urlPersonalizada);
+
   useEffect(() => {
-    if (!documentoId) return;
+    if (!abierto) return;
     let activo = true;
     let urlLocal: string | null = null;
 
@@ -44,7 +48,22 @@ export function DocumentoVisorModal({
     setZoom(1);
     setRotacion(0);
 
-    obtenerBlobDocumentoSeguro(documentoId)
+    const cargar = async (): Promise<{ blob: Blob; contentType: string }> => {
+      if (urlPersonalizada) {
+        const res = await fetch(urlPersonalizada, { credentials: "include" });
+        if (!res.ok) {
+          throw new Error("No se pudo cargar el comprobante de forma segura.");
+        }
+        const blob = await res.blob();
+        return {
+          blob,
+          contentType: res.headers.get("content-type") || blob.type || "image/png",
+        };
+      }
+      return obtenerBlobDocumentoSeguro(documentoId as string);
+    };
+
+    cargar()
       .then(({ blob, contentType: mime }) => {
         if (!activo) return;
         urlLocal = window.URL.createObjectURL(blob);
@@ -63,18 +82,18 @@ export function DocumentoVisorModal({
       activo = false;
       if (urlLocal) window.URL.revokeObjectURL(urlLocal);
     };
-  }, [documentoId]);
+  }, [abierto, documentoId, urlPersonalizada]);
 
   useEffect(() => {
-    if (!documentoId) return;
+    if (!abierto) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCerrar();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [documentoId, onCerrar]);
+  }, [abierto, onCerrar]);
 
-  if (!documentoId) return null;
+  if (!abierto) return null;
 
   const nombreLower = (nombreArchivo || "").toLowerCase();
   const esImagen =
