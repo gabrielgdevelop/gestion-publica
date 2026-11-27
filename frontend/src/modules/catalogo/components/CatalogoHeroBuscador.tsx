@@ -202,7 +202,7 @@ export function CatalogoHeroBuscador({
                 enterKeyHint="search"
                 value={codigoRastreo}
                 onChange={(e) => onCodigoRastreoChange(e.target.value)}
-                placeholder="Ej. TVE-2026-SAIME-DC-000001"
+                placeholder="Ej. TVE-2026-SAIME-DC-000001 o código de verificación"
                 className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-sm text-[#0F294A] placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-base"
               />
               <button

@@ -9,7 +9,6 @@ import {
   KeyRound,
   Loader2,
   Send,
-  Sparkles,
 } from "lucide-react";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
@@ -153,16 +152,6 @@ export function BackofficeExpedienteDetalle({
     return [];
   })();
 
-  const plantillasInstruccion = es100Digital
-    ? [
-        `Tu trámite (${solicitud.tramite_titulo}) fue aprobado. Ya puedes descargar tu comprobante oficial PDF con código QR desde Mi Panel.`,
-        `Validación completada con éxito. No necesitas acudir a sede física; tu documento digital ya está disponible en TrámitesVE.`,
-      ]
-    : [
-        `Aprobado. Retira tu documento original en sede presentando tu código QR y cédula laminada de lunes a viernes (8:00 AM - 2:00 PM).`,
-        `Recaudos conformes en taquilla. Tu documento estará listo para retiro en 48 horas hábiles en la sede asignada.`,
-      ];
-
   const guiaPasoTexto = (() => {
     if (pasoActual === 1) {
       return "Paso 1 de 4 · Revisa los recaudos cargados por el ciudadano en la sección inferior. Al aprobar todos, el expediente avanzará automáticamente al Paso 2.";
@@ -295,21 +284,6 @@ export function BackofficeExpedienteDetalle({
               <Send className="h-3.5 w-3.5 text-[#2563EB]" />
               Instrucciones / Mensaje para el ciudadano (se envía por correo y aparece en su panel)
             </label>
-
-            {/* Plantillas rápidas de 1 clic */}
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {plantillasInstruccion.map((tpl, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => onNotaEstadoChange(tpl)}
-                  className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[10px] font-semibold text-[#1D4ED8] transition hover:bg-blue-50"
-                >
-                  <Sparkles className="h-3 w-3" />
-                  Usar plantilla {idx + 1}
-                </button>
-              ))}
-            </div>
 
             <textarea
               rows={2}

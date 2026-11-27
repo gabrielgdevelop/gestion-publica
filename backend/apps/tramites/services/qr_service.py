@@ -4,7 +4,7 @@ import hashlib
 import hmac
 from django.conf import settings
 from django.core.cache import cache
-from apps.tramites.models import CertificadoEmitido, SolicitudTramite
+from apps.tramites.models import CertificadoEmitido, SolicitudTramite, VerificacionRegistro
 
 QR_CACHE_TTL_SECONDS = 3600
 
@@ -47,12 +47,81 @@ def invalidar_cache_qr(verification_token: str) -> None:
     cache.delete(f"qr:{verification_token}")
 
 
+def resolver_solicitud_por_identificador(identificador: str) -> SolicitudTramite | None:
+    """Resuelve un expediente desde cualquiera de sus códigos válidos:
+    - qr_token_hash (completo o prefijo >= 12 chars)
+    - codigo_expediente (TVE-2026-... o EXP-2026-...)
+    - numero_registro_ente
+    - CertificadoEmitido.verification_token
+    - VerificacionRegistro.codigo_verificacion (ej. SAIME-8A34A3882D)
+    - qr_sello_hmac (prefijo >= 16 chars)
+    """
+    token = (identificador or "").strip()
+    if not token:
+        return None
+
+    base_qs = SolicitudTramite.objects.select_related(
+        "tipo_tramite__institucion",
+        "estado_actual",
+        "solicitante_perfil__tipo_documento",
+    )
+
+    solicitud = base_qs.filter(qr_token_hash__iexact=token).first()
+    if solicitud:
+        return solicitud
+
+    solicitud = base_qs.filter(codigo_expediente__iexact=token).first()
+    if solicitud:
+        return solicitud
+
+    solicitud = base_qs.filter(numero_registro_ente__iexact=token).first()
+    if solicitud:
+        return solicitud
+
+    cert = (
+        CertificadoEmitido.objects.select_related(
+            "solicitud__tipo_tramite__institucion",
+            "solicitud__estado_actual",
+            "solicitud__solicitante_perfil__tipo_documento",
+        )
+        .filter(verification_token__iexact=token, vigente=True)
+        .first()
+    )
+    if cert:
+        return cert.solicitud
+
+    verif = (
+        VerificacionRegistro.objects.select_related(
+            "solicitud__tipo_tramite__institucion",
+            "solicitud__estado_actual",
+            "solicitud__solicitante_perfil__tipo_documento",
+        )
+        .filter(codigo_verificacion__iexact=token)
+        .order_by("-creado_en")
+        .first()
+    )
+    if verif:
+        return verif.solicitud
+
+    if len(token) >= 12:
+        solicitud = base_qs.filter(qr_token_hash__istartswith=token).first()
+        if solicitud:
+            return solicitud
+
+    if len(token) >= 16:
+        solicitud = base_qs.filter(qr_sello_hmac__istartswith=token).first()
+        if solicitud:
+            return solicitud
+
+    return None
+
+
 def consultar_qr_polimorfico(
     verification_token: str,
     es_funcionario_del_ente: bool = False,
     perfil_solicitante_id: int | None = None,
 ) -> dict | None:
-    """Consulta en <50ms vía Redis para vista anónima; muestra titular real al propio titular o funcionario."""
+    """Consulta rápida vía Redis para vista anónima; muestra titular real al propio titular o funcionario."""
     token_limpio = (verification_token or "").strip()
     cache_key = f"qr:{token_limpio}"
     cached = cache.get(cache_key)
@@ -60,37 +129,7 @@ def consultar_qr_polimorfico(
     if cached and not es_funcionario_del_ente and not perfil_solicitante_id:
         return {**cached, "origen_consulta": "REDIS_EDGE", "modo_vista": "PUBLICO"}
 
-    solicitud = (
-        SolicitudTramite.objects.select_related(
-            "tipo_tramite__institucion",
-            "estado_actual",
-            "solicitante_perfil__tipo_documento",
-        )
-        .filter(qr_token_hash=token_limpio)
-        .first()
-    )
-    if not solicitud:
-        solicitud = (
-            SolicitudTramite.objects.select_related(
-                "tipo_tramite__institucion",
-                "estado_actual",
-                "solicitante_perfil__tipo_documento",
-            )
-            .filter(codigo_expediente__iexact=token_limpio)
-            .first()
-        )
-    if not solicitud:
-        cert = (
-            CertificadoEmitido.objects.select_related(
-                "solicitud__tipo_tramite__institucion",
-                "solicitud__estado_actual",
-                "solicitud__solicitante_perfil__tipo_documento",
-            )
-            .filter(verification_token=token_limpio, vigente=True)
-            .first()
-        )
-        solicitud = cert.solicitud if cert else None
-
+    solicitud = resolver_solicitud_por_identificador(token_limpio)
     if not solicitud:
         return None
 

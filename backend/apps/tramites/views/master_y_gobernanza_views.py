@@ -42,7 +42,12 @@ from apps.tramites.services.gobernanza_service import (
     verificar_jurisdiccion_institucional,
 )
 from apps.tramites.services.pdf_service import generar_comprobante_pdf_bytes
-from apps.tramites.services.qr_service import cachear_qr_en_redis, consultar_qr_polimorfico, firmar_qr_hmac
+from apps.tramites.services.qr_service import (
+    cachear_qr_en_redis,
+    consultar_qr_polimorfico,
+    firmar_qr_hmac,
+    resolver_solicitud_por_identificador,
+)
 from apps.users.models import AsignacionFuncionario
 from apps.users.selectors.usuario_selectors import obtener_perfil_por_user
 
@@ -101,25 +106,7 @@ def get_verificar_qr_polimorfico(request: Request, token: str) -> Response:
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def get_verificar_qr_pdf(request: Request, token: str):
-    sol = (
-        SolicitudTramite.objects.select_related(
-            "tipo_tramite__institucion",
-            "estado_actual",
-            "solicitante_perfil__tipo_documento",
-        )
-        .filter(qr_token_hash=token)
-        .first()
-    )
-    if not sol:
-        sol = (
-            SolicitudTramite.objects.select_related(
-                "tipo_tramite__institucion",
-                "estado_actual",
-                "solicitante_perfil__tipo_documento",
-            )
-            .filter(codigo_expediente__iexact=token)
-            .first()
-        )
+    sol = resolver_solicitud_por_identificador(token)
     if not sol:
         return Response({"detail": "Expediente no encontrado."}, status=status.HTTP_404_NOT_FOUND)
 
