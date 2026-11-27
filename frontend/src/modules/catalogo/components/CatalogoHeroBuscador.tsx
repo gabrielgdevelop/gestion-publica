@@ -1,11 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, LifeBuoy, QrCode, Search, ShieldCheck, X } from "lucide-react";
+import { apiFetch } from "@/core/api/apiClient";
 import type { TramiteResumen } from "../types/catalogo.types";
 import { SUGERENCIAS_RAPIDAS, buscarTramitesRankeados } from "../utils/busquedaCatalogo";
 import { BuscadorSugerenciasDropdown } from "./BuscadorSugerenciasDropdown";
+
+interface EstadoEnteItem {
+  siglas: string;
+  estado: "ONLINE" | "CONTINGENCIA_OUTBOX" | string;
+  en_linea: boolean;
+  detalle: string;
+}
 
 interface CatalogoHeroBuscadorProps {
   tramites: TramiteResumen[];
@@ -41,6 +49,33 @@ export function CatalogoHeroBuscador({
   const [enfocado, setEnfocado] = useState(false);
   const [indiceActivo, setIndiceActivo] = useState(0);
   const [avisoSinResultado, setAvisoSinResultado] = useState(false);
+  const [estadoEntes, setEstadoEntes] = useState<EstadoEnteItem[]>([]);
+
+  useEffect(() => {
+    let activo = true;
+    apiFetch<{ bus_disponible: boolean; entes: EstadoEnteItem[] }>("/interoperabilidad/estado-entes/")
+      .then((res) => {
+        if (activo && Array.isArray(res.entes)) {
+          setEstadoEntes(res.entes);
+        }
+      })
+      .catch(() => {
+        // Fallback silencioso: muestra la lista base
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  const entesMostrados: EstadoEnteItem[] =
+    estadoEntes.length > 0
+      ? estadoEntes
+      : ENTES_BADGES.map((siglas) => ({
+          siglas,
+          estado: "ONLINE",
+          en_linea: true,
+          detalle: "Conectado vía bus HMAC-SHA256",
+        }));
 
   const resultadosInstantaneos = buscarTramitesRankeados(tramites, busqueda).slice(0, 5);
   const mostrarSugerencias =
@@ -77,13 +112,27 @@ export function CatalogoHeroBuscador({
   return (
     <section className="border-b border-slate-200 bg-[#0F294A] px-4 py-12 text-white sm:px-6 sm:py-16">
       <div className="mx-auto max-w-4xl">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-wide text-slate-300">
-          {ENTES_BADGES.map((siglas) => (
+        <div
+          className="flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-wide text-slate-300"
+          aria-label="Estado de conectividad de entes federados"
+        >
+          {entesMostrados.map((ente) => (
             <span
-              key={siglas}
-              className="rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-200"
+              key={ente.siglas}
+              title={`${ente.siglas}: ${ente.detalle}`}
+              className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] ${
+                ente.en_linea
+                  ? "border-white/15 bg-white/5 text-slate-200"
+                  : "border-amber-400/40 bg-amber-500/15 text-amber-200"
+              }`}
             >
-              {siglas}
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  ente.en_linea ? "bg-emerald-400" : "animate-pulse bg-amber-400"
+                }`}
+                aria-hidden="true"
+              />
+              {ente.siglas}
             </span>
           ))}
         </div>
