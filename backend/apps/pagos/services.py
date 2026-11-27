@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.core.mensajes import obtener_mensaje
+from apps.core.models import ConfiguracionTasaBCV, Moneda
 from apps.core.services.notification_dispatcher import (
     enviar_notificacion,
     notificar_rol_institucional,
@@ -39,11 +40,17 @@ def _estado_orden(codigo: str) -> EstadoOrdenPago:
 
 
 def crear_orden_pago(*, solicitud: SolicitudTramite, monto_usd: Decimal) -> OrdenPago:
-    tasa = obtener_tasa_bcv_activa()
+    tasa_obj = ConfiguracionTasaBCV.objects.filter(activa=True).order_by("-vigente_desde").first()
+    tasa = tasa_obj.tasa_bs if tasa_obj else obtener_tasa_bcv_activa()
+    moneda_usd, _ = Moneda.objects.get_or_create(
+        codigo="USD", defaults={"nombre": "Dólar Estadounidense", "simbolo": "$"}
+    )
     monto_bs = (monto_usd * tasa).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     codigo = f"ORD-{solicitud.tipo_tramite.institucion.siglas}-{uuid.uuid4().hex[:8].upper()}"
     return OrdenPago.objects.create(
         solicitud=solicitud,
+        moneda=moneda_usd,
+        tasa_bcv_ref=tasa_obj,
         codigo_orden=codigo,
         monto_usd=monto_usd,
         tasa_bcv_congelada=tasa,

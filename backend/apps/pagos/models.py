@@ -1,6 +1,6 @@
 from django.core.exceptions import PermissionDenied
 from django.db import models
-from apps.core.models import ImmutableQuerySet, TimeStampedModel
+from apps.core.models import ConfiguracionTasaBCV, ImmutableQuerySet, Moneda, TimeStampedModel
 
 
 class BancoSudeban(TimeStampedModel):
@@ -47,6 +47,18 @@ class OrdenPago(TimeStampedModel):
     solicitud = models.ForeignKey(
         "tramites.SolicitudTramite",
         on_delete=models.CASCADE,
+        related_name="ordenes_pago",
+    )
+    moneda = models.ForeignKey(
+        Moneda,
+        on_delete=models.PROTECT,
+        related_name="ordenes_pago",
+    )
+    tasa_bcv_ref = models.ForeignKey(
+        ConfiguracionTasaBCV,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="ordenes_pago",
     )
     codigo_orden = models.CharField(max_length=40, unique=True, db_index=True)
