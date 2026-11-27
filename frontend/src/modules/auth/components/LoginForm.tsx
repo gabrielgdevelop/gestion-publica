@@ -12,6 +12,8 @@ interface LoginFormProps {
   onPasswordChange: (value: string) => void;
   onToggleVerPassword: () => void;
   onSubmit: (e: React.FormEvent) => void;
+  onRecuperarClave: () => void;
+  onRecuperarCuenta: () => void;
 }
 
 export function LoginForm({
@@ -23,6 +25,8 @@ export function LoginForm({
   onPasswordChange,
   onToggleVerPassword,
   onSubmit,
+  onRecuperarClave,
+  onRecuperarCuenta,
 }: LoginFormProps) {
   return (
     <form onSubmit={onSubmit} className="animate-step-enter space-y-4">
@@ -74,13 +78,33 @@ export function LoginForm({
         </div>
       </div>
 
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onRecuperarClave}
+          className="text-xs font-semibold text-[#2563EB] hover:underline"
+        >
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+
       <button
         type="submit"
         disabled={enviando}
-        className="mt-2 w-full rounded-xl bg-[#2563EB] py-3.5 text-[15px] font-semibold text-white transition hover:bg-blue-700 disabled:bg-slate-300"
+        className="mt-1 w-full rounded-xl bg-[#2563EB] py-3.5 text-[15px] font-semibold text-white transition hover:bg-blue-700 disabled:bg-slate-300"
       >
         {enviando ? "Entrando..." : "Entrar"}
       </button>
+
+      <div className="pt-1 text-center">
+        <button
+          type="button"
+          onClick={onRecuperarCuenta}
+          className="text-xs font-semibold text-slate-500 transition hover:text-[#0F294A] hover:underline"
+        >
+          ¿Problemas para acceder? Recuperar mi cuenta
+        </button>
+      </div>
     </form>
   );
 }

@@ -19,6 +19,13 @@ from apps.users.views.cuenta_views import (
     post_confirmar_cambio_correo,
     post_iniciar_cambio_correo,
 )
+from apps.users.views.recuperacion_views import (
+    post_buscar_cuenta_recuperacion,
+    post_completar_recuperacion_cuenta,
+    post_confirmar_recuperacion_clave,
+    post_solicitar_recuperacion_clave,
+    post_verificar_cedula_recuperacion,
+)
 from apps.users.views.ubicacion_views import (
     get_estados,
     get_municipios,
@@ -32,6 +39,11 @@ urlpatterns = [
     path("registro/confirmar/", post_confirmar_registro),
     path("login/", post_login),
     path("logout/", post_logout),
+    path("recuperar-clave/solicitar/", post_solicitar_recuperacion_clave),
+    path("recuperar-clave/confirmar/", post_confirmar_recuperacion_clave),
+    path("recuperar-cuenta/buscar/", post_buscar_cuenta_recuperacion),
+    path("recuperar-cuenta/verificar-cedula/", post_verificar_cedula_recuperacion),
+    path("recuperar-cuenta/restablecer/", post_completar_recuperacion_cuenta),
     path("switch-context/", post_switch_context),
     path("verificar-cedula-ocr/", post_verificar_cedula_ocr),
     path("me/", get_mi_sesion),

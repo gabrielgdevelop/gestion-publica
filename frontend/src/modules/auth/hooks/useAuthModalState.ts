@@ -14,7 +14,10 @@ export function useAuthModalState(
   abierto: boolean,
   onAutenticado: (usuario: UsuarioSesion) => void
 ) {
-  const [modo, setModo] = useState<"registro" | "login">("registro");
+  const [modo, setModo] = useState<
+    "registro" | "login" | "recuperar_clave" | "recuperar_cuenta"
+  >("login");
+  const [mensajeExitoLogin, setMensajeExitoLogin] = useState<string | null>(null);
   const [paso, setPaso] = useState<1 | 2 | 3>(1);
 
   const [email, setEmail] = useState("");
@@ -183,6 +186,8 @@ export function useAuthModalState(
     enviando,
     error,
     setError,
+    mensajeExitoLogin,
+    setMensajeExitoLogin,
     avisoReenvio,
     emailValido,
     passwordValida,

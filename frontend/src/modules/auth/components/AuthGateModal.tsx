@@ -1,9 +1,11 @@
 "use client";
 
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, X } from "lucide-react";
 import { useAuthModalState } from "../hooks/useAuthModalState";
 import type { UsuarioSesion } from "../types/auth.types";
 import { LoginForm } from "./LoginForm";
+import { RecuperarClaveForm } from "./RecuperarClaveForm";
+import { RecuperarCuentaForm } from "./RecuperarCuentaForm";
 import { RegistroPasoCredenciales } from "./RegistroPasoCredenciales";
 import { RegistroPasoIdentidad } from "./RegistroPasoIdentidad";
 import { RegistroPasoOtp } from "./RegistroPasoOtp";
@@ -35,6 +37,13 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
           <div className="mb-5 flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-600">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{s.error}</span>
+          </div>
+        )}
+
+        {s.mensajeExitoLogin && s.modo === "login" && (
+          <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{s.mensajeExitoLogin}</span>
           </div>
         )}
 
@@ -112,6 +121,27 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
               />
             )}
           </>
+        ) : s.modo === "recuperar_clave" ? (
+          <RecuperarClaveForm
+            emailInicial={s.emailLogin}
+            onError={s.setError}
+            onVolverLogin={(emailRec, msgExito) => {
+              s.setError(null);
+              if (emailRec) s.setEmailLogin(emailRec);
+              if (msgExito) s.setMensajeExitoLogin(msgExito);
+              s.setModo("login");
+            }}
+          />
+        ) : s.modo === "recuperar_cuenta" ? (
+          <RecuperarCuentaForm
+            emailInicial={s.emailLogin}
+            onError={s.setError}
+            onVolverLogin={() => {
+              s.setError(null);
+              s.setModo("login");
+            }}
+            onAutenticado={onAutenticado}
+          />
         ) : (
           <LoginForm
             email={s.emailLogin}
@@ -122,6 +152,16 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
             onPasswordChange={s.setPasswordLogin}
             onToggleVerPassword={() => s.setVerPassword((v) => !v)}
             onSubmit={s.handleLogin}
+            onRecuperarClave={() => {
+              s.setError(null);
+              s.setMensajeExitoLogin(null);
+              s.setModo("recuperar_clave");
+            }}
+            onRecuperarCuenta={() => {
+              s.setError(null);
+              s.setMensajeExitoLogin(null);
+              s.setModo("recuperar_cuenta");
+            }}
           />
         )}
 

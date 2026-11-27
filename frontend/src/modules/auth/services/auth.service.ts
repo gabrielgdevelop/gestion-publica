@@ -109,3 +109,60 @@ export function cambiarPasswordCuenta(payload: {
     body: JSON.stringify(payload),
   });
 }
+
+export function solicitarRecuperacionClave(
+  email: string
+): Promise<{ ok: boolean; email: string; nombre_enmascarado: string; detail: string }> {
+  return apiFetch("/auth/recuperar-clave/solicitar/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function confirmarRecuperacionClave(payload: {
+  email: string;
+  codigo: string;
+  nueva_password: string;
+  confirmar_password: string;
+}): Promise<{ ok: boolean; detail: string }> {
+  return apiFetch("/auth/recuperar-clave/confirmar/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function buscarCuentaRecuperacion(email: string): Promise<{
+  existe: boolean;
+  email: string;
+  nombre_enmascarado: string;
+  tipo_documento: string;
+  documento_enmascarado: string;
+  detail: string;
+}> {
+  return apiFetch("/auth/recuperar-cuenta/buscar/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function verificarCedulaRecuperacion(
+  email: string,
+  numero_documento: string
+): Promise<{ ok: boolean; email: string; detail: string }> {
+  return apiFetch("/auth/recuperar-cuenta/verificar-cedula/", {
+    method: "POST",
+    body: JSON.stringify({ email, numero_documento }),
+  });
+}
+
+export function completarRecuperacionCuenta(payload: {
+  email: string;
+  codigo: string;
+  nueva_password: string;
+  confirmar_password: string;
+}): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/auth/recuperar-cuenta/restablecer/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
