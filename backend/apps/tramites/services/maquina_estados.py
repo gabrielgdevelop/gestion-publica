@@ -82,8 +82,16 @@ def transicionar_estado_solicitud(
         )
 
     estado_nuevo = obtener_estado_solicitud(codigo_estado_nuevo)
+    from apps.tramites.services.qr_service import firmar_qr_hmac, invalidar_cache_qr
+
     solicitud.estado_actual = estado_nuevo
-    solicitud.save(update_fields=["estado_actual", "actualizado_en"])
+    solicitud.qr_sello_hmac = firmar_qr_hmac(
+        solicitud.codigo_expediente,
+        solicitud.qr_token_hash,
+        estado_nuevo.codigo,
+    )
+    solicitud.save(update_fields=["estado_actual", "qr_sello_hmac", "actualizado_en"])
+    invalidar_cache_qr(solicitud.qr_token_hash)
 
     HistorialEstadosSolicitud.objects.create(
         solicitud=solicitud,

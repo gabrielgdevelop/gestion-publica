@@ -1,6 +1,7 @@
 """Servicios de Pago Móvil con tasa BCV congelada 24h, FK SUDEBAN, UNIQUE ref y máx 3 intentos."""
 
 import uuid
+import re
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from django.db import IntegrityError, transaction
@@ -92,6 +93,10 @@ def reportar_pago_movil(
         if not orden:
             return 404, {"detail": "Orden de pago no encontrada."}
 
+        # Protección anti-IDOR: solo el titular del expediente puede reportar su Pago Móvil
+        if not actor_perfil or orden.solicitud.solicitante_perfil_id != actor_perfil.id:
+            return 403, {"detail": "No tienes permisos para reportar pagos sobre esta orden."}
+
         if orden.estado.codigo in (
             OrdenPago.EstadoOrden.CONCILIADA,
             OrdenPago.EstadoOrden.REPORTADA,
@@ -115,6 +120,20 @@ def reportar_pago_movil(
         banco = BancoSudeban.objects.filter(codigo=banco_emisor_codigo, activo=True).first()
         if not banco:
             raise ValidationError({"banco_emisor_codigo": "Código de banco SUDEBAN no válido."})
+
+        # Validaciones normativas Sección 5.6: teléfono celular venezolano y ventana de fecha_pago
+        tel_digitos = re.sub(r"\D", "", str(telefono_emisor or ""))
+        if not re.fullmatch(r"(0412|0414|0424|0416|0426)\d{7}", tel_digitos):
+            return 400, {
+                "detail": "Ingresa un teléfono móvil venezolano válido (0412, 0414, 0424, 0416 o 0426 seguido de 7 dígitos)."
+            }
+
+        hoy_local = timezone.localdate()
+        fecha_min = orden.creado_en.date() - timedelta(days=1)
+        if fecha_pago > hoy_local + timedelta(days=1) or fecha_pago < fecha_min:
+            return 400, {
+                "detail": "La fecha del Pago Móvil debe corresponder al período de emisión de esta orden y no puede ser futura."
+            }
 
         monto_valido = abs(Decimal(str(monto_reportado_bs)) - orden.monto_bs) <= Decimal("0.05")
         ref_valida = len(str(numero_referencia).strip()) >= 6 and str(numero_referencia).strip().isdigit()

@@ -85,30 +85,16 @@ def get_detalle_solicitud(request: Request, solicitud_id: str) -> Response:
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def post_agendar_cita(request: Request, solicitud_id: str) -> Response:
-    perfil = getattr(request.user, "perfil", None)
-    solicitud = obtener_solicitud_por_id(solicitud_id)
-    if not perfil or solicitud.solicitante_perfil_id != perfil.id:
-        return Response({"detail": "No autorizado."}, status=status.HTTP_403_FORBIDDEN)
-
-    serializer = AgendarCitaSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    data = serializer.validated_data
-
-    cita = agendar_cita_taquilla(
-        solicitud,
-        str(data["sede_id"]),
-        data["fecha"],
-        data["bloque_horario"],
-        perfil,
+    """Bloqueado para ciudadanos: las citas presenciales las asigna exclusivamente el organismo."""
+    return Response(
+        {
+            "detail": (
+                "Las citas presenciales son asignadas exclusivamente por el organismo encargado "
+                "de tu trámite una vez revisados tus recaudos."
+            )
+        },
+        status=status.HTTP_403_FORBIDDEN,
     )
-    registrar_auditoria(
-        request,
-        "CITA_TAQUILLA_AGENDADA",
-        "CitaTaquilla",
-        entidad_id=cita.id,
-        detalle={"solicitud": solicitud.codigo_expediente, "fecha": str(cita.fecha)},
-    )
-    return Response(CitaTaquillaSerializer(cita).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(["GET"])

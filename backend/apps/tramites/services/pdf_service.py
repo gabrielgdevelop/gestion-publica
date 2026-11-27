@@ -32,7 +32,7 @@ def generar_qr_png_bytes(url_verificacion: str) -> bytes:
     qr = qrcode.QRCode(
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=10,
+        box_size=8,
         border=4,
     )
     qr.add_data(url_verificacion)

@@ -52,7 +52,19 @@ def post_crear_orden_pago(request: Request) -> Response:
     if not sol:
         return Response({"detail": "Expediente no encontrado."}, status=status.HTTP_404_NOT_FOUND)
 
-    monto_usd = Decimal(str(monto_usd_raw if monto_usd_raw is not None else sol.tipo_tramite.monto_base_usd))
+    from apps.tramites.services.autoevaluacion import autoevaluar_tramite
+
+    # Seguridad financiera (anti-price-tampering): nunca confiar en monto_usd enviado por el cliente.
+    # El arancel se calcula estrictamente en el servidor según catálogo y reglas normativas.
+    _, eval_payload = autoevaluar_tramite(
+        tramite=sol.tipo_tramite,
+        respuestas=sol.respuestas_reglas or {},
+        perfil=perfil,
+    )
+    if eval_payload.get("total_usd") is not None:
+        monto_usd = Decimal(str(eval_payload["total_usd"]))
+    else:
+        monto_usd = Decimal(str(sol.tipo_tramite.monto_base_usd))
     existente = (
         OrdenPago.objects.select_related("estado")
         .filter(
@@ -139,9 +151,33 @@ def post_reportar_pago_movil(request: Request, codigo_orden: str) -> Response:
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_detalle_orden_pago(request: Request, codigo_orden: str) -> Response:
-    orden = OrdenPago.objects.select_related("estado").filter(codigo_orden=codigo_orden).first()
+    perfil = obtener_perfil_por_user(request.user)
+    orden = (
+        OrdenPago.objects.select_related("estado", "solicitud__tipo_tramite")
+        .filter(codigo_orden=codigo_orden)
+        .first()
+    )
     if not orden:
         return Response({"detail": "Orden no encontrada."}, status=status.HTTP_404_NOT_FOUND)
+
+    es_dueno = bool(perfil and orden.solicitud.solicitante_perfil_id == perfil.id)
+    es_func_ente = bool(
+        request.user.is_superuser
+        or (
+            perfil
+            and AsignacionFuncionario.objects.filter(
+                perfil=perfil,
+                institucion_id=orden.solicitud.tipo_tramite.institucion_id,
+                activo=True,
+            ).exists()
+        )
+    )
+    if not (es_dueno or es_func_ente):
+        return Response(
+            {"detail": "No tienes permisos para consultar esta orden de pago."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
     return Response(
         {
             "id": orden.id,
