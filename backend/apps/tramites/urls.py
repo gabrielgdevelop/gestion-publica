@@ -62,7 +62,7 @@ urlpatterns = [
     path("solicitudes/<int:solicitud_id>/subsanar/", post_subir_o_subsanar_documento),
     path("solicitudes/<int:solicitud_id>/mensajes/", mensajes_expediente),
     path("solicitudes/<int:solicitud_id>/cita/", post_agendar_cita),
-    path("documentos/<uuid:documento_id>/descargar/", get_descargar_documento_seguro),
+    path("documentos/<str:documento_id>/descargar/", get_descargar_documento_seguro),
     # Backoffice multi-institucional + Outbox + Autogestión Presidencial OTP
     path("backoffice/bandeja/", get_backoffice_bandeja_v2),
     path("backoffice/solicitudes/", get_backoffice_solicitudes),

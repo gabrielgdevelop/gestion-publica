@@ -164,15 +164,17 @@ export function RegistroPasoIdentidad({
             Documento de identidad
           </label>
           <span
-            className={`font-mono text-[11px] font-semibold ${
+            className={`text-[11px] font-medium ${
               numeroDoc.length === 0
                 ? "text-slate-400"
                 : longitudValida
                   ? "text-emerald-600"
-                  : "text-rose-600"
+                  : "text-amber-600"
             }`}
           >
-            {numeroDoc.length}/{maxLen} ({minLen}–{maxLen} {esPasaporte ? "car." : "dígitos"})
+            {longitudValida
+              ? "Formato válido"
+              : `Mínimo ${minLen} ${esPasaporte ? "caracteres" : "dígitos"}`}
           </span>
         </div>
         <div className="flex items-center gap-2.5">

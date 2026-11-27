@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
-import type { CategoriaTramite, TramiteResumen } from "../types/catalogo.types";
+import type { TramiteResumen } from "../types/catalogo.types";
 import {
-  CATEGORIAS,
   ENTES_BASE,
   coincideBusqueda,
   type EnteFiltro,
@@ -22,9 +21,14 @@ interface CatalogoViewProps {
 export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
-  const [categoriaActiva, setCategoriaActiva] = useState<"Todas" | CategoriaTramite>("Todas");
+  const [categoriaActiva, setCategoriaActiva] = useState<string>("Todas");
   const [enteActivo, setEnteActivo] = useState<EnteFiltro>("Todos");
   const [codigoRastreo, setCodigoRastreo] = useState("");
+
+  const categoriasDisponibles = [
+    "Todas",
+    ...Array.from(new Set(tramitesIniciales.map((t) => t.categoria).filter(Boolean))),
+  ];
 
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
@@ -122,7 +126,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
             role="group"
             aria-label="Filtrar por categoría"
           >
-            {CATEGORIAS.map((cat) => (
+            {categoriasDisponibles.map((cat) => (
               <button
                 key={cat}
                 type="button"

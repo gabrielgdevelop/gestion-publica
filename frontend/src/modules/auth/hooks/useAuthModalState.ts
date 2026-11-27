@@ -57,8 +57,8 @@ export function useAuthModalState(
 
   useEffect(() => {
     if (tiposDocAplicables.length === 0) return;
-    if (!tiposDocAplicables.some((t) => t.id === tipoDocId)) {
-      setTipoDocId(tiposDocAplicables[0].id);
+    if (!tiposDocAplicables.some((t) => String(t.id) === String(tipoDocId))) {
+      setTipoDocId(String(tiposDocAplicables[0].id));
     }
   }, [tiposDocAplicables, tipoDocId]);
 

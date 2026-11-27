@@ -158,15 +158,27 @@ export function BackofficeView() {
           ) : (
             <div className="mt-6 grid gap-6 lg:grid-cols-12">
               <div className="space-y-2.5 lg:col-span-4">
-                {s.solicitudes.map((sol) => (
+                {s.solicitudes.map((sol) => {
+                  const colorTarjeta: Record<string, string> = {
+                    slate: "border-l-slate-400 bg-slate-50/80",
+                    amber: "border-l-amber-500 bg-amber-50/60",
+                    blue: "border-l-blue-500 bg-blue-50/60",
+                    rose: "border-l-rose-500 bg-rose-50/60",
+                    red: "border-l-red-500 bg-red-50/60",
+                    sky: "border-l-sky-500 bg-sky-50/60",
+                    indigo: "border-l-indigo-500 bg-indigo-50/60",
+                    emerald: "border-l-emerald-600 bg-emerald-50/60",
+                  };
+                  const tono = colorTarjeta[sol.estado_actual.color_ui] || colorTarjeta.slate;
+                  return (
                   <button
                     key={sol.id}
                     type="button"
                     onClick={() => s.setActivaId(sol.id)}
-                    className={`w-full rounded-2xl border p-4 text-left transition ${
+                    className={`w-full rounded-2xl border border-l-4 p-4 text-left transition ${tono} ${
                       s.activa?.id === sol.id
-                        ? "border-[#2563EB] bg-blue-50/40 ring-2 ring-blue-500/15"
-                        : "border-slate-200 bg-white hover:border-slate-300"
+                        ? "border-slate-400 ring-2 ring-[#0F294A]/15"
+                        : "border-slate-200 hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -189,7 +201,8 @@ export function BackofficeView() {
                       />
                     </div>
                   </button>
-                ))}
+                  );
+                })}
               </div>
 
               {s.activa && (

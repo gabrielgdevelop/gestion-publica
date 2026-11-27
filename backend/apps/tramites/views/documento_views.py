@@ -73,14 +73,15 @@ def post_subir_documento_solicitud(request: Request, solicitud_id: str) -> Respo
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_descargar_documento_seguro(request: Request, documento_id: str):
-    doc = get_object_or_404(
-        DocumentoSolicitud.objects.select_related(
-            "solicitud__solicitante_perfil",
-            "solicitud__tipo_tramite__institucion",
-            "requisito",
-        ),
-        id=documento_id,
+    qs = DocumentoSolicitud.objects.select_related(
+        "solicitud__solicitante_perfil",
+        "solicitud__tipo_tramite__institucion",
+        "requisito",
     )
+    if str(documento_id).isdigit():
+        doc = get_object_or_404(qs, id=int(documento_id))
+    else:
+        doc = get_object_or_404(qs, documento_uuid=documento_id)
     perfil = getattr(request.user, "perfil", None)
     es_dueno = bool(perfil and doc.solicitud.solicitante_perfil_id == perfil.id)
 

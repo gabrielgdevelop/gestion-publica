@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, CheckCircle2, ClipboardList, FileText, Loader2 } from "lucide-react";
-import { UbicacionPerfilForm } from "@/modules/auth/components/UbicacionPerfilForm";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import type {
   EvaluacionCasoResponse,
@@ -142,14 +141,6 @@ export function AsistentePasoReglas({
         conceptos={conceptosPago}
         costoBaseTexto={tramite.costo_base}
       />
-
-      {pedirUbicacion && usuario && !usuario.direccion && (
-        <UbicacionPerfilForm
-          titulo="Registra tu ubicación"
-          descripcion="Este trámite requiere conocer tu ubicación para asignarte atención y sede cercana."
-          onGuardado={onUbicacionGuardada}
-        />
-      )}
 
       {/* Acción principal */}
       <div className="flex justify-end pt-1">
