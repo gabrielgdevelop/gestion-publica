@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronUp, MoreHorizontal } from "lucide-react";
 import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
@@ -20,6 +21,8 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   const [categoriaActiva, setCategoriaActiva] = useState<string>("Todas");
   const [enteActivo, setEnteActivo] = useState<string>("Todos");
   const [codigoRastreo, setCodigoRastreo] = useState("");
+  const [verTodosEntesMovil, setVerTodosEntesMovil] = useState(false);
+  const [verTodasCatsMovil, setVerTodasCatsMovil] = useState(false);
 
   const tramitesSeguros = useMemo(
     () => (Array.isArray(tramitesIniciales) ? tramitesIniciales : []),
@@ -61,7 +64,6 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
 
   const handleSeleccionarEnte = (ente: string) => {
     setEnteActivo(ente);
-    // Si la categoría seleccionada no existe en el nuevo ente, volver automáticamente a "Todas"
     if (ente !== "Todos" && categoriaActiva !== "Todas") {
       const existeCatEnEnte = tramitesSeguros.some(
         (t) =>
@@ -149,21 +151,44 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
             role="group"
             aria-label="Filtrar por institución"
           >
-            {entesDisponibles.map((ente) => (
+            {entesDisponibles.map((ente, idx) => {
+              const ocultoEnMovil = !verTodosEntesMovil && idx >= 3 && enteActivo !== ente;
+              return (
+                <button
+                  key={ente}
+                  type="button"
+                  aria-pressed={enteActivo === ente}
+                  onClick={() => handleSeleccionarEnte(ente)}
+                  className={`${
+                    ocultoEnMovil ? "hidden sm:inline-flex" : "inline-flex"
+                  } items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                    enteActivo === ente
+                      ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
+                      : "border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:text-[#0F294A]"
+                  }`}
+                >
+                  {ente}
+                </button>
+              );
+            })}
+            {entesDisponibles.length > 3 && (
               <button
-                key={ente}
                 type="button"
-                aria-pressed={enteActivo === ente}
-                onClick={() => handleSeleccionarEnte(ente)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                  enteActivo === ente
-                    ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
-                    : "border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:text-[#0F294A]"
-                }`}
+                onClick={() => setVerTodosEntesMovil((v) => !v)}
+                aria-expanded={verTodosEntesMovil}
+                aria-label={verTodosEntesMovil ? "Ver menos instituciones" : "Ver más instituciones"}
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0F294A] sm:hidden"
               >
-                {ente}
+                {verTodosEntesMovil ? (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5" />
+                    Menos
+                  </>
+                ) : (
+                  <MoreHorizontal className="h-4 w-4" />
+                )}
               </button>
-            ))}
+            )}
           </div>
         </div>
 
@@ -173,21 +198,44 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
             role="group"
             aria-label="Filtrar por categoría"
           >
-            {categoriasDisponibles.map((cat) => (
+            {categoriasDisponibles.map((cat, idx) => {
+              const ocultoEnMovil = !verTodasCatsMovil && idx >= 3 && categoriaActiva !== cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={categoriaActiva === cat}
+                  onClick={() => setCategoriaActiva(cat)}
+                  className={`${
+                    ocultoEnMovil ? "hidden sm:inline-flex" : "inline-flex"
+                  } items-center rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                    categoriaActiva === cat
+                      ? "bg-[#2563EB] text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]"
+                      : "text-slate-600 hover:bg-white hover:text-[#0F294A]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+            {categoriasDisponibles.length > 3 && (
               <button
-                key={cat}
                 type="button"
-                aria-pressed={categoriaActiva === cat}
-                onClick={() => setCategoriaActiva(cat)}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                  categoriaActiva === cat
-                    ? "bg-[#2563EB] text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]"
-                    : "text-slate-600 hover:bg-white hover:text-[#0F294A]"
-                }`}
+                onClick={() => setVerTodasCatsMovil((v) => !v)}
+                aria-expanded={verTodasCatsMovil}
+                aria-label={verTodasCatsMovil ? "Ver menos categorías" : "Ver más categorías"}
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0F294A] sm:hidden"
               >
-                {cat}
+                {verTodasCatsMovil ? (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5" />
+                    Menos
+                  </>
+                ) : (
+                  <MoreHorizontal className="h-4 w-4" />
+                )}
               </button>
-            ))}
+            )}
           </div>
 
           <span className="text-xs font-medium text-slate-400" aria-live="polite">
