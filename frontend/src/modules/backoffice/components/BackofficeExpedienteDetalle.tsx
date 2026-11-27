@@ -1,9 +1,11 @@
 "use client";
 
-import { History, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { History, KeyRound, Loader2 } from "lucide-react";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
 import { BackofficeRevisionDocumentos } from "./BackofficeRevisionDocumentos";
+import { PresidentialOtpModal } from "./PresidentialOtpModal";
 
 const SIGUIENTES_ESTADOS: Record<string, { codigo: string; etiqueta: string; tono: string }[]> = {
   PREVALIDADA_QR: [
@@ -39,6 +41,7 @@ const SIGUIENTES_ESTADOS: Record<string, { codigo: string; etiqueta: string; ton
 interface BackofficeExpedienteDetalleProps {
   solicitud: SolicitudTramite;
   puedeAprobarDocs: boolean;
+  puedeAutogestionEjecutiva?: boolean;
   notaEstado: string;
   notasDoc: Record<string, string>;
   procesandoId: string | null;
@@ -46,12 +49,14 @@ interface BackofficeExpedienteDetalleProps {
   onNotaDocChange: (docId: string, value: string) => void;
   onCambiarEstado: (estadoCodigo: string) => void;
   onRevisarDoc: (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => void;
+  onAutogestionCompletada?: (mensaje: string) => void;
   onError: (mensaje: string) => void;
 }
 
 export function BackofficeExpedienteDetalle({
   solicitud,
   puedeAprobarDocs,
+  puedeAutogestionEjecutiva = false,
   notaEstado,
   notasDoc,
   procesandoId,
@@ -59,9 +64,14 @@ export function BackofficeExpedienteDetalle({
   onNotaDocChange,
   onCambiarEstado,
   onRevisarDoc,
+  onAutogestionCompletada,
   onError,
 }: BackofficeExpedienteDetalleProps) {
+  const [mostrarOtpModal, setMostrarOtpModal] = useState(false);
   const acciones = SIGUIENTES_ESTADOS[solicitud.estado_actual.codigo];
+  const expedienteCerrado = ["APROBADO", "APROBADA", "FINALIZADA", "RECHAZADA"].includes(
+    solicitud.estado_actual.codigo
+  );
 
   return (
     <div className="space-y-5 lg:col-span-8">
@@ -114,7 +124,35 @@ export function BackofficeExpedienteDetalle({
             </div>
           </div>
         )}
+
+        {puedeAutogestionEjecutiva && !expedienteCerrado && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3">
+            <div className="text-xs text-amber-950">
+              <p className="font-bold">Autogestión Ejecutiva Auditada (Presidente)</p>
+              <p className="mt-0.5 text-[11px] text-amber-800">
+                Requiere OTP al correo institucional y justificación escrita registrada en Inspectoría.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMostrarOtpModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Autogestión Ejecutiva (OTP)
+            </button>
+          </div>
+        )}
       </div>
+
+      <PresidentialOtpModal
+        abierto={mostrarOtpModal}
+        solicitudId={solicitud.id}
+        codigoExpediente={solicitud.codigo_expediente}
+        tramiteTitulo={solicitud.tramite_titulo}
+        onCerrar={() => setMostrarOtpModal(false)}
+        onCompletado={(msg) => onAutogestionCompletada?.(msg)}
+      />
 
       <BackofficeRevisionDocumentos
         solicitud={solicitud}

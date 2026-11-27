@@ -45,6 +45,11 @@ export function useBackofficeState() {
   const puedeVersionar = Boolean(
     esAdminGlobal || usuario?.asignaciones?.some((a) => a.rol.puede_versionar_tramites)
   );
+  const puedeAutogestionEjecutiva = Boolean(
+    usuario?.asignaciones?.some(
+      (a) => a.rol.puede_autogestion_ejecutiva || a.rol.codigo === "PRESIDENTE_INSTITUCION"
+    )
+  );
 
   const cargarBandeja = async () => {
     setCargando(true);
@@ -139,6 +144,21 @@ export function useBackofficeState() {
     setTramites(lista);
   };
 
+  const recargarExpedienteActivo = async (msg: string) => {
+    setError(null);
+    setMensajeExito(msg);
+    if (!activa) {
+      await cargarBandeja();
+      return;
+    }
+    try {
+      const det = await obtenerDetalleBackoffice(activa.id);
+      setSolicitudes((prev) => prev.map((s) => (s.id === activa.id ? det : s)));
+    } catch {
+      await cargarBandeja();
+    }
+  };
+
   const siglasAsignadas = new Set(usuario?.asignaciones?.map((a) => a.institucion.siglas) || []);
   const tramitesEditables = esAdminGlobal
     ? tramites
@@ -173,10 +193,12 @@ export function useBackofficeState() {
     esAdminGlobal,
     puedeAprobarDocs,
     puedeVersionar,
+    puedeAutogestionEjecutiva,
     tramitesEditables,
     cargarBandeja,
     handleRevisarDoc,
     handleCambiarEstado,
     recargarTramites,
+    recargarExpedienteActivo,
   };
 }

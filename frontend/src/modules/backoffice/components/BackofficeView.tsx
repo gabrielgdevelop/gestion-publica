@@ -221,6 +221,7 @@ export function BackofficeView() {
                 <BackofficeExpedienteDetalle
                   solicitud={s.activa}
                   puedeAprobarDocs={s.puedeAprobarDocs}
+                  puedeAutogestionEjecutiva={s.puedeAutogestionEjecutiva}
                   notaEstado={s.notaEstado}
                   notasDoc={s.notasDoc}
                   procesandoId={s.procesandoId}
@@ -230,6 +231,7 @@ export function BackofficeView() {
                   }
                   onCambiarEstado={s.handleCambiarEstado}
                   onRevisarDoc={s.handleRevisarDoc}
+                  onAutogestionCompletada={s.recargarExpedienteActivo}
                   onError={s.setError}
                 />
               )}

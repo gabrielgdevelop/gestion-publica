@@ -97,3 +97,29 @@ export function reintentarEventoOutbox(eventoId: number): Promise<{
     body: JSON.stringify({}),
   });
 }
+
+export function solicitarOtpEjecutivo(
+  solicitudId: string
+): Promise<{ ok: boolean; detail: string }> {
+  return apiAuthFetch(`/tramites/backoffice/expedientes/${solicitudId}/solicitar-otp-ejecutivo/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function ejecutarAutogestionEjecutiva(
+  solicitudId: string,
+  otp_codigo: string,
+  justificacion: string
+): Promise<{
+  ok?: boolean;
+  codigo_expediente?: string;
+  estado?: string;
+  alerta_anticorrupcion_id?: number;
+  detail?: string;
+}> {
+  return apiAuthFetch(`/tramites/backoffice/expedientes/${solicitudId}/autogestion-ejecutiva/`, {
+    method: "POST",
+    body: JSON.stringify({ otp_codigo, justificacion }),
+  });
+}
