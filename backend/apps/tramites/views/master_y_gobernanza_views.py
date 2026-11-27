@@ -777,6 +777,9 @@ def master_crear_tramite(request: Request) -> Response:
             "activo": True,
         },
     )
+    from apps.tramites.views.catalogo_views import invalidar_cache_catalogo
+
+    invalidar_cache_catalogo()
     return Response(
         {"id": tramite.id, "slug": tramite.slug, "titulo": tramite.titulo, "version": tramite.version},
         status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,

@@ -73,20 +73,36 @@ def construir_historial_juridico(perfil: Perfil) -> dict:
         )
     else:
         # 1. Partida de Nacimiento (0+ años - universal en Venezuela)
-        tiene_partida_boveda = "PARTIDA_NACIMIENTO" in codigos_boveda
+        sol_partida = slugs_solicitud.get("partida-nacimiento-certificada-saren")
+        tiene_partida_aprobada = bool(
+            sol_partida
+            and sol_partida.estado_actual.codigo
+            in ("APROBADO", "APROBADA", "FINALIZADO", "FINALIZADA", "PREVALIDADO_QR", "PREVALIDADA_QR")
+        )
+        tiene_partida_boveda = "PARTIDA_NACIMIENTO" in codigos_boveda or tiene_partida_aprobada
         hitos_esenciales.append(
             {
                 "codigo": "PARTIDA_NACIMIENTO",
                 "titulo": "Partida de Nacimiento Certificada",
                 "ente": "SAREN",
                 "etapa_edad": "Desde el nacimiento (0+ años)",
-                "estado": "VIGENTE" if tiene_partida_boveda else "POR_RESGUARDAR",
+                "estado": (
+                    "VIGENTE"
+                    if tiene_partida_boveda
+                    else ("EN_TRAMITE" if sol_partida else "PENDIENTE")
+                ),
                 "detalle": (
                     "Resguardada y verificada en tu Bóveda Digital para reutilización Once-Only."
                     if tiene_partida_boveda
-                    else "Documento base de identidad civil. Se resguardará automáticamente al ser aprobada en cualquier trámite."
+                    else (
+                        f"Solicitud {sol_partida.codigo_expediente} en estado {sol_partida.estado_actual.nombre}."
+                        if sol_partida
+                        else "Documento base de identidad civil. Es prerrequisito obligatorio para notas certificadas y trámites educativos."
+                    )
                 ),
-                "tramite_slug": None,
+                "tramite_slug": (
+                    None if (tiene_partida_boveda or sol_partida) else "partida-nacimiento-certificada-saren"
+                ),
             }
         )
 

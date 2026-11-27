@@ -383,10 +383,35 @@ def seed_tramites_y_dag(
     _link_req(t_mppe, requisitos["PARTIDA_NACIMIENTO"])
     tramites[t_mppe.slug] = t_mppe
 
-    # Grafo DAG Inicial de Prerrequisitos Interinstitucionales
+    # 13. SAREN · Copia Certificada / Registro de Partida de Nacimiento
+    t_part, _ = TipoTramite.objects.update_or_create(
+        slug="partida-nacimiento-certificada-saren",
+        defaults={
+            "institucion": instituciones["SAREN"],
+            "categoria": categorias["registros-notarias"],
+            "titulo": "Registro y Copia Certificada de Partida de Nacimiento (SAREN)",
+            "descripcion_corta": "Registra o solicita la copia certificada de tu Partida de Nacimiento ante el Registro Civil / SAREN para resguardarla en tu Bóveda Digital.",
+            "tiempo_estimado": tiempos["3_DIAS"],
+            "tipo_cobro": tipos_cobro["GRATUITO"],
+            "moneda_base": usd,
+            "monto_base_usd": Decimal("0.00"),
+            "vigencia": vigencias["PERMANENTE"],
+            "canal": canales["MIXTO_TAQUILLA"],
+            "politica_edad": politicas_edad["TODA_EDAD"],
+            "clasificacion": clasificaciones["EVENTO_VIDA_RECUPERACION"],
+            "requiere_cita": True,
+        },
+    )
+    _link_req(t_part, requisitos["CEDULA_IDENTIDAD"])
+    _link_req(t_part, requisitos["PARTIDA_NACIMIENTO"])
+    tramites[t_part.slug] = t_part
+
+    # Grafo DAG Inicial de Prerrequisitos Interinstitucionales (bloqueo lógico real)
     aristas_dag = [
         ("emision-pasaporte-ordinario", "renovacion-cedula-identidad", "Cédula vigente obligatoria para pasaporte SAIME."),
-        ("inscripcion-rif-primera-vez", "renovacion-cedula-identidad", "Identidad civil SAIME requerida para emitir RIF."),
+        ("inscripcion-rif-primera-vez", "renovacion-cedula-identidad", "Sin cédula vigente (SAIME) no es posible inscribir el RIF ante el SENIAT."),
+        ("partida-nacimiento-certificada-saren", "renovacion-cedula-identidad", "Sin cédula vigente (SAIME) no se puede gestionar la copia certificada de partida de nacimiento."),
+        ("copia-certificada-titulo-cdce", "partida-nacimiento-certificada-saren", "Sin partida de nacimiento certificada (SAREN) no se pueden tramitar notas certificadas ni título de bachiller."),
         ("constitucion-empresa-mercantil", "inscripcion-rif-primera-vez", "RIF personal obligatorio para socios de empresa mercantil."),
         ("registro-marca-comercial", "inscripcion-rif-primera-vez", "RIF vigente requerido para registrar marca en SAPI."),
         ("inscripcion-registro-contratistas", "constitucion-empresa-mercantil", "Acta constitutiva SAREN obligatoria para inscripción en RNC."),

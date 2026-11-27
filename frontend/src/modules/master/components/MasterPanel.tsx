@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Building2,
   CheckCircle2,
+  FilePlus2,
   Landmark,
   Link2,
   PlusCircle,
@@ -37,6 +38,12 @@ export function MasterPanel() {
 
   const [siglas, setSiglas] = useState("");
   const [nombre, setNombre] = useState("");
+  const [nuevoTrInst, setNuevoTrInst] = useState("");
+  const [nuevoTrTitulo, setNuevoTrTitulo] = useState("");
+  const [nuevoTrSlug, setNuevoTrSlug] = useState("");
+  const [nuevoTrDesc, setNuevoTrDesc] = useState("");
+  const [nuevoTrMonto, setNuevoTrMonto] = useState("0");
+  const [nuevoTrCanal, setNuevoTrCanal] = useState("MIXTO_TAQUILLA");
   const [origenSlug, setOrigenSlug] = useState("");
   const [preSlug, setPreSlug] = useState("");
   const [descripcionRegla, setDescripcionRegla] = useState("");
@@ -55,6 +62,9 @@ export function MasterPanel() {
       setInstituciones(resInst.instituciones || []);
       setDependencias(resDag.aristas || []);
       setTramites(listaTramites);
+      if ((resInst.instituciones || []).length > 0) {
+        setNuevoTrInst((prev) => prev || resInst.instituciones[0].siglas);
+      }
       if (listaTramites.length >= 2) {
         setOrigenSlug((prev) => prev || listaTramites[0].slug);
         setPreSlug((prev) => prev || listaTramites[1].slug);
@@ -96,6 +106,43 @@ export function MasterPanel() {
       await cargar();
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo registrar la institución.");
+    }
+  };
+
+  const handleCrearTramite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const slugLimpio = (nuevoTrSlug || nuevoTrTitulo)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    if (!nuevoTrInst || !nuevoTrTitulo.trim() || !slugLimpio) return;
+    setMensaje(null);
+    setError(null);
+    try {
+      const res = await apiAuthFetch<{ slug: string; titulo: string }>(
+        "/tramites/master/tramites/",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            institucion_siglas: nuevoTrInst,
+            slug: slugLimpio,
+            titulo: nuevoTrTitulo.trim(),
+            descripcion_corta: nuevoTrDesc.trim() || nuevoTrTitulo.trim(),
+            monto_base_usd: nuevoTrMonto || "0",
+            canal: nuevoTrCanal,
+          }),
+        }
+      );
+      setMensaje(`Trámite «${res.titulo}» (${res.slug}) publicado en el catálogo nacional.`);
+      setNuevoTrTitulo("");
+      setNuevoTrSlug("");
+      setNuevoTrDesc("");
+      setNuevoTrMonto("0");
+      await cargar();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo crear el trámite.");
     }
   };
 
@@ -319,6 +366,105 @@ export function MasterPanel() {
           </div>
         </section>
       </div>
+
+      {/* Tarjeta 3: Crear Nuevo Trámite en el Catálogo Nacional */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h2 className="flex items-center gap-2 text-base font-bold text-[#0F294A]">
+          <FilePlus2 className="h-5 w-5 text-[#1D4ED8]" />
+          Crear Nuevo Trámite en el Catálogo Nacional
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Publica nuevos trámites directamente bajo cualquier institución registrada (ej. SAREN, SAIME, MPPE) y luego vincula sus prerrequisitos en la tarjeta superior.
+        </p>
+
+        <form onSubmit={handleCrearTramite} className="mt-4 grid gap-3.5 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">Institución</label>
+            <select
+              value={nuevoTrInst}
+              onChange={(e) => setNuevoTrInst(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-[#0F294A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            >
+              {instituciones.map((inst) => (
+                <option key={inst.id} value={inst.siglas}>
+                  {inst.siglas} · {inst.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">Título del trámite</label>
+            <input
+              type="text"
+              required
+              value={nuevoTrTitulo}
+              onChange={(e) => setNuevoTrTitulo(e.target.value)}
+              placeholder="Ej. Registro de Partida de Nacimiento Certificada"
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-[#0F294A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Identificador URL / Slug (opcional, se genera automático)
+            </label>
+            <input
+              type="text"
+              value={nuevoTrSlug}
+              onChange={(e) => setNuevoTrSlug(e.target.value)}
+              placeholder="partida-nacimiento-certificada-saren"
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono text-xs text-[#0F294A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">Arancel (USD)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={nuevoTrMonto}
+                onChange={(e) => setNuevoTrMonto(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-[#0F294A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">Canal</label>
+              <select
+                value={nuevoTrCanal}
+                onChange={(e) => setNuevoTrCanal(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-[#0F294A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              >
+                <option value="DIGITAL">100% Digital</option>
+                <option value="MIXTO_TAQUILLA">Pre-validación + Taquilla</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700">Descripción breve</label>
+            <input
+              type="text"
+              value={nuevoTrDesc}
+              onChange={(e) => setNuevoTrDesc(e.target.value)}
+              placeholder="Explica al ciudadano qué obtiene y cuándo debe solicitarlo..."
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-[#0F294A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0F294A] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#163A66]"
+            >
+              <FilePlus2 className="h-4 w-4" />
+              Publicar trámite en el catálogo
+            </button>
+          </div>
+        </form>
+      </section>
     </div>
   );
 }
