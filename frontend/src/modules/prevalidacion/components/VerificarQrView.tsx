@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Printer, ShieldCheck, XCircle, Zap } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileDown, Printer, ShieldCheck, XCircle, Zap } from "lucide-react";
 import { apiFetch } from "@/core/api/apiClient";
+
+const API_PUBLIC_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 interface VerificacionQrResponse {
   valido: boolean;
@@ -60,14 +63,25 @@ export function VerificarQrView({ identificador }: { identificador: string }) {
           Volver al portal
         </Link>
         {data && (
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] hover:bg-slate-50"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Imprimir comprobante
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href={`${API_PUBLIC_URL}/tramites/verificar/${encodeURIComponent(data.codigo_expediente)}/pdf/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+            >
+              <FileDown className="h-3.5 w-3.5" />
+              Descargar PDF oficial
+            </a>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] hover:bg-slate-50"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Imprimir
+            </button>
+          </div>
         )}
       </div>
 

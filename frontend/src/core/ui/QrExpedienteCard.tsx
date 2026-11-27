@@ -2,7 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, CircleAlert, Copy, ExternalLink, ShieldCheck, X } from "lucide-react";
+import {
+  Check,
+  CircleAlert,
+  Copy,
+  ExternalLink,
+  FileDown,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+
+const API_PUBLIC_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 interface QrExpedienteCardProps {
   codigoExpediente: string;
@@ -178,6 +189,15 @@ export function QrExpedienteCard({
           <ExternalLink className="h-3.5 w-3.5 shrink-0" />
           <span className="break-words">Vista de taquilla</span>
         </Link>
+        <a
+          href={`${API_PUBLIC_URL}/tramites/verificar/${encodeURIComponent(codigoExpediente)}/pdf/`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-center text-xs font-semibold leading-snug text-[#1D4ED8] transition hover:bg-blue-100"
+        >
+          <FileDown className="h-3.5 w-3.5 shrink-0" />
+          <span className="break-words">Descargar PDF oficial</span>
+        </a>
         <button
           type="button"
           onClick={handleCopiar}

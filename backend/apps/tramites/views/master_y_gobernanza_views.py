@@ -3,6 +3,7 @@
 from decimal import Decimal
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -40,6 +41,7 @@ from apps.tramites.services.gobernanza_service import (
     subir_documento_versionado,
     verificar_jurisdiccion_institucional,
 )
+from apps.tramites.services.pdf_service import generar_comprobante_pdf_bytes
 from apps.tramites.services.qr_service import cachear_qr_en_redis, consultar_qr_polimorfico, firmar_qr_hmac
 from apps.users.models import AsignacionFuncionario
 from apps.users.selectors.usuario_selectors import obtener_perfil_por_user
@@ -87,6 +89,73 @@ def get_verificar_qr_polimorfico(request: Request, token: str) -> Response:
     if not data:
         return Response({"valido": False, "detail": "Código QR no encontrado o inválido."}, status=status.HTTP_404_NOT_FOUND)
     return Response(data)
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def get_verificar_qr_pdf(request: Request, token: str):
+    sol = (
+        SolicitudTramite.objects.select_related(
+            "tipo_tramite__institucion",
+            "estado_actual",
+            "solicitante_perfil__tipo_documento",
+        )
+        .filter(qr_token_hash=token)
+        .first()
+    )
+    if not sol:
+        sol = (
+            SolicitudTramite.objects.select_related(
+                "tipo_tramite__institucion",
+                "estado_actual",
+                "solicitante_perfil__tipo_documento",
+            )
+            .filter(codigo_expediente__iexact=token)
+            .first()
+        )
+    if not sol:
+        return Response({"detail": "Expediente no encontrado."}, status=status.HTTP_404_NOT_FOUND)
+
+    mostrar_completo = False
+    if getattr(request.user, "is_authenticated", False):
+        perfil = obtener_perfil_por_user(request.user)
+        if perfil and (
+            sol.solicitante_perfil_id == perfil.id
+            or AsignacionFuncionario.objects.filter(perfil=perfil, activo=True).exists()
+        ):
+            mostrar_completo = True
+
+    pdf_bytes = generar_comprobante_pdf_bytes(sol, mostrar_datos_completos=mostrar_completo)
+    resp = HttpResponse(pdf_bytes, content_type="application/pdf")
+    resp["Content-Disposition"] = f'inline; filename="comprobante-{sol.codigo_expediente}.pdf"'
+    return resp
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_comprobante_pdf_solicitud(request: Request, solicitud_id: int):
+    perfil = obtener_perfil_por_user(request.user)
+    sol = (
+        SolicitudTramite.objects.select_related(
+            "tipo_tramite__institucion",
+            "estado_actual",
+            "solicitante_perfil__tipo_documento",
+        )
+        .filter(id=solicitud_id)
+        .first()
+    )
+    if not sol:
+        return Response({"detail": "Expediente no encontrado."}, status=status.HTTP_404_NOT_FOUND)
+
+    es_dueno = sol.solicitante_perfil_id == perfil.id
+    es_func = AsignacionFuncionario.objects.filter(perfil=perfil, activo=True).exists()
+    if not (es_dueno or es_func):
+        return Response(obtener_mensaje("MSG_SIN_PERMISO_ENTE"), status=status.HTTP_403_FORBIDDEN)
+
+    pdf_bytes = generar_comprobante_pdf_bytes(sol, mostrar_datos_completos=True)
+    resp = HttpResponse(pdf_bytes, content_type="application/pdf")
+    resp["Content-Disposition"] = f'attachment; filename="comprobante-{sol.codigo_expediente}.pdf"'
+    return resp
 
 
 # ---------------------------------------------------------------------------
