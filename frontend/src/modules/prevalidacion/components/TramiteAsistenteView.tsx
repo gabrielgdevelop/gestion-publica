@@ -52,6 +52,12 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   const [procesandoPaso, setProcesandoPaso] = useState(false);
   const [subiendoDocId, setSubiendoDocId] = useState<string | null>(null);
   const [pedirUbicacion, setPedirUbicacion] = useState(false);
+  const [avisoRegulatorio, setAvisoRegulatorio] = useState<{
+    titulo: string;
+    mensaje: string;
+    accion?: string;
+    bloqueante?: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const sincronizar = () => setUsuario(obtenerUsuarioActual());
@@ -82,11 +88,50 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   useEffect(() => {
     if (!tramite) return;
     setEvaluando(true);
+    setAvisoRegulatorio(null);
     evaluarCasoTramite(tramite.slug, respuestas)
       .then(setEvaluacion)
       .catch(() => {})
       .finally(() => setEvaluando(false));
-  }, [tramite, respuestas]);
+
+    // Autoevaluación regulatoria 2026 (edad, SENIAT RIF 409, pasaporte extraviado, adulto mayor)
+    import("@/core/api/apiClient").then(({ apiFetch, ApiError }) => {
+      apiFetch<{
+        prioridad_adulto_mayor?: boolean;
+        alertas?: { titulo: string; mensaje: string; accion_sugerida?: string }[];
+      }>(`/tramites/${tramite.slug}/autoevaluar/`, {
+        method: "POST",
+        body: JSON.stringify({ respuestas }),
+      })
+        .then((res) => {
+          if (res.alertas && res.alertas.length > 0) {
+            const primera = res.alertas[0];
+            setAvisoRegulatorio({
+              titulo: primera.titulo,
+              mensaje: primera.mensaje,
+              accion: primera.accion_sugerida,
+              bloqueante: false,
+            });
+          }
+        })
+        .catch((err: unknown) => {
+          if (err instanceof ApiError && err.data) {
+            const d = err.data as {
+              titulo?: string;
+              mensaje?: string;
+              accion_sugerida?: string;
+              motivo_bloqueo?: { titulo?: string; mensaje?: string };
+            };
+            setAvisoRegulatorio({
+              titulo: d.motivo_bloqueo?.titulo || d.titulo || "Restricción regulatoria",
+              mensaje: d.motivo_bloqueo?.mensaje || d.mensaje || err.message,
+              accion: d.accion_sugerida,
+              bloqueante: true,
+            });
+          }
+        });
+    });
+  }, [tramite, respuestas, usuario]);
 
   const handleIniciarExpedienteYCruce = async () => {
     if (!tramite) return;
@@ -174,6 +219,29 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
 
       <AsistenteCabecera tramite={tramite} solicitud={solicitud} paso={paso} />
 
+      {avisoRegulatorio && (
+        <div
+          className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
+            avisoRegulatorio.bloqueante
+              ? "border-amber-300 bg-amber-50 text-amber-900"
+              : "border-blue-200 bg-blue-50/70 text-[#0F294A]"
+          }`}
+        >
+          <div className="min-w-0 flex-1">
+            <p className="font-bold">{avisoRegulatorio.titulo}</p>
+            <p className="mt-0.5 leading-relaxed opacity-90">{avisoRegulatorio.mensaje}</p>
+          </div>
+          {avisoRegulatorio.accion && avisoRegulatorio.accion.includes("-") && (
+            <Link
+              href={`/tramites/${avisoRegulatorio.accion}`}
+              className="shrink-0 rounded-lg bg-[#0F294A] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#163A66]"
+            >
+              Ir al trámite indicado
+            </Link>
+          )}
+        </div>
+      )}
+
       {error && (
         <div className="mt-4 flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
           <AlertCircle className="h-4 w-4 shrink-0" />
@@ -214,7 +282,18 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
         <AsistentePasoDocumentos
           solicitud={solicitud}
           subiendoDocId={subiendoDocId}
+          montoUsd={(evaluacion?.conceptos_pago ?? []).reduce(
+            (acc, c) => acc + (c.es_exoneracion || c.moneda !== "USD" ? 0 : Number.parseFloat(c.monto) || 0),
+            0
+          )}
+          cedulaUsuario={
+            usuario ? `${usuario.tipo_documento.codigo}-${usuario.numero_documento}` : ""
+          }
+          telefonoUsuario={usuario?.telefono || ""}
           onSubirArchivo={handleSubirArchivo}
+          onPagoConciliado={() => {
+            obtenerDetalleSolicitud(solicitud.id).then(setSolicitud).catch(() => {});
+          }}
         />
       )}
 

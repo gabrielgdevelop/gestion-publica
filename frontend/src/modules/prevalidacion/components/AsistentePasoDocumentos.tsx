@@ -5,17 +5,26 @@ import { ArrowRight, CheckCircle2, FileCheck2, FileUp, Loader2, UploadCloud } fr
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import type { SolicitudTramite } from "../types/expediente.types";
+import { PagoMovilCasheaCard } from "./PagoMovilCasheaCard";
 
 interface AsistentePasoDocumentosProps {
   solicitud: SolicitudTramite;
   subiendoDocId: string | null;
+  montoUsd?: number;
+  cedulaUsuario?: string;
+  telefonoUsuario?: string;
   onSubirArchivo: (requisitoId: string, archivo: File | undefined) => void;
+  onPagoConciliado?: () => void;
 }
 
 export function AsistentePasoDocumentos({
   solicitud,
   subiendoDocId,
+  montoUsd = 0,
+  cedulaUsuario = "",
+  telefonoUsuario = "",
   onSubirArchivo,
+  onPagoConciliado,
 }: AsistentePasoDocumentosProps) {
   const todosValidados =
     solicitud.documentos.length > 0 &&
@@ -49,8 +58,17 @@ export function AsistentePasoDocumentos({
         </div>
       </aside>
 
-      {/* Derecha: Carpeta Digital de Recaudos */}
-      <div className="flex min-w-0 flex-col lg:col-span-3">
+      {/* Derecha: Carpeta Digital de Recaudos + Pago Móvil BNC si aplica arancel */}
+      <div className="flex min-w-0 flex-col gap-5 lg:col-span-3">
+        {montoUsd > 0 && (
+          <PagoMovilCasheaCard
+            solicitudId={String(solicitud.id)}
+            montoUsd={montoUsd}
+            cedulaDefault={cedulaUsuario}
+            telefonoDefault={telefonoUsuario}
+            onConciliado={onPagoConciliado}
+          />
+        )}
         <div className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
           <h2 className="text-base font-bold text-[#0F294A]">Carpeta Digital de Recaudos</h2>
           <p className="mt-1 text-xs text-slate-500">
