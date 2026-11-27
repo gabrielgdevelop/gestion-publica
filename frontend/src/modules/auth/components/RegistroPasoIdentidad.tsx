@@ -16,10 +16,6 @@ interface RegistroPasoIdentidadProps {
   apellidos: string;
   nombreOrganizacion: string;
   firmaPersonal: string;
-  fechaNacimiento: string;
-  sexo: "M" | "F" | "";
-  telefono: string;
-  rif: string;
   enviando: boolean;
   valido: boolean;
   onTipoPersonaChange: (value: TipoPersona) => void;
@@ -29,10 +25,6 @@ interface RegistroPasoIdentidadProps {
   onApellidosChange: (value: string) => void;
   onNombreOrganizacionChange: (value: string) => void;
   onFirmaPersonalChange: (value: string) => void;
-  onFechaNacimientoChange: (value: string) => void;
-  onSexoChange: (value: "M" | "F") => void;
-  onTelefonoChange: (value: string) => void;
-  onRifChange: (value: string) => void;
   onOcrVerificadoChange?: (verificado: boolean) => void;
   onVolver: () => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -47,10 +39,6 @@ export function RegistroPasoIdentidad({
   apellidos,
   nombreOrganizacion,
   firmaPersonal,
-  fechaNacimiento,
-  sexo,
-  telefono,
-  rif,
   enviando,
   valido,
   onTipoPersonaChange,
@@ -60,10 +48,6 @@ export function RegistroPasoIdentidad({
   onApellidosChange,
   onNombreOrganizacionChange,
   onFirmaPersonalChange,
-  onFechaNacimientoChange,
-  onSexoChange,
-  onTelefonoChange,
-  onRifChange,
   onOcrVerificadoChange,
   onVolver,
   onSubmit,
@@ -278,111 +262,35 @@ export function RegistroPasoIdentidad({
       )}
 
       {tipoPersona === "NATURAL" ? (
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="reg-nombres" className={AUTH_LABEL_CLASS}>
-                Nombres
-              </label>
-              <input
-                id="reg-nombres"
-                type="text"
-                required
-                value={nombres}
-                onChange={(e) => onNombresChange(e.target.value)}
-                placeholder="Tus nombres"
-                className={AUTH_INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label htmlFor="reg-apellidos" className={AUTH_LABEL_CLASS}>
-                Apellidos
-              </label>
-              <input
-                id="reg-apellidos"
-                type="text"
-                required
-                value={apellidos}
-                onChange={(e) => onApellidosChange(e.target.value)}
-                placeholder="Tus apellidos"
-                className={AUTH_INPUT_CLASS}
-              />
-            </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="reg-nombres" className={AUTH_LABEL_CLASS}>
+              Nombres
+            </label>
+            <input
+              id="reg-nombres"
+              type="text"
+              required
+              value={nombres}
+              onChange={(e) => onNombresChange(e.target.value)}
+              placeholder="Tus nombres"
+              className={AUTH_INPUT_CLASS}
+            />
           </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="reg-fecha-nac" className={AUTH_LABEL_CLASS}>
-                Fecha de nacimiento
-              </label>
-              <input
-                id="reg-fecha-nac"
-                type="date"
-                required
-                max={new Date().toISOString().split("T")[0]}
-                min="1915-01-01"
-                value={fechaNacimiento}
-                onChange={(e) => onFechaNacimientoChange(e.target.value)}
-                className={AUTH_INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <span className={AUTH_LABEL_CLASS}>Sexo</span>
-              <div className="grid h-12 grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
-                {(
-                  [
-                    ["M", "Masculino"],
-                    ["F", "Femenino"],
-                  ] as const
-                ).map(([cod, label]) => (
-                  <button
-                    key={cod}
-                    type="button"
-                    onClick={() => onSexoChange(cod)}
-                    className={`rounded-lg text-xs font-semibold transition ${
-                      sexo === cod
-                        ? "bg-white text-[#0F294A] shadow-xs"
-                        : "text-slate-500 hover:text-slate-700"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div>
+            <label htmlFor="reg-apellidos" className={AUTH_LABEL_CLASS}>
+              Apellidos
+            </label>
+            <input
+              id="reg-apellidos"
+              type="text"
+              required
+              value={apellidos}
+              onChange={(e) => onApellidosChange(e.target.value)}
+              placeholder="Tus apellidos"
+              className={AUTH_INPUT_CLASS}
+            />
           </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="reg-tel" className={AUTH_LABEL_CLASS}>
-                Teléfono (opcional)
-              </label>
-              <input
-                id="reg-tel"
-                type="tel"
-                value={telefono}
-                onChange={(e) => onTelefonoChange(e.target.value)}
-                placeholder="0414-1234567"
-                className={AUTH_INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label htmlFor="reg-rif" className={AUTH_LABEL_CLASS}>
-                RIF (opcional)
-              </label>
-              <input
-                id="reg-rif"
-                type="text"
-                value={rif}
-                onChange={(e) => onRifChange(e.target.value.toUpperCase())}
-                placeholder="V-12345678-0"
-                className={`${AUTH_INPUT_CLASS} font-mono`}
-              />
-            </div>
-          </div>
-          <p className="text-[11px] leading-snug text-slate-500">
-            Tu fecha de nacimiento y sexo nos permiten armar tu historial jurídico según tu edad (cédula, RIF, prioridad adulto mayor).
-          </p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -413,34 +321,6 @@ export function RegistroPasoIdentidad({
               placeholder="Nombre comercial"
               className={AUTH_INPUT_CLASS}
             />
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="reg-tel-org" className={AUTH_LABEL_CLASS}>
-                Teléfono (opcional)
-              </label>
-              <input
-                id="reg-tel-org"
-                type="tel"
-                value={telefono}
-                onChange={(e) => onTelefonoChange(e.target.value)}
-                placeholder="0212-1234567"
-                className={AUTH_INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label htmlFor="reg-rif-org" className={AUTH_LABEL_CLASS}>
-                RIF jurídico (opcional)
-              </label>
-              <input
-                id="reg-rif-org"
-                type="text"
-                value={rif}
-                onChange={(e) => onRifChange(e.target.value.toUpperCase())}
-                placeholder="J-40123456-7"
-                className={`${AUTH_INPUT_CLASS} font-mono`}
-              />
-            </div>
           </div>
         </div>
       )}

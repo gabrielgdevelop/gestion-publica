@@ -122,10 +122,7 @@ export function useAuthModalState(
     Boolean(tipoDocId) &&
     numeroDoc.length >= 6 &&
     (tipoPersona === "NATURAL"
-      ? nombres.trim().length > 0 &&
-        apellidos.trim().length > 0 &&
-        Boolean(fechaNacimiento) &&
-        (sexo === "M" || sexo === "F")
+      ? nombres.trim().length > 0 && apellidos.trim().length > 0
       : nombreOrganizacion.trim().length > 0 && firmaPersonal.trim().length > 0);
 
   const enviarCodigoRegistro = async (esReenvio = false) => {
