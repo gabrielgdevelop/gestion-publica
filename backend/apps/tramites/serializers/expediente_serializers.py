@@ -20,6 +20,12 @@ class DocumentoSolicitudSerializer(serializers.ModelSerializer):
     tamano_max_mb = serializers.IntegerField(source="requisito.tamano_max_mb", read_only=True)
     institucion_emisora = serializers.SerializerMethodField()
     revisado_por = serializers.SerializerMethodField()
+    nombre_original = serializers.CharField(read_only=True)
+    tamano_bytes = serializers.IntegerField(read_only=True)
+    sha256_hash = serializers.CharField(read_only=True)
+    sello_hmac = serializers.CharField(read_only=True)
+    algoritmo_hash = serializers.CharField(read_only=True)
+    version_actual = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = DocumentoSolicitud
@@ -38,6 +44,7 @@ class DocumentoSolicitudSerializer(serializers.ModelSerializer):
             "sha256_hash",
             "sello_hmac",
             "algoritmo_hash",
+            "version_actual",
             "fecha_emision_doc",
             "fecha_vencimiento_doc",
             "observacion_revision",
@@ -77,6 +84,7 @@ class HistorialEstadoSerializer(serializers.ModelSerializer):
 class CitaTaquillaSerializer(serializers.ModelSerializer):
     sede = SedeSerializer(read_only=True)
     estado_cita = serializers.CharField(source="estado_cita.codigo", read_only=True)
+    bloque_horario = serializers.CharField(source="bloque_horario.etiqueta", read_only=True)
     atendido_por = serializers.SerializerMethodField()
 
     class Meta:

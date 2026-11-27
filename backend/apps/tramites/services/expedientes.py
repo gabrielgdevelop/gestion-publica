@@ -153,17 +153,32 @@ def adjuntar_documento_solicitud(
         contexto_firma=contexto_firma,
     )
 
+    from apps.tramites.models import AlgoritmoHash, VersionDocumento
+
     estado_cargado = obtener_estado_documento("CARGADO")
     fecha_vencimiento = None
     if fecha_emision and doc.requisito.tipo_recaudo.vigencia_dias:
         fecha_vencimiento = fecha_emision + timedelta(days=doc.requisito.tipo_recaudo.vigencia_dias)
 
-    doc.archivo = archivo
-    doc.nombre_original = sanitizar_nombre_archivo(archivo.name)
-    doc.tamano_bytes = archivo.size
-    doc.sha256_hash = digest_blake2b
-    doc.sello_hmac = sello_hmac
-    doc.algoritmo_hash = "BLAKE2b-256+HMAC-SHA3"
+    algoritmo, _ = AlgoritmoHash.objects.get_or_create(
+        codigo="BLAKE2B_HMAC_SHA3",
+        defaults={"nombre": "BLAKE2b-256+HMAC-SHA3"},
+    )
+    nueva_v = (doc.version_actual or 0) + 1
+    version = VersionDocumento.objects.create(
+        documento=doc,
+        numero_version=nueva_v,
+        archivo=archivo,
+        nombre_original=sanitizar_nombre_archivo(archivo.name),
+        tamano_bytes=archivo.size,
+        sha256_hash=digest_blake2b,
+        sello_hmac=sello_hmac,
+        algoritmo_hash=algoritmo,
+        subido_por_perfil=actor_perfil,
+        observacion=f"Carga digital v{nueva_v}.",
+    )
+
+    doc.version_vigente = version
     doc.estado = estado_cargado
     doc.fecha_emision_doc = fecha_emision
     doc.fecha_vencimiento_doc = fecha_vencimiento

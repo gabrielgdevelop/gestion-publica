@@ -5,6 +5,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.instituciones.models import Sede
 from apps.tramites.models import (
+    BloqueHorario,
     CitaTaquilla,
     EstadoCita,
     HistorialEstadosSolicitud,
@@ -16,6 +17,21 @@ from apps.users.models import Perfil
 
 def _estado_cita(codigo: str) -> EstadoCita:
     obj, _ = EstadoCita.objects.get_or_create(codigo=codigo, defaults={"nombre": codigo})
+    return obj
+
+
+def _resolver_bloque_horario(valor: str) -> BloqueHorario:
+    texto = str(valor or "").strip()
+    bloque = (
+        BloqueHorario.objects.filter(etiqueta__iexact=texto).first()
+        or BloqueHorario.objects.filter(codigo__iexact=texto).first()
+    )
+    if bloque:
+        return bloque
+    cod = "".join(ch for ch in texto.upper() if ch.isalnum() or ch == "_")[:20] or "BLOQUE_CUSTOM"
+    obj, _ = BloqueHorario.objects.get_or_create(
+        codigo=cod, defaults={"etiqueta": texto or "08:00 - 09:00", "orden": 99}
+    )
     return obj
 
 
@@ -60,24 +76,25 @@ def agendar_cita_taquilla(
     if citas_dia >= sede.capacidad_diaria_citas:
         raise ValidationError({"detail": "La sede alcanzó su capacidad diaria de citas para esa fecha."})
 
+    bloque_obj = _resolver_bloque_horario(bloque_horario)
     cita_existente = getattr(solicitud, "cita_taquilla", None)
     if cita_existente:
         cita_existente.sede = sede
         cita_existente.fecha = fecha_cita
-        cita_existente.bloque_horario = bloque_horario
+        cita_existente.bloque_horario = bloque_obj
         cita_existente.estado_cita = _estado_cita(CitaTaquilla.EstadoCita.REPROGRAMADA)
         cita_existente.save()
         cita = cita_existente
-        nota = f"Cita reprogramada en {sede.nombre} para el {fecha_cita} ({bloque_horario})."
+        nota = f"Cita reprogramada en {sede.nombre} para el {fecha_cita} ({bloque_obj.etiqueta})."
     else:
         cita = CitaTaquilla.objects.create(
             solicitud=solicitud,
             sede=sede,
             fecha=fecha_cita,
-            bloque_horario=bloque_horario,
+            bloque_horario=bloque_obj,
             estado_cita=_estado_cita(CitaTaquilla.EstadoCita.PROGRAMADA),
         )
-        nota = f"Cita agendada en {sede.nombre} para el {fecha_cita} ({bloque_horario})."
+        nota = f"Cita agendada en {sede.nombre} para el {fecha_cita} ({bloque_obj.etiqueta})."
 
     solicitud.sede_asignada = sede
     solicitud.save(update_fields=["sede_asignada", "actualizado_en"])

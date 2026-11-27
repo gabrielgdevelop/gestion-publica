@@ -139,13 +139,16 @@ def consultar_qr_polimorfico(
     # solo el funcionario de taquilla ve datos completos en pantalla, y el titular verdadero
     # obtiene sus datos completos al descargar/imprimir su comprobante PDF oficial.
     if es_funcionario_del_ente:
-        documentos_hashes = list(
-            solicitud.documentos.values(
-                "documento_uuid", "requisito__nombre", "estado__codigo", "sha256_hash", "version_actual"
-            )
-        )
-        for d in documentos_hashes:
-            d["documento_uuid"] = str(d["documento_uuid"])
+        documentos_hashes = [
+            {
+                "documento_uuid": str(d.documento_uuid) if d.documento_uuid else None,
+                "requisito__nombre": d.requisito.nombre,
+                "estado__codigo": d.estado.codigo,
+                "sha256_hash": d.sha256_hash,
+                "version_actual": d.version_actual,
+            }
+            for d in solicitud.documentos.select_related("requisito", "estado", "version_vigente").all()
+        ]
         return {
             **payload,
             "origen_consulta": "POSTGRES_VERIFIED",

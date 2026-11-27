@@ -77,11 +77,12 @@ def get_descargar_documento_seguro(request: Request, documento_id: str):
         "solicitud__solicitante_perfil",
         "solicitud__tipo_tramite__institucion",
         "requisito",
+        "version_vigente__algoritmo_hash",
     )
     if str(documento_id).isdigit():
         doc = get_object_or_404(qs, id=int(documento_id))
     else:
-        doc = get_object_or_404(qs, documento_uuid=documento_id)
+        doc = get_object_or_404(qs, version_vigente__documento_uuid=documento_id)
     perfil = getattr(request.user, "perfil", None)
     es_dueno = bool(perfil and doc.solicitud.solicitante_perfil_id == perfil.id)
 

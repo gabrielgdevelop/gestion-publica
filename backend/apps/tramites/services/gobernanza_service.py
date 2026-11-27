@@ -167,15 +167,21 @@ def subir_documento_versionado(
     archivo,
     actor_perfil: Perfil,
 ) -> tuple[int, dict]:
-    """Sube documento a bóveda con UUIDv4 + SHA-256; bloquea sobreescritura si ya fue aprobado; crea v2 en subsanación."""
+    """Sube documento a bóveda creando versión única en `versiones_documento` y enlazando `version_vigente`."""
+    from apps.tramites.models import AlgoritmoHash
+
     contenido = archivo.read()
     archivo.seek(0)
     sha256, sello = calcular_hash_y_sello(contenido)
     estado_cargado = EstadoDocumento.objects.get(codigo="CARGADO")
+    algoritmo, _ = AlgoritmoHash.objects.get_or_create(
+        codigo="SHA256_HMAC", defaults={"nombre": "SHA-256+HMAC-SHA256"}
+    )
 
     with transaction.atomic():
         doc = (
             DocumentoSolicitud.objects.select_for_update()
+            .select_related("estado", "version_vigente")
             .filter(solicitud=solicitud, requisito=requisito)
             .first()
         )
@@ -185,84 +191,52 @@ def subir_documento_versionado(
                 "detail": "Este documento ya fue aprobado y sellado como inmutable; no puede sobrescribirse.",
             }
 
-        if not doc or (doc.estado.codigo == "PENDIENTE" and not doc.sha256_hash):
-            if not doc:
-                doc = DocumentoSolicitud.objects.create(
-                    solicitud=solicitud,
-                    requisito=requisito,
-                    estado=estado_cargado,
-                    archivo=archivo,
-                    nombre_original=getattr(archivo, "name", "documento.pdf"),
-                    tamano_bytes=len(contenido),
-                    sha256_hash=sha256,
-                    sello_hmac=sello,
-                    version_actual=1,
-                )
-            else:
-                doc.archivo = archivo
-                doc.nombre_original = getattr(archivo, "name", "documento.pdf")
-                doc.tamano_bytes = len(contenido)
-                doc.sha256_hash = sha256
-                doc.sello_hmac = sello
-                doc.version_actual = 1
-                doc.estado = estado_cargado
-                doc.save()
-
-            VersionDocumento.objects.create(
-                documento=doc,
-                numero_version=1,
-                archivo=doc.archivo,
-                nombre_original=doc.nombre_original,
-                tamano_bytes=len(contenido),
-                sha256_hash=sha256,
-                sello_hmac=sello,
-                subido_por_perfil=actor_perfil,
-                observacion="Carga inicial v1.",
-            )
-        else:
-            nueva_v = doc.version_actual + 1
-            doc.archivo = archivo
-            doc.nombre_original = getattr(archivo, "name", f"subsanacion_v{nueva_v}.pdf")
-            doc.tamano_bytes = len(contenido)
-            doc.sha256_hash = sha256
-            doc.sello_hmac = sello
-            doc.version_actual = nueva_v
-            doc.estado = estado_cargado
-            doc.observacion_revision = ""
-            doc.save()
-
-            VersionDocumento.objects.create(
-                documento=doc,
-                numero_version=nueva_v,
-                archivo=doc.archivo,
-                nombre_original=doc.nombre_original,
-                tamano_bytes=len(contenido),
-                sha256_hash=sha256,
-                sello_hmac=sello,
-                subido_por_perfil=actor_perfil,
-                observacion=f"Subsanación documental v{nueva_v}.",
+        es_primera = not doc or (doc.estado.codigo == "PENDIENTE" and not doc.version_vigente_id)
+        if not doc:
+            doc = DocumentoSolicitud.objects.create(
+                solicitud=solicitud,
+                requisito=requisito,
+                estado=estado_cargado,
             )
 
-            # Si el expediente estaba en SUBSANACION_REQUERIDA, regresa a EN_REVISION
-            if solicitud.estado_actual.codigo == "SUBSANACION_REQUERIDA":
-                est_rev = EstadoSolicitud.objects.get(codigo="EN_REVISION")
-                prev = solicitud.estado_actual
-                solicitud.estado_actual = est_rev
-                solicitud.save(update_fields=["estado_actual", "actualizado_en"])
-                HistorialEstadosSolicitud.objects.create(
-                    solicitud=solicitud,
-                    estado_anterior=prev,
-                    estado_nuevo=est_rev,
-                    actor_perfil=actor_perfil,
-                    institucion=solicitud.tipo_tramite.institucion,
-                    observacion=f"Ciudadano cargó subsanación v{nueva_v} para {requisito.nombre}.",
-                )
+        nueva_v = 1 if es_primera else (doc.version_actual + 1)
+        version = VersionDocumento.objects.create(
+            documento=doc,
+            numero_version=nueva_v,
+            archivo=archivo,
+            nombre_original=getattr(archivo, "name", f"documento_v{nueva_v}.pdf"),
+            tamano_bytes=len(contenido),
+            sha256_hash=sha256,
+            sello_hmac=sello,
+            algoritmo_hash=algoritmo,
+            subido_por_perfil=actor_perfil,
+            observacion="Carga inicial v1." if es_primera else f"Subsanación documental v{nueva_v}.",
+        )
+
+        doc.version_vigente = version
+        doc.estado = estado_cargado
+        doc.observacion_revision = ""
+        doc.save(update_fields=["version_vigente", "estado", "observacion_revision", "actualizado_en"])
+
+        if not es_primera and solicitud.estado_actual.codigo == "SUBSANACION_REQUERIDA":
+            est_rev = EstadoSolicitud.objects.get(codigo="EN_REVISION")
+            prev = solicitud.estado_actual
+            solicitud.estado_actual = est_rev
+            solicitud.save(update_fields=["estado_actual", "actualizado_en"])
+            HistorialEstadosSolicitud.objects.create(
+                solicitud=solicitud,
+                estado_anterior=prev,
+                estado_nuevo=est_rev,
+                actor_perfil=actor_perfil,
+                institucion=solicitud.tipo_tramite.institucion,
+                observacion=f"Ciudadano cargó subsanación v{nueva_v} para {requisito.nombre}.",
+            )
 
     return 201, {
         "id": doc.id,
-        "documento_uuid": str(doc.documento_uuid),
-        "version_actual": doc.version_actual,
-        "sha256_hash": doc.sha256_hash,
+        "documento_uuid": str(version.documento_uuid),
+        "version_actual": version.numero_version,
+        "sha256_hash": version.sha256_hash,
         "estado": doc.estado.codigo,
         "inmutable": doc.inmutable,
     }
@@ -280,8 +254,10 @@ def revisar_documento_atomico(
             "solicitud__tipo_tramite__institucion",
             "solicitud__solicitante_perfil__user",
             "requisito__tipo_recaudo",
+            "version_vigente__algoritmo_hash",
         ).get(pk=documento.pk)
         sol = doc.solicitud
+        ver = doc.version_vigente
 
         if aprobar:
             doc.estado = EstadoDocumento.objects.get(codigo="APROBADO")
@@ -291,17 +267,18 @@ def revisar_documento_atomico(
             doc.save()
 
             # Guardar en Bóveda Ciudadana para Cero Duplicidad en futuros trámites
-            if doc.sha256_hash:
+            if ver and ver.sha256_hash:
                 ActivoJuridicoBoveda.objects.update_or_create(
                     perfil=sol.solicitante_perfil,
                     tipo_recaudo=doc.requisito.tipo_recaudo,
                     defaults={
                         "institucion_emisora": doc.requisito.institucion_emisora or sol.tipo_tramite.institucion,
-                        "archivo": doc.archivo,
-                        "nombre_original": doc.nombre_original,
-                        "tamano_bytes": doc.tamano_bytes,
-                        "sha256_hash": doc.sha256_hash,
-                        "sello_hmac": doc.sello_hmac,
+                        "algoritmo_hash": ver.algoritmo_hash,
+                        "archivo": ver.archivo,
+                        "nombre_original": ver.nombre_original,
+                        "tamano_bytes": ver.tamano_bytes,
+                        "sha256_hash": ver.sha256_hash,
+                        "sello_hmac": ver.sello_hmac,
                         "vigente": True,
                         "fecha_emision": doc.fecha_emision_doc or timezone.now().date(),
                         "fecha_vencimiento": doc.fecha_vencimiento_doc,

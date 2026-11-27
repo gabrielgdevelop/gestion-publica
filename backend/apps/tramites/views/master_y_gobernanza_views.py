@@ -208,11 +208,18 @@ def post_iniciar_expediente_v2(request: Request) -> Response:
         )
 
         # Auto-adjuntar recaudos ya validados en la Bóveda Ciudadana (Cero Duplicidad)
+        from apps.tramites.models import AlgoritmoHash, VersionDocumento
+
         est_pend = EstadoDocumento.objects.get(codigo="PENDIENTE")
         est_val = EstadoDocumento.objects.get(codigo="VALIDADO_ENTE")
+        alg_default, _ = AlgoritmoHash.objects.get_or_create(
+            codigo="SHA256_HMAC", defaults={"nombre": "SHA-256+HMAC-SHA256"}
+        )
         activos_map = {
             a.tipo_recaudo_id: a
-            for a in ActivoJuridicoBoveda.objects.filter(perfil=perfil, vigente=True)
+            for a in ActivoJuridicoBoveda.objects.select_related("algoritmo_hash").filter(
+                perfil=perfil, vigente=True
+            )
         }
         auto_adjuntados = 0
         for req_info in eval_data.get("requisitos", []):
@@ -223,18 +230,27 @@ def post_iniciar_expediente_v2(request: Request) -> Response:
             activo = activos_map.get(req.tipo_recaudo_id)
             if activo:
                 auto_adjuntados += 1
-                DocumentoSolicitud.objects.create(
+                doc_bov = DocumentoSolicitud.objects.create(
                     solicitud=sol,
                     requisito=req,
                     estado=est_val,
+                    inmutable=True,
+                    proviene_de_boveda=True,
+                )
+                ver_bov = VersionDocumento.objects.create(
+                    documento=doc_bov,
+                    numero_version=1,
                     archivo=activo.archivo,
                     nombre_original=activo.nombre_original,
                     tamano_bytes=activo.tamano_bytes,
                     sha256_hash=activo.sha256_hash,
                     sello_hmac=activo.sello_hmac,
-                    inmutable=True,
-                    proviene_de_boveda=True,
+                    algoritmo_hash=activo.algoritmo_hash or alg_default,
+                    subido_por_perfil=perfil,
+                    observacion="Auto-adjuntado desde Bóveda Ciudadana (Once-Only).",
                 )
+                doc_bov.version_vigente = ver_bov
+                doc_bov.save(update_fields=["version_vigente", "actualizado_en"])
             else:
                 DocumentoSolicitud.objects.create(
                     solicitud=sol,
@@ -453,7 +469,7 @@ def post_backoffice_revisar_doc_v2(request: Request, documento_id: int) -> Respo
     return Response(
         {
             "id": doc_upd.id,
-            "documento_uuid": str(doc_upd.documento_uuid),
+            "documento_uuid": str(doc_upd.documento_uuid) if doc_upd.documento_uuid else None,
             "estado": doc_upd.estado.codigo,
             "inmutable": doc_upd.inmutable,
             "observacion_revision": doc_upd.observacion_revision,

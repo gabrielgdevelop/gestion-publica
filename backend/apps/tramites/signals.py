@@ -43,7 +43,7 @@ def _registrar_historial_documento(sender, instance: DocumentoSolicitud, created
 def _capturar_previo_cita(sender, instance: CitaTaquilla, **kwargs):
     if instance.pk:
         prev = sender.all_objects.filter(pk=instance.pk).values(
-            "estado_cita_id", "sede_id", "fecha", "bloque_horario"
+            "estado_cita_id", "sede_id", "fecha", "bloque_horario_id"
         ).first()
         instance._prev_cita = prev
     else:
@@ -59,7 +59,7 @@ def _registrar_historial_cita(sender, instance: CitaTaquilla, created: bool, **k
         or prev["estado_cita_id"] != instance.estado_cita_id
         or prev["sede_id"] != instance.sede_id
         or prev["fecha"] != instance.fecha
-        or prev["bloque_horario"] != instance.bloque_horario
+        or prev["bloque_horario_id"] != instance.bloque_horario_id
     )
     if cambio:
         HistorialEstadosCita.objects.create(
@@ -68,7 +68,7 @@ def _registrar_historial_cita(sender, instance: CitaTaquilla, created: bool, **k
             estado_nuevo_id=instance.estado_cita_id,
             sede_id=instance.sede_id,
             fecha=instance.fecha,
-            bloque_horario=instance.bloque_horario,
+            bloque_horario_id=instance.bloque_horario_id,
             actor_perfil_id=instance.atendido_por_perfil_id,
             observacion="Cita programada" if created else "Actualización/transición de cita",
         )

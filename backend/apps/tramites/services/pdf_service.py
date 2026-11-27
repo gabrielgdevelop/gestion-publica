@@ -155,10 +155,11 @@ def generar_comprobante_pdf_bytes(
         c.setFillColor(colors.HexColor("#0F294A"))
         c.setFont("Helvetica", 8.5)
         sede_nombre = cita.sede.nombre if cita.sede else "Sede institucional"
+        horario_txt = cita.bloque_horario.etiqueta if cita.bloque_horario_id else ""
         c.drawString(
             0.82 * inch,
             y - 30,
-            f"Sede: {_truncar(sede_nombre, 58)}   |   Fecha: {cita.fecha_cita}   |   Horario: {cita.bloque_horario}",
+            f"Sede: {_truncar(sede_nombre, 58)}   |   Fecha: {cita.fecha}   |   Horario: {horario_txt}",
         )
         y -= 68
 
@@ -182,7 +183,7 @@ def generar_comprobante_pdf_bytes(
     y -= 18
 
     documentos = list(
-        solicitud.documentos.select_related("requisito", "estado").order_by("id")[:12]
+        solicitud.documentos.select_related("requisito", "estado", "version_vigente").order_by("id")[:12]
     )
     if not documentos:
         c.setFillColor(colors.HexColor("#64748B"))

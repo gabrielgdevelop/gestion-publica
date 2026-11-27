@@ -94,7 +94,11 @@ class HistorialEstadosCita(_AppendOnlyHistoricalBase):
         related_name="historial_citas",
     )
     fecha = models.DateField()
-    bloque_horario = models.CharField(max_length=40)
+    bloque_horario = models.ForeignKey(
+        BloqueHorario,
+        on_delete=models.PROTECT,
+        related_name="historial_citas",
+    )
     actor_perfil = models.ForeignKey(
         Perfil,
         on_delete=models.SET_NULL,

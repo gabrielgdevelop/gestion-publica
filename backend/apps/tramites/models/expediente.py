@@ -1,12 +1,10 @@
-import os
 import secrets
 from django.core.exceptions import PermissionDenied
 from django.db import models
-from django.utils import timezone
-from apps.core.models import DocumentUUIDMixin, ImmutableQuerySet, TimeStampedModel
+from apps.core.models import ImmutableQuerySet, TimeStampedModel
 from apps.instituciones.models import Institucion, Sede
 from apps.users.models import Perfil
-from .catalogos_fijos import EstadoCita, SeveridadAlerta, TipoAlerta
+from .catalogos_fijos import BloqueHorario, EstadoCita, SeveridadAlerta, TipoAlerta
 from .estado import EstadoDocumento, EstadoSolicitud
 from .recaudo import CampoRecaudo, Requisito
 from .tramite import TipoTramite
@@ -15,14 +13,6 @@ from .tramite import TipoTramite
 def generar_verification_token() -> str:
     """Nivel 4: Token opaco de 32 bytes URL-safe para verificación pública QR."""
     return secrets.token_urlsafe(32)
-
-
-def ruta_documento_boveda(instance: "DocumentoSolicitud", filename: str) -> str:
-    """Nivel 2: Ruta stateless en bóveda /{siglas_ente}/{YYYY}/{MM}/{documento_uuid}.{ext}."""
-    ext = os.path.splitext(filename)[1].lower() or ".bin"
-    siglas = instance.solicitud.tipo_tramite.institucion.siglas.upper()
-    ahora = timezone.now()
-    return f"{siglas}/{ahora.year:04d}/{ahora.month:02d}/{instance.documento_uuid}{ext}"
 
 
 class SolicitudTramite(TimeStampedModel):
@@ -82,7 +72,13 @@ class SolicitudTramite(TimeStampedModel):
         return f"{self.codigo_expediente} · {self.tipo_tramite.slug} [{self.estado_actual.codigo}]"
 
 
-class DocumentoSolicitud(TimeStampedModel, DocumentUUIDMixin):
+class DocumentoSolicitud(TimeStampedModel):
+    """Recaudo lógico dentro de un expediente (3FN: NO duplica archivo, hashes ni versión actual).
+
+    Todos los binarios, UUIDs y sellos criptográficos viven únicamente en `versiones_documento`,
+    y `version_vigente` apunta a la versión activa.
+    """
+
     solicitud = models.ForeignKey(
         SolicitudTramite,
         on_delete=models.CASCADE,
@@ -98,13 +94,13 @@ class DocumentoSolicitud(TimeStampedModel, DocumentUUIDMixin):
         on_delete=models.PROTECT,
         related_name="documentos",
     )
-    archivo = models.FileField(upload_to=ruta_documento_boveda, null=True, blank=True)
-    nombre_original = models.CharField(max_length=200, blank=True, default="")
-    tamano_bytes = models.PositiveIntegerField(default=0)
-    sha256_hash = models.CharField(max_length=64, blank=True, default="")
-    sello_hmac = models.CharField(max_length=64, blank=True, default="")
-    algoritmo_hash = models.CharField(max_length=32, default="SHA-256+HMAC-SHA256")
-    version_actual = models.PositiveSmallIntegerField(default=1)
+    version_vigente = models.ForeignKey(
+        "tramites.VersionDocumento",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
     inmutable = models.BooleanField(default=False)
     proviene_de_boveda = models.BooleanField(default=False)
     fecha_emision_doc = models.DateField(null=True, blank=True)
@@ -127,6 +123,40 @@ class DocumentoSolicitud(TimeStampedModel, DocumentUUIDMixin):
                 name="unique_requisito_por_solicitud",
             )
         ]
+
+    @property
+    def documento_uuid(self):
+        return self.version_vigente.documento_uuid if self.version_vigente_id else None
+
+    @property
+    def archivo(self):
+        return self.version_vigente.archivo if self.version_vigente_id else None
+
+    @property
+    def nombre_original(self) -> str:
+        return self.version_vigente.nombre_original if self.version_vigente_id else ""
+
+    @property
+    def tamano_bytes(self) -> int:
+        return self.version_vigente.tamano_bytes if self.version_vigente_id else 0
+
+    @property
+    def sha256_hash(self) -> str:
+        return self.version_vigente.sha256_hash if self.version_vigente_id else ""
+
+    @property
+    def sello_hmac(self) -> str:
+        return self.version_vigente.sello_hmac if self.version_vigente_id else ""
+
+    @property
+    def algoritmo_hash(self) -> str:
+        if self.version_vigente_id and self.version_vigente.algoritmo_hash_id:
+            return self.version_vigente.algoritmo_hash.nombre
+        return "SHA-256+HMAC-SHA256"
+
+    @property
+    def version_actual(self) -> int:
+        return self.version_vigente.numero_version if self.version_vigente_id else 0
 
     def __str__(self) -> str:
         return f"{self.solicitud.codigo_expediente} · {self.requisito.nombre} v{self.version_actual} [{self.estado.codigo}]"
@@ -329,7 +359,11 @@ class CitaTaquilla(TimeStampedModel):
         related_name="citas",
     )
     fecha = models.DateField()
-    bloque_horario = models.CharField(max_length=40)
+    bloque_horario = models.ForeignKey(
+        BloqueHorario,
+        on_delete=models.PROTECT,
+        related_name="citas",
+    )
     estado_cita = models.ForeignKey(
         "tramites.EstadoCita",
         on_delete=models.PROTECT,
@@ -351,4 +385,4 @@ class CitaTaquilla(TimeStampedModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.solicitud.codigo_expediente} · {self.sede.nombre} ({self.fecha} {self.bloque_horario})"
+        return f"{self.solicitud.codigo_expediente} · {self.sede.nombre} ({self.fecha} {self.bloque_horario.etiqueta})"
