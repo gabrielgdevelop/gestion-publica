@@ -34,9 +34,13 @@ def obtener_estado_documento(codigo: str) -> EstadoDocumento:
         raise ValidationError({"detail": f"Estado de documento '{codigo}' no configurado."})
 
 
-def _generar_codigo_expediente(tramite: TipoTramite) -> str:
-    prefijo = tramite.institucion.siglas[:6].upper()
-    return f"EXP-2026-{prefijo}-{secrets.token_hex(3).upper()}"
+def _generar_codigo_expediente(tramite: TipoTramite, perfil: Perfil | None = None) -> str:
+    from apps.tramites.services.gobernanza_service import generar_codigo_expediente_tve
+
+    cod_estado = "DC"
+    if perfil and perfil.direccion:
+        cod_estado = perfil.direccion.parroquia.municipio.estado.codigo_estado or "DC"
+    return generar_codigo_expediente_tve(tramite.institucion.siglas, cod_estado)
 
 
 def _generar_qr_token_hash(codigo_expediente: str, perfil: Perfil) -> str:

@@ -17,8 +17,15 @@ const SIGUIENTES_ESTADOS: Record<string, { codigo: string; etiqueta: string; ton
     },
   ],
   EN_TAQUILLA: [
-    { codigo: "APROBADA", etiqueta: "Emitir Aprobación", tono: "bg-emerald-600 hover:bg-emerald-700" },
+    { codigo: "APROBADO", etiqueta: "Emitir Aprobación", tono: "bg-emerald-600 hover:bg-emerald-700" },
     { codigo: "RECHAZADA", etiqueta: "Rechazar Expediente", tono: "bg-rose-600 hover:bg-rose-700" },
+  ],
+  APROBADO: [
+    {
+      codigo: "FINALIZADA",
+      etiqueta: "Marcar Entregado / Finalizar",
+      tono: "bg-[#0F294A] hover:bg-slate-800",
+    },
   ],
   APROBADA: [
     {
