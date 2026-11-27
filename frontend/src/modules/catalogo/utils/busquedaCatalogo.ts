@@ -85,8 +85,8 @@ const CONECTORES = new Set([
   "hacer",
 ]);
 
-function normalizar(texto: string): string {
-  return texto
+function normalizar(texto: string | undefined | null): string {
+  return String(texto || "")
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

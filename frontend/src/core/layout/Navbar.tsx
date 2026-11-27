@@ -79,44 +79,44 @@ function NavbarContenido() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white pt-[env(safe-area-inset-top)]">
-        {/* Franja oficial soberana estilo USWDS (30px) */}
+        {/* Franja oficial soberana estilo USWDS */}
         <div className="border-b border-slate-200/80 bg-[#F1F5F9]">
-          <div className="mx-auto flex h-[30px] max-w-6xl items-center justify-between px-4 text-[11px] font-medium text-slate-600 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2">
+          <div className="mx-auto flex h-9 max-w-6xl items-center justify-between px-4 text-xs font-medium text-slate-600 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2.5">
               <Image
                 src="/imgs/Flag_of_Venezuela.svg"
                 alt="Bandera de Venezuela"
-                width={18}
-                height={12}
-                className="rounded-[2px] border border-slate-300/60"
+                width={26}
+                height={18}
+                className="h-[18px] w-[26px] shrink-0 rounded-[3px] border border-slate-300/70 object-cover shadow-2xs"
               />
-              <span className="truncate">
+              <span className="truncate font-medium text-slate-700">
                 Portal Oficial Unificado · República Bolivariana de Venezuela
               </span>
             </div>
-            <span className="hidden font-mono text-[10px] text-slate-500 sm:inline">
+            <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
               Interoperabilidad Estatal · Cero Duplicidad
             </span>
           </div>
         </div>
 
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 p-1 ring-1 ring-slate-200">
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50 p-1.5 ring-1 ring-slate-200/90">
               <Image
                 src="/imgs/logo-mincyt.png"
                 alt="Logo MINCYT"
-                width={32}
-                height={32}
-                className="object-contain"
+                width={40}
+                height={40}
+                className="h-9 w-9 object-contain"
                 priority
               />
             </div>
             <div className="min-w-0 leading-tight">
-              <span className="block whitespace-nowrap text-sm font-bold tracking-tight text-[#0F294A]">
+              <span className="block whitespace-nowrap text-base font-bold tracking-tight text-[#0F294A]">
                 Trámites<span className="text-[#1D4ED8]">VE</span>
               </span>
-              <span className="hidden whitespace-nowrap text-[11px] font-medium text-slate-500 min-[360px]:block">
+              <span className="hidden whitespace-nowrap text-xs font-medium text-slate-500 min-[360px]:block">
                 Ventanilla Única Ciudadana
               </span>
             </div>

@@ -1,19 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, LifeBuoy, QrCode, Search, ShieldCheck, X } from "lucide-react";
-import { apiFetch } from "@/core/api/apiClient";
+import { ArrowRight, LifeBuoy, QrCode, Search, X } from "lucide-react";
 import type { TramiteResumen } from "../types/catalogo.types";
 import { SUGERENCIAS_RAPIDAS, buscarTramitesRankeados } from "../utils/busquedaCatalogo";
 import { BuscadorSugerenciasDropdown } from "./BuscadorSugerenciasDropdown";
-
-interface EstadoEnteItem {
-  siglas: string;
-  estado: "ONLINE" | "CONTINGENCIA_OUTBOX" | string;
-  en_linea: boolean;
-  detalle: string;
-}
 
 interface CatalogoHeroBuscadorProps {
   tramites: TramiteResumen[];
@@ -24,17 +16,6 @@ interface CatalogoHeroBuscadorProps {
   onAbrirTramite: (slug: string) => void;
   onRastrearSubmit: (e: React.FormEvent) => void;
 }
-
-const ENTES_BADGES = [
-  "SAIME",
-  "SENIAT",
-  "SAREN",
-  "INTT",
-  "SUNAVI_CAT",
-  "SAPI",
-  "RNC_MUN",
-  "MPPE_CDCE",
-];
 
 export function CatalogoHeroBuscador({
   tramites,
@@ -49,33 +30,6 @@ export function CatalogoHeroBuscador({
   const [enfocado, setEnfocado] = useState(false);
   const [indiceActivo, setIndiceActivo] = useState(0);
   const [avisoSinResultado, setAvisoSinResultado] = useState(false);
-  const [estadoEntes, setEstadoEntes] = useState<EstadoEnteItem[]>([]);
-
-  useEffect(() => {
-    let activo = true;
-    apiFetch<{ bus_disponible: boolean; entes: EstadoEnteItem[] }>("/interoperabilidad/estado-entes/")
-      .then((res) => {
-        if (activo && Array.isArray(res.entes)) {
-          setEstadoEntes(res.entes);
-        }
-      })
-      .catch(() => {
-        // Fallback silencioso: muestra la lista base
-      });
-    return () => {
-      activo = false;
-    };
-  }, []);
-
-  const entesMostrados: EstadoEnteItem[] =
-    estadoEntes.length > 0
-      ? estadoEntes
-      : ENTES_BADGES.map((siglas) => ({
-          siglas,
-          estado: "ONLINE",
-          en_linea: true,
-          detalle: "Conectado vía bus HMAC-SHA256",
-        }));
 
   const resultadosInstantaneos = buscarTramitesRankeados(tramites, busqueda).slice(0, 5);
   const mostrarSugerencias =
@@ -110,42 +64,17 @@ export function CatalogoHeroBuscador({
   };
 
   return (
-    <section className="border-b border-slate-200 bg-[#0F294A] px-4 py-12 text-white sm:px-6 sm:py-16">
-      <div className="mx-auto max-w-4xl">
-        <div
-          className="flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-wide text-slate-300"
-          aria-label="Estado de conectividad de entes federados"
-        >
-          {entesMostrados.map((ente) => (
-            <span
-              key={ente.siglas}
-              title={`${ente.siglas}: ${ente.detalle}`}
-              className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] ${
-                ente.en_linea
-                  ? "border-white/15 bg-white/5 text-slate-200"
-                  : "border-amber-400/40 bg-amber-500/15 text-amber-200"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  ente.en_linea ? "bg-emerald-400" : "animate-pulse bg-amber-400"
-                }`}
-                aria-hidden="true"
-              />
-              {ente.siglas}
-            </span>
-          ))}
-        </div>
-
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+    <section className="border-b border-slate-200 bg-gradient-to-b from-[#0F294A] to-[#13335C] px-4 py-16 text-white sm:px-6 sm:py-24 lg:py-28">
+      <div className="mx-auto max-w-5xl">
+        <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
           {modoHero === "buscar"
             ? "Gestión Digital de Trámites Públicos"
             : "Seguimiento y Verificación de Expedientes"}
         </h1>
 
-        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200/90 sm:text-lg">
           {modoHero === "buscar"
-            ? "Consulta tus requisitos exactos por perfil legal, reutiliza documentos validados de tu Bóveda y verifica tu comprobante oficial con código QR."
+            ? "Consulta tus requisitos exactos por perfil legal, reutiliza documentos validados de tu Bóveda y verifica tu comprobante oficial en línea."
             : "Ingresa tu código de expediente TVE-2026-... o tu token QR para consultar el estado en tiempo real."}
         </p>
 
@@ -153,16 +82,16 @@ export function CatalogoHeroBuscador({
         <div
           role="tablist"
           aria-label="Modo de consulta"
-          className="mt-6 inline-flex items-center gap-1 rounded-lg bg-white/10 p-1"
+          className="mt-8 inline-flex items-center gap-1 rounded-xl bg-white/10 p-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={modoHero === "buscar"}
             onClick={() => setModoHero("buscar")}
-            className={`rounded-md px-4 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
               modoHero === "buscar"
-                ? "bg-white text-[#0F294A]"
+                ? "bg-white text-[#0F294A] shadow-xs"
                 : "text-slate-200 hover:text-white"
             }`}
           >
@@ -173,9 +102,9 @@ export function CatalogoHeroBuscador({
             role="tab"
             aria-selected={modoHero === "rastrear"}
             onClick={() => setModoHero("rastrear")}
-            className={`rounded-md px-4 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
               modoHero === "rastrear"
-                ? "bg-white text-[#0F294A]"
+                ? "bg-white text-[#0F294A] shadow-xs"
                 : "text-slate-200 hover:text-white"
             }`}
           >
@@ -184,12 +113,12 @@ export function CatalogoHeroBuscador({
         </div>
 
         {/* Buscador estructurado institucional */}
-        <div className="relative mt-4">
+        <div className="relative mt-5">
           {modoHero === "buscar" ? (
             <div className="relative">
               <form
                 onSubmit={handleBuscarSubmit}
-                className="flex items-center rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-400"
+                className="flex items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-lg focus-within:ring-2 focus-within:ring-blue-400"
               >
                 <Search
                   aria-hidden="true"
@@ -213,7 +142,7 @@ export function CatalogoHeroBuscador({
                     setAvisoSinResultado(false);
                   }}
                   placeholder="Ej. renovar cédula, pasaporte, inscripción RIF, licencia juvenil, título bachiller..."
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-[#0F294A] placeholder:text-slate-400 focus:outline-none sm:text-base"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-[#0F294A] placeholder:text-slate-400 focus:outline-none sm:text-base"
                 />
                 {busqueda && (
                   <button
@@ -230,7 +159,7 @@ export function CatalogoHeroBuscador({
                 )}
                 <button
                   type="submit"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 sm:text-sm"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-blue-700 sm:text-sm"
                 >
                   Ir al trámite
                   <ArrowRight className="h-4 w-4" />
@@ -250,7 +179,7 @@ export function CatalogoHeroBuscador({
               )}
 
               {avisoSinResultado && !mostrarSugerencias && (
-                <p className="mt-2 text-xs font-medium text-amber-300">
+                <p className="mt-2.5 text-xs font-medium text-amber-300">
                   No encontramos una coincidencia directa para «{busqueda}». Selecciona una sugerencia o explora el catálogo inferior.
                 </p>
               )}
@@ -258,7 +187,7 @@ export function CatalogoHeroBuscador({
           ) : (
             <form
               onSubmit={onRastrearSubmit}
-              className="flex items-center rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-400"
+              className="flex items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-lg focus-within:ring-2 focus-within:ring-blue-400"
             >
               <QrCode aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-slate-400" />
               <label htmlFor="codigo-expediente-rastreo" className="sr-only">
@@ -274,11 +203,11 @@ export function CatalogoHeroBuscador({
                 value={codigoRastreo}
                 onChange={(e) => onCodigoRastreoChange(e.target.value)}
                 placeholder="Ej. TVE-2026-SAIME-DC-000001"
-                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-mono text-sm text-[#0F294A] placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-base"
+                className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-sm text-[#0F294A] placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-base"
               />
               <button
                 type="submit"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 sm:text-sm"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-blue-700 sm:text-sm"
               >
                 {codigoRastreo.trim() ? "Verificar" : "Mi Panel"}
                 <ArrowRight className="h-4 w-4" />
@@ -288,33 +217,27 @@ export function CatalogoHeroBuscador({
         </div>
 
         {/* Accesos rápidos + Recuperación de documentos */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             {SUGERENCIAS_RAPIDAS.map((item) => (
               <button
                 key={item.slug}
                 type="button"
                 onClick={() => onAbrirTramite(item.slug)}
-                className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-slate-100 transition hover:bg-white/20"
+                className="rounded-lg border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-slate-100 transition hover:bg-white/20"
               >
                 {item.etiqueta}
               </button>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
-            <Link
-              href="/recuperar"
-              className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 hover:underline"
-            >
-              <LifeBuoy className="h-3.5 w-3.5" />
-              ¿Perdiste un documento o tu plantel cerró?
-            </Link>
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              Sello criptográfico SHA-256 + QR
-            </span>
-          </div>
+          <Link
+            href="/recuperar"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 hover:underline sm:text-sm"
+          >
+            <LifeBuoy className="h-4 w-4" />
+            ¿Perdiste un documento o tu plantel cerró?
+          </Link>
         </div>
       </div>
     </section>

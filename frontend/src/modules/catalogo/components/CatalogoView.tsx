@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
@@ -21,17 +21,58 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
   const [enteActivo, setEnteActivo] = useState<string>("Todos");
   const [codigoRastreo, setCodigoRastreo] = useState("");
 
-  const entesDisponibles = [
-    "Todos",
-    ...Array.from(
-      new Set(tramitesIniciales.map((t) => t.institucion.siglas.toUpperCase()).filter(Boolean))
-    ),
-  ];
+  const tramitesSeguros = useMemo(
+    () => (Array.isArray(tramitesIniciales) ? tramitesIniciales : []),
+    [tramitesIniciales]
+  );
 
-  const categoriasDisponibles = [
-    "Todas",
-    ...Array.from(new Set(tramitesIniciales.map((t) => t.categoria).filter(Boolean))),
-  ];
+  const entesDisponibles = useMemo(
+    () => [
+      "Todos",
+      ...Array.from(
+        new Set(
+          tramitesSeguros
+            .map((t) => (t?.institucion?.siglas || "").trim().toUpperCase())
+            .filter(Boolean)
+        )
+      ),
+    ],
+    [tramitesSeguros]
+  );
+
+  const tramitesDelEnte = useMemo(
+    () =>
+      tramitesSeguros.filter((t) => {
+        if (enteActivo === "Todos") return true;
+        return (t?.institucion?.siglas || "").trim().toUpperCase() === enteActivo;
+      }),
+    [tramitesSeguros, enteActivo]
+  );
+
+  const categoriasDisponibles = useMemo(
+    () => [
+      "Todas",
+      ...Array.from(
+        new Set(tramitesDelEnte.map((t) => (t?.categoria || "").trim()).filter(Boolean))
+      ),
+    ],
+    [tramitesDelEnte]
+  );
+
+  const handleSeleccionarEnte = (ente: string) => {
+    setEnteActivo(ente);
+    // Si la categoría seleccionada no existe en el nuevo ente, volver automáticamente a "Todas"
+    if (ente !== "Todos" && categoriaActiva !== "Todas") {
+      const existeCatEnEnte = tramitesSeguros.some(
+        (t) =>
+          (t?.institucion?.siglas || "").trim().toUpperCase() === ente &&
+          (t?.categoria || "").trim() === categoriaActiva
+      );
+      if (!existeCatEnEnte) {
+        setCategoriaActiva("Todas");
+      }
+    }
+  };
 
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
@@ -58,13 +99,16 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
     router.push(`/verificar/${encodeURIComponent(limpio)}`);
   };
 
-  const tramitesFiltrados = tramitesIniciales.filter((t) => {
-    const coincideTexto = coincideBusqueda(t, busqueda);
-    const coincideCat = categoriaActiva === "Todas" || t.categoria === categoriaActiva;
-    const coincideEnte =
-      enteActivo === "Todos" || t.institucion.siglas.toUpperCase() === enteActivo;
-    return coincideTexto && coincideCat && coincideEnte;
-  });
+  const tramitesFiltrados = useMemo(
+    () =>
+      tramitesDelEnte.filter((t) => {
+        const coincideTexto = coincideBusqueda(t, busqueda);
+        const coincideCat =
+          categoriaActiva === "Todas" || (t?.categoria || "").trim() === categoriaActiva;
+        return coincideTexto && coincideCat;
+      }),
+    [tramitesDelEnte, busqueda, categoriaActiva]
+  );
 
   return (
     <div className="pb-20">
@@ -76,7 +120,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
       </a>
 
       <CatalogoHeroBuscador
-        tramites={tramitesIniciales}
+        tramites={tramitesSeguros}
         busqueda={busqueda}
         codigoRastreo={codigoRastreo}
         onBusquedaChange={setBusqueda}
@@ -110,7 +154,7 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
                 key={ente}
                 type="button"
                 aria-pressed={enteActivo === ente}
-                onClick={() => setEnteActivo(ente)}
+                onClick={() => handleSeleccionarEnte(ente)}
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   enteActivo === ente
                     ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
@@ -158,8 +202,19 @@ export function CatalogoView({ tramitesIniciales }: CatalogoViewProps) {
               No encontramos trámites para «{busqueda || enteActivo}»
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Prueba limpiando los filtros o seleccionando SAIME, SAREN o SENIAT.
+              Prueba limpiando los filtros o seleccionando otra institución.
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                setBusqueda("");
+                setEnteActivo("Todos");
+                setCategoriaActiva("Todas");
+              }}
+              className="mt-4 inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-100"
+            >
+              Limpiar filtros
+            </button>
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
