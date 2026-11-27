@@ -88,7 +88,7 @@ services:
       ENTES_DB_NAME: ${ENTES_DB_NAME:-db_entes_federados}
       ENTES_DB_USER: ${ENTES_DB_USER:-postgres}
       ENTES_DB_PASSWORD: ${ENTES_DB_PASSWORD:-hackathon}
-      ENTES_DB_HOST: ${ENTES_DB_HOST:-pg-db}
+      ENTES_DB_HOST: ${DOCKER_ENTES_DB_HOST:-pg-db}
       ENTES_DB_PORT: ${ENTES_DB_PORT:-5432}
       GOV_INTEROP_HMAC_SECRET: ${GOV_INTEROP_HMAC_SECRET:-tramitesve-interop-hmac-secret-2026}
     ports:
@@ -114,7 +114,7 @@ services:
       DB_NAME: ${DB_NAME:-db_tramitesve}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-hackathon}
-      DB_HOST: ${DB_HOST:-pg-db}
+      DB_HOST: ${DOCKER_DB_HOST:-pg-db}
       DB_PORT: ${DB_PORT:-5432}
       REDIS_URL: redis://redis-edge:6379/1
       VAULT_ROOT: /app/vault
@@ -150,7 +150,7 @@ services:
       DB_NAME: ${DB_NAME:-db_tramitesve}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-hackathon}
-      DB_HOST: ${DB_HOST:-pg-db}
+      DB_HOST: ${DOCKER_DB_HOST:-pg-db}
       DB_PORT: ${DB_PORT:-5432}
       REDIS_URL: redis://redis-edge:6379/1
       VAULT_ROOT: /app/vault
