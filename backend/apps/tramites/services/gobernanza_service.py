@@ -1,5 +1,6 @@
 """Servicios de gobernanza multi-institucional, Least Busy, Bóveda v1/v2, Outbox y Autogestión Presidencial."""
 
+from datetime import timedelta
 import hashlib
 import hmac
 import secrets
@@ -355,6 +356,12 @@ def revisar_documento_atomico(
 
             # Guardar en Bóveda Ciudadana para Cero Duplicidad en futuros trámites
             if ver and ver.sha256_hash:
+                fecha_emision_eff = doc.fecha_emision_doc or timezone.localdate()
+                fecha_venc_eff = doc.fecha_vencimiento_doc
+                if fecha_venc_eff is None and doc.requisito.tipo_recaudo.vigencia_dias:
+                    fecha_venc_eff = fecha_emision_eff + timedelta(
+                        days=doc.requisito.tipo_recaudo.vigencia_dias
+                    )
                 ActivoJuridicoBoveda.objects.update_or_create(
                     perfil=sol.solicitante_perfil,
                     tipo_recaudo=doc.requisito.tipo_recaudo,
@@ -367,8 +374,9 @@ def revisar_documento_atomico(
                         "sha256_hash": ver.sha256_hash,
                         "sello_hmac": ver.sello_hmac,
                         "vigente": True,
-                        "fecha_emision": doc.fecha_emision_doc or timezone.now().date(),
-                        "fecha_vencimiento": doc.fecha_vencimiento_doc,
+                        "fecha_emision": fecha_emision_eff,
+                        "fecha_vencimiento": fecha_venc_eff,
+                        "notificado_por_vencer": False,
                     },
                 )
             # Registrar documento evaluado al 100% en base de datos del ente federado vía Outbox

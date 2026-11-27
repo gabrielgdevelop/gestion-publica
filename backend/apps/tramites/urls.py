@@ -33,6 +33,7 @@ from apps.tramites.views.master_y_gobernanza_views import (
     get_investigaciones_alertas,
     get_investigaciones_auditoria,
     get_mi_boveda,
+    get_mis_alertas_vencimiento,
     get_verificar_qr_imagen,
     get_verificar_qr_pdf,
     get_verificar_qr_polimorfico,
@@ -61,6 +62,7 @@ urlpatterns = [
     path("verificar/<str:token>/qr/", get_verificar_qr_imagen),
     path("verificar/<str:token>/pdf/", get_verificar_qr_pdf),
     path("boveda/", get_mi_boveda),
+    path("boveda/vencimientos/", get_mis_alertas_vencimiento),
     # Expedientes ciudadanos
     path("solicitudes/", get_mis_solicitudes),
     path("solicitudes/iniciar/", post_iniciar_expediente_v2),

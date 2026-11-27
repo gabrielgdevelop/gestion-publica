@@ -24,6 +24,7 @@ import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import { useMiPanelState } from "../hooks/useMiPanelState";
+import { AlertaVencimientosBanner } from "./AlertaVencimientosBanner";
 import { CuentaBovedaPanel } from "./CuentaBovedaPanel";
 import { CuentaInfoPersonalPanel } from "./CuentaInfoPersonalPanel";
 import { CuentaSeguridadPanel } from "./CuentaSeguridadPanel";
@@ -185,6 +186,7 @@ export function MiPanelView() {
         usuario={s.usuario}
         seccionActiva={seccion}
         totalExpedientes={s.solicitudes.length}
+        totalAlertasVencimiento={s.alertasVencimiento?.total_alertas ?? 0}
         onCambiarSeccion={(nueva) => {
           setSeccion(nueva);
           if (nueva === "tramites") {
@@ -460,6 +462,15 @@ export function MiPanelView() {
                       </Link>
                     </div>
                   </div>
+
+                  {s.alertasVencimiento && s.alertasVencimiento.total_alertas > 0 && (
+                    <div className="mt-5">
+                      <AlertaVencimientosBanner
+                        resumen={s.alertasVencimiento}
+                        onIrABoveda={() => setSeccion("boveda")}
+                      />
+                    </div>
+                  )}
 
                   {s.cargando ? (
                     <div className="flex items-center justify-center gap-2 py-20 text-sm text-slate-500">

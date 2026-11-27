@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   Archive,
   ArrowRight,
+  BellRing,
   Calendar,
   CheckCircle2,
   FileCheck2,
@@ -15,18 +17,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { apiAuthFetch } from "@/core/api/apiClient";
+import {
+  AlertaVencimientosBanner,
+  type AlertaVencimientoItem,
+  type ResumenAlertasVencimiento,
+} from "./AlertaVencimientosBanner";
 
-interface ActivoBoveda {
-  id: number;
-  documento_uuid: string;
-  tipo_recaudo__codigo: string;
-  tipo_recaudo__nombre: string;
-  institucion_emisora__siglas: string | null;
-  nombre_original: string;
-  sha256_hash: string;
-  fecha_emision: string | null;
-  fecha_vencimiento: string | null;
-}
+type ActivoBoveda = AlertaVencimientoItem;
 
 interface HitoJuridico {
   codigo: string;
@@ -64,17 +61,22 @@ const BADGE_HITO: Record<string, { texto: string; clase: string }> = {
 
 export function CuentaBovedaPanel() {
   const [activos, setActivos] = useState<ActivoBoveda[]>([]);
+  const [alertasVencimiento, setAlertasVencimiento] =
+    useState<ResumenAlertasVencimiento | null>(null);
   const [historial, setHistorial] = useState<HistorialJuridico | null>(null);
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
     let activo = true;
-    apiAuthFetch<{ activos: ActivoBoveda[]; historial_juridico?: HistorialJuridico | null }>(
-      "/tramites/boveda/"
-    )
+    apiAuthFetch<{
+      activos: ActivoBoveda[];
+      alertas_vencimiento?: ResumenAlertasVencimiento | null;
+      historial_juridico?: HistorialJuridico | null;
+    }>("/tramites/boveda/")
       .then((res) => {
         if (!activo) return;
         setActivos(res.activos || []);
+        setAlertasVencimiento(res.alertas_vencimiento || null);
         setHistorial(res.historial_juridico || null);
       })
       .catch(() => {})
@@ -104,6 +106,9 @@ export function CuentaBovedaPanel() {
         </div>
       ) : (
         <>
+          {/* 0. Alertas proactivas de documentos próximos a vencer (30 días) o vencidos */}
+          <AlertaVencimientosBanner resumen={alertasVencimiento} />
+
           {/* 1. Historial Jurídico Estratégico por Edad (Venezuela) */}
           {historial && (
             <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
@@ -252,53 +257,135 @@ export function CuentaBovedaPanel() {
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                {activos.map((item) => (
-                  <article
-                    key={item.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                          <FileCheck2 className="h-4 w-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-[#0F294A]">
-                            {item.tipo_recaudo__nombre}
-                          </p>
-                          <p className="truncate text-xs text-slate-500">
-                            {item.nombre_original || item.tipo_recaudo__codigo}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Vigente
-                      </span>
-                    </div>
+                {activos.map((item) => {
+                  const esVencido = item.estado_vigencia === "VENCIDO";
+                  const esPorVencer = item.estado_vigencia === "POR_VENCER";
+                  const badgeClase = esVencido
+                    ? "bg-rose-50 text-rose-700"
+                    : esPorVencer
+                      ? "bg-amber-50 text-amber-800"
+                      : "bg-emerald-50 text-emerald-700";
+                  const badgeTexto = esVencido
+                    ? "Vencido"
+                    : esPorVencer
+                      ? item.dias_restantes === 0
+                        ? "Vence hoy"
+                        : item.dias_restantes === 1
+                          ? "Vence mañana"
+                          : `Vence en ${item.dias_restantes} días`
+                      : "Vigente";
 
-                    <div className="mt-4 space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">
-                      {item.institucion_emisora__siglas && (
-                        <p>
-                          <span className="font-semibold text-slate-500">Ente emisor:</span>{" "}
-                          <strong className="font-mono text-[#0F294A]">
-                            {item.institucion_emisora__siglas}
-                          </strong>
+                  return (
+                    <article
+                      key={item.id}
+                      className={`rounded-2xl border bg-white p-5 shadow-xs ${
+                        esVencido
+                          ? "border-rose-200"
+                          : esPorVencer
+                            ? "border-amber-200"
+                            : "border-slate-200"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                              esVencido
+                                ? "bg-rose-50 text-rose-700"
+                                : esPorVencer
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-teal-50 text-teal-700"
+                            }`}
+                          >
+                            {esVencido ? (
+                              <AlertTriangle className="h-4 w-4" />
+                            ) : esPorVencer ? (
+                              <BellRing className="h-4 w-4" />
+                            ) : (
+                              <FileCheck2 className="h-4 w-4" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#0F294A]">
+                              {item.tipo_recaudo__nombre}
+                            </p>
+                            <p className="truncate text-xs text-slate-500">
+                              {item.nombre_original || item.tipo_recaudo__codigo}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badgeClase}`}
+                        >
+                          {esVencido ? (
+                            <AlertTriangle className="h-3 w-3" />
+                          ) : esPorVencer ? (
+                            <BellRing className="h-3 w-3" />
+                          ) : (
+                            <CheckCircle2 className="h-3 w-3" />
+                          )}
+                          {badgeTexto}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">
+                        {item.institucion_emisora__siglas && (
+                          <p>
+                            <span className="font-semibold text-slate-500">Ente emisor:</span>{" "}
+                            <strong className="font-mono text-[#0F294A]">
+                              {item.institucion_emisora__siglas}
+                            </strong>
+                          </p>
+                        )}
+                        <p className="flex items-center gap-1 font-mono text-[10px] text-slate-500">
+                          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-600" />
+                          Código de verificación: {item.sha256_hash.slice(0, 18).toUpperCase()}...
                         </p>
+                        {item.fecha_vencimiento && (
+                          <p
+                            className={`flex items-center gap-1 ${
+                              esVencido
+                                ? "font-semibold text-rose-700"
+                                : esPorVencer
+                                  ? "font-semibold text-amber-800"
+                                  : "text-slate-600"
+                            }`}
+                          >
+                            <Calendar className="h-3.5 w-3.5 shrink-0" />
+                            {esVencido ? "Venció el:" : "Vence el:"}{" "}
+                            <strong>{item.fecha_vencimiento}</strong>
+                          </p>
+                        )}
+                        {(esVencido || esPorVencer) && item.mensaje_alerta && (
+                          <p
+                            className={`pt-1 text-[11px] leading-relaxed ${
+                              esVencido ? "text-rose-700" : "text-amber-800"
+                            }`}
+                          >
+                            {item.mensaje_alerta}
+                          </p>
+                        )}
+                      </div>
+
+                      {(esVencido || esPorVencer) && item.tramite_renovacion_slug && (
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-slate-500">
+                            {item.notificado_por_vencer
+                              ? "Aviso enviado a tu correo"
+                              : "Renovación recomendada"}
+                          </span>
+                          <Link
+                            href={`/tramites/${item.tramite_renovacion_slug}`}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#0F294A] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#2563EB]"
+                          >
+                            Renovar ahora
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        </div>
                       )}
-                      <p className="flex items-center gap-1 font-mono text-[10px] text-slate-500">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-600" />
-                        Código de verificación: {item.sha256_hash.slice(0, 18).toUpperCase()}...
-                      </p>
-                      {item.fecha_vencimiento && (
-                        <p className="flex items-center gap-1 text-amber-700">
-                          <Calendar className="h-3.5 w-3.5 shrink-0" />
-                          Vence: <strong>{item.fecha_vencimiento}</strong>
-                        </p>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>

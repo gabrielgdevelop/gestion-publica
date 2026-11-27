@@ -66,6 +66,7 @@ interface CuentaSidebarProps {
   usuario: UsuarioSesion;
   seccionActiva: SeccionCuenta;
   totalExpedientes: number;
+  totalAlertasVencimiento?: number;
   onCambiarSeccion: (seccion: SeccionCuenta) => void;
 }
 
@@ -80,6 +81,7 @@ export function CuentaSidebar({
   usuario,
   seccionActiva,
   totalExpedientes,
+  totalAlertasVencimiento = 0,
   onCambiarSeccion,
 }: CuentaSidebarProps) {
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
@@ -89,9 +91,16 @@ export function CuentaSidebar({
     etiqueta: string;
     icono: typeof FileText;
     badge?: number;
+    badgeAlerta?: boolean;
   }[] = [
     { id: "tramites", etiqueta: "Mis trámites", icono: FileText, badge: totalExpedientes },
-    { id: "boveda", etiqueta: "Mi Bóveda Digital", icono: Archive },
+    {
+      id: "boveda",
+      etiqueta: "Mi Bóveda Digital",
+      icono: Archive,
+      badge: totalAlertasVencimiento > 0 ? totalAlertasVencimiento : undefined,
+      badgeAlerta: totalAlertasVencimiento > 0,
+    },
     { id: "perfil", etiqueta: "Información personal", icono: User },
     { id: "seguridad", etiqueta: "Seguridad", icono: Shield },
   ];
@@ -171,7 +180,11 @@ export function CuentaSidebar({
                     {typeof item.badge === "number" && item.badge > 0 && (
                       <span
                         className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
-                          activa ? tema.badgeActivo : "bg-slate-100 text-slate-600"
+                          item.badgeAlerta
+                            ? "bg-amber-500 text-white"
+                            : activa
+                              ? tema.badgeActivo
+                              : "bg-slate-100 text-slate-600"
                         }`}
                       >
                         {item.badge}
@@ -278,7 +291,11 @@ export function CuentaSidebar({
                   {typeof item.badge === "number" && item.badge > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
-                        activa ? tema.badgeActivo : "bg-white/90 text-slate-600"
+                        item.badgeAlerta
+                          ? "bg-amber-500 text-white"
+                          : activa
+                            ? tema.badgeActivo
+                            : "bg-white/90 text-slate-600"
                       }`}
                     >
                       {item.badge}

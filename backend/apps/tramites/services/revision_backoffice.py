@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
@@ -53,6 +55,12 @@ def sincronizar_documento_aprobado_con_ente(documento: DocumentoSolicitud, actor
     ver = documento.version_vigente
 
     if ver and ver.sha256_hash:
+        fecha_emision_eff = documento.fecha_emision_doc or timezone.localdate()
+        fecha_venc_eff = documento.fecha_vencimiento_doc
+        if fecha_venc_eff is None and documento.requisito.tipo_recaudo.vigencia_dias:
+            fecha_venc_eff = fecha_emision_eff + timedelta(
+                days=documento.requisito.tipo_recaudo.vigencia_dias
+            )
         ActivoJuridicoBoveda.objects.update_or_create(
             perfil=perfil_ciu,
             tipo_recaudo=documento.requisito.tipo_recaudo,
@@ -65,8 +73,9 @@ def sincronizar_documento_aprobado_con_ente(documento: DocumentoSolicitud, actor
                 "sha256_hash": ver.sha256_hash,
                 "sello_hmac": ver.sello_hmac,
                 "vigente": True,
-                "fecha_emision": documento.fecha_emision_doc or timezone.now().date(),
-                "fecha_vencimiento": documento.fecha_vencimiento_doc,
+                "fecha_emision": fecha_emision_eff,
+                "fecha_vencimiento": fecha_venc_eff,
+                "notificado_por_vencer": False,
             },
         )
 

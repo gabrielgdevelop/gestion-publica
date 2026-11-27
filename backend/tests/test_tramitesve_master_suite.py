@@ -1511,4 +1511,141 @@ def test_t37_e2e_ciclo_completo_y_caja_blanca_maquina_estados():
     assert r_pub.data["estado_codigo"] == "FINALIZADA"
 
 
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t38_alertas_vencimiento_30_dias_idempotencia_once_only_y_renovacion():
+    """T-38 (Proactivo 30 días): clasifica VIGENTE / POR_VENCER / VENCIDO, envía correo una sola vez y bloquea Once-Only vencido."""
+    c_ciu = _login_client("ciudadano.con.rif@tramites.gob.ve")
+    perfil = Perfil.objects.get(user__email="ciudadano.con.rif@tramites.gob.ve")
+
+    tr_rif = TipoRecaudo.objects.get(codigo="RIF_VIGENTE")
+    tr_med = TipoRecaudo.objects.get(codigo="CERTIFICADO_MEDICO")
+    tr_den = TipoRecaudo.objects.get(codigo="DENUNCIA_CICPC")
+
+    # Limpieza controlada de activos previos para este usuario en el test (LogCorreo es append-only)
+    ActivoJuridicoBoveda.objects.filter(perfil=perfil, tipo_recaudo__in=[tr_rif, tr_med, tr_den]).delete()
+    correos_antes = LogCorreo.objects.filter(
+        plantilla="vencimiento_documento_boveda",
+        destinatario="ciudadano.con.rif@tramites.gob.ve",
+    ).count()
+
+    # 1) > 30 días (45 días): VIGENTE -> NO debe generar alerta ni correo
+    ActivoJuridicoBoveda.objects.create(
+        perfil=perfil,
+        tipo_recaudo=tr_den,
+        nombre_original="denuncia_vigente.pdf",
+        sha256_hash="1" * 64,
+        vigente=True,
+        fecha_vencimiento=date.today() + timedelta(days=45),
+        notificado_por_vencer=False,
+    )
+    # 2) <= 30 días (18 días): POR_VENCER -> alerta + 1 correo idempotente
+    ActivoJuridicoBoveda.objects.create(
+        perfil=perfil,
+        tipo_recaudo=tr_rif,
+        nombre_original="rif_por_vencer.pdf",
+        sha256_hash="2" * 64,
+        vigente=True,
+        fecha_vencimiento=date.today() + timedelta(days=18),
+        notificado_por_vencer=False,
+    )
+    # 3) < 0 días (-3 días): VENCIDO -> alerta + bloqueado para auto-adjunto Once-Only
+    ActivoJuridicoBoveda.objects.create(
+        perfil=perfil,
+        tipo_recaudo=tr_med,
+        nombre_original="medico_vencido.pdf",
+        sha256_hash="3" * 64,
+        vigente=True,
+        fecha_vencimiento=date.today() - timedelta(days=3),
+        notificado_por_vencer=False,
+    )
+
+    # Primera consulta a /boveda/vencimientos/ despacha correos exactamente 1 vez por cada documento alertado (2)
+    r1 = c_ciu.get("/api/v1/tramites/boveda/vencimientos/")
+    assert r1.status_code == 200, r1.data
+    assert r1.data["dias_anticipacion"] == 30
+    assert r1.data["total_alertas"] == 2
+    assert r1.data["por_vencer_count"] == 1
+    assert r1.data["vencidos_count"] == 1
+    assert r1.data["correos_despachados_ahora"] == 2
+
+    por_cod = {a["tipo_recaudo__codigo"]: a for a in r1.data["alertas"]}
+    assert "DENUNCIA_CICPC" not in por_cod
+    assert por_cod["RIF_VIGENTE"]["estado_vigencia"] == "POR_VENCER"
+    assert por_cod["RIF_VIGENTE"]["dias_restantes"] == 18
+    assert por_cod["RIF_VIGENTE"]["tramite_renovacion_slug"] == "recuperacion-actualizacion-rif"
+    assert por_cod["CERTIFICADO_MEDICO"]["estado_vigencia"] == "VENCIDO"
+
+    # Segunda consulta y ejecución del comando batch: idempotencia estricta (0 correos duplicados)
+    r2 = c_ciu.get("/api/v1/tramites/boveda/")
+    assert r2.status_code == 200
+    assert r2.data["alertas_vencimiento"]["correos_despachados_ahora"] == 0
+    call_command("notificar_vencimientos")
+    total_correos = LogCorreo.objects.filter(
+        plantilla="vencimiento_documento_boveda",
+        destinatario="ciudadano.con.rif@tramites.gob.ve",
+    ).count()
+    assert total_correos == correos_antes + 2
+
+    # Un documento VENCIDO en Bóveda NO debe aparecer disponible_en_boveda en autoevaluación
+    r_eval = c_ciu.post(
+        "/api/v1/tramites/licencia-conducir-3er-grado/autoevaluar/",
+        {"respuestas": {}},
+        format="json",
+    )
+    assert r_eval.status_code == 200
+    req_med = next(
+        (r for r in r_eval.data.get("requisitos", []) if r["tipo_recaudo"] == "CERTIFICADO_MEDICO"),
+        None,
+    )
+    assert req_med is not None
+    assert req_med["disponible_en_boveda"] is False
+    assert req_med["boveda_vencido"] is True
+
+    # Al iniciar trámite con un recaudo VENCIDO en Bóveda, NO se auto-adjunta; al subirlo y aprobarlo se renueva vencimiento y se resetea notificado_por_vencer
+    c_intt = _login_client("func.intt@tramites.gob.ve")
+    r_sol = c_ciu.post(
+        "/api/v1/tramites/solicitudes/iniciar/",
+        {"tramite_slug": "licencia-conducir-3er-grado", "respuestas": {}},
+        format="json",
+    )
+    assert r_sol.status_code == 201, r_sol.data
+    doc_med = DocumentoSolicitud.objects.get(
+        solicitud_id=r_sol.data["id"], requisito__tipo_recaudo=tr_med
+    )
+    assert doc_med.proviene_de_boveda is False
+    assert doc_med.estado.codigo == "PENDIENTE"
+
+    pdf_nuevo = SimpleUploadedFile(
+        "certificado_medico_renovado.pdf",
+        b"%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF",
+        content_type="application/pdf",
+    )
+    r_up = c_ciu.post(
+        f"/api/v1/tramites/solicitudes/{r_sol.data['id']}/documentos/",
+        {"requisito_id": doc_med.requisito_id, "archivo": pdf_nuevo},
+        format="multipart",
+    )
+    assert r_up.status_code == 200, r_up.data
+
+    r_apr = c_intt.patch(
+        f"/api/v1/tramites/backoffice/documentos/{doc_med.id}/revisar/",
+        {"estado_codigo": "APROBADO", "observacion": "Certificado médico renovado conforme"},
+        format="json",
+    )
+    assert r_apr.status_code == 200, r_apr.data
+    act_med = ActivoJuridicoBoveda.objects.get(perfil=perfil, tipo_recaudo=tr_med)
+    assert act_med.notificado_por_vencer is False
+    assert act_med.fecha_vencimiento is not None
+    assert act_med.fecha_vencimiento >= date.today() + timedelta(days=360)
+
+    # Confirmar que al renovarse sale de las alertas de vencimiento
+    r3 = c_ciu.get("/api/v1/tramites/boveda/vencimientos/")
+    assert r3.status_code == 200
+    assert r3.data["vencidos_count"] == 0
+    assert r3.data["por_vencer_count"] == 1
+    assert r3.data["total_alertas"] == 1
+
+
+
 

@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/apiClient";
+import {
+  SESION_EVENTO,
+  apiAuthFetch,
+  hidratarSesion,
+  obtenerUsuarioActual,
+} from "@/core/api/apiClient";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
+import type { ResumenAlertasVencimiento } from "../components/AlertaVencimientosBanner";
 import {
   obtenerDetalleTramite,
   obtenerSedesInstitucion,
@@ -22,6 +28,9 @@ export function useMiPanelState() {
   const [mostrarAuth, setMostrarAuth] = useState(false);
 
   const [solicitudes, setSolicitudes] = useState<SolicitudTramite[]>([]);
+  const [alertasVencimiento, setAlertasVencimiento] = useState<ResumenAlertasVencimiento | null>(
+    null
+  );
   const [seleccionadaId, setSeleccionadaId] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +46,12 @@ export function useMiPanelState() {
     setCargando(true);
     setError(null);
     try {
-      const lista = await obtenerMisSolicitudes();
+      const [lista, resumenAlertas] = await Promise.all([
+        obtenerMisSolicitudes(),
+        apiAuthFetch<ResumenAlertasVencimiento>("/tramites/boveda/vencimientos/").catch(() => null),
+      ]);
       setSolicitudes(lista);
+      setAlertasVencimiento(resumenAlertas);
       const paramExp =
         typeof window !== "undefined"
           ? new URLSearchParams(window.location.search).get("expediente")
@@ -133,6 +146,7 @@ export function useMiPanelState() {
     mostrarAuth,
     setMostrarAuth,
     solicitudes,
+    alertasVencimiento,
     activa,
     setSeleccionadaId,
     cargando,

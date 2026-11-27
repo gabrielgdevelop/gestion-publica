@@ -1,6 +1,7 @@
 """Motor de Reglas Condicionales y Regulatorias de Venezuela 2026 (RF-BE-04 y RF-BE-05)."""
 
 from decimal import Decimal, ROUND_HALF_UP
+from django.utils import timezone
 from apps.core.mensajes import obtener_mensaje
 from apps.core.models import ConfiguracionTasaBCV
 from apps.interoperabilidad.services.gov_client import InteropUnavailableError, consultar_ente
@@ -129,9 +130,14 @@ def autoevaluar_tramite(
     # 5. Cálculo dinámico de recaudos y aranceles BCV
     requisitos_eval = []
     activos_boveda = {}
+    activos_vencidos_boveda = set()
+    hoy_eval = timezone.localdate()
     if perfil:
         for act in ActivoJuridicoBoveda.objects.filter(perfil=perfil, vigente=True).select_related("tipo_recaudo"):
-            activos_boveda[act.tipo_recaudo_id] = act
+            if act.fecha_vencimiento and act.fecha_vencimiento < hoy_eval:
+                activos_vencidos_boveda.add(act.tipo_recaudo_id)
+            else:
+                activos_boveda[act.tipo_recaudo_id] = act
 
     for tr_req in tramite.tramite_requisitos.select_related("requisito__tipo_recaudo", "opcion_activadora__regla").all():
         opt = tr_req.opcion_activadora
@@ -146,6 +152,7 @@ def autoevaluar_tramite(
                     "formatos_permitidos": tr_req.requisito.formatos_permitidos,
                     "tamano_max_mb": tr_req.requisito.tamano_max_mb,
                     "disponible_en_boveda": activo is not None,
+                    "boveda_vencido": tr_req.requisito.tipo_recaudo_id in activos_vencidos_boveda,
                     "boveda_documento_uuid": str(activo.documento_uuid) if activo else None,
                 }
             )

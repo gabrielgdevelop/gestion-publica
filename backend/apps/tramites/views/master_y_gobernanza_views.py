@@ -3,7 +3,9 @@
 from decimal import Decimal
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -251,10 +253,13 @@ def post_iniciar_expediente_v2(request: Request) -> Response:
         alg_default, _ = AlgoritmoHash.objects.get_or_create(
             codigo="SHA256_HMAC", defaults={"nombre": "SHA-256+HMAC-SHA256"}
         )
+        hoy_boveda = timezone.localdate()
         activos_map = {
             a.tipo_recaudo_id: a
             for a in ActivoJuridicoBoveda.objects.select_related("algoritmo_hash").filter(
-                perfil=perfil, vigente=True
+                Q(fecha_vencimiento__isnull=True) | Q(fecha_vencimiento__gte=hoy_boveda),
+                perfil=perfil,
+                vigente=True,
             )
         }
         auto_adjuntados = 0
@@ -385,31 +390,37 @@ def mensajes_expediente(request: Request, solicitud_id: int) -> Response:
 @permission_classes([IsAuthenticated])
 def get_mi_boveda(request: Request) -> Response:
     from apps.tramites.services.historial_juridico import construir_historial_juridico
+    from apps.tramites.services.vencimientos_service import (
+        obtener_alertas_vencimiento_perfil,
+        serializar_activo_boveda,
+    )
 
     perfil = obtener_perfil_por_user(request.user)
-    activos = list(
-        ActivoJuridicoBoveda.objects.filter(perfil=perfil, vigente=True)
+    alertas_vencimiento = obtener_alertas_vencimiento_perfil(perfil, despachar_correos=True)
+    hoy = timezone.localdate()
+    activos = [
+        serializar_activo_boveda(a, hoy=hoy)
+        for a in ActivoJuridicoBoveda.objects.filter(perfil=perfil, vigente=True)
         .select_related("tipo_recaudo", "institucion_emisora")
-        .values(
-            "id",
-            "documento_uuid",
-            "tipo_recaudo__codigo",
-            "tipo_recaudo__nombre",
-            "institucion_emisora__siglas",
-            "nombre_original",
-            "sha256_hash",
-            "fecha_emision",
-            "fecha_vencimiento",
-        )
-    )
-    for a in activos:
-        a["documento_uuid"] = str(a["documento_uuid"])
+        .order_by("fecha_vencimiento", "-creado_en")
+    ]
     return Response(
         {
             "activos": activos,
+            "alertas_vencimiento": alertas_vencimiento,
             "historial_juridico": construir_historial_juridico(perfil) if perfil else None,
         }
     )
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_mis_alertas_vencimiento(request: Request) -> Response:
+    """Devuelve alertas de documentos en Bóveda vencidos o por vencer en <= 30 días y dispara el correo si aplica."""
+    from apps.tramites.services.vencimientos_service import obtener_alertas_vencimiento_perfil
+
+    perfil = obtener_perfil_por_user(request.user)
+    return Response(obtener_alertas_vencimiento_perfil(perfil, despachar_correos=True))
 
 
 # ---------------------------------------------------------------------------

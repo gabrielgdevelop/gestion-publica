@@ -2,7 +2,7 @@
 
 > **Archivo de suite maestra:** `backend/tests/test_tramitesve_master_suite.py`  
 > **Configuración Pytest:** `backend/pytest.ini`  
-> **Total de pruebas en la suite maestra:** **37 pruebas automatizadas (`T-01` a `T-37`)** clasificadas bajo el estándar **Small / Medium / Large** (*Software Engineering at Google*), incluyendo auditoría integral **E2E, caja blanca, caja negra, seguridad defensiva (IDOR, price tampering, anti-DoS 429, SQLi/XSS, Magic Bytes, HMAC anti-replay) y marco legal venezolano (doc. 72 págs.)**.
+> **Total de pruebas en la suite maestra:** **38 pruebas automatizadas (`T-01` a `T-38`)** clasificadas bajo el estándar **Small / Medium / Large** (*Software Engineering at Google*), incluyendo auditoría integral **E2E, caja blanca, caja negra, seguridad defensiva (IDOR, price tampering, anti-DoS 429, SQLi/XSS, Magic Bytes, HMAC anti-replay), alertas proactivas de vencimiento (30 días) y marco legal venezolano (doc. 72 págs.)**.
 
 ---
 
@@ -15,7 +15,7 @@ Las pruebas se ejecutan dentro del contenedor `api-node-1` contra los servicios 
 docker compose up -d
 ```
 
-### 1.2 Ejecutar toda la suite maestra (29 pruebas)
+### 1.2 Ejecutar toda la suite maestra (38 pruebas)
 ```bash
 docker compose exec -T api-node-1 pytest -v tests/test_tramitesve_master_suite.py
 ```
@@ -95,6 +95,7 @@ pnpm run build
 | **T-34** | `test_t34_seguridad_jwt_revocado_hmac_replay_sqli_xss_y_open_redirect` | **Seguridad Cripto/Web:** reutilización de JWT tras logout (`401` vía blacklist Redis), `gov-interop-ms` sin HMAC (`401`), timestamp expirado `> 300s` (`401`) y firma adulterada (`403`); SQLi en buscador (`200` sin daño), XSS escapado en correos y bloqueo de `origin=javascript:` en QR. | Confirma revocación instantánea, anti-replay HMAC, parametrización ORM, escape HTML y anti-Open-Redirect. |
 | **T-35** | `test_t35_anti_dos_rate_limiting_auth_burst_429` | **Anti-DoS / Throttling:** ráfaga superior a `20 req/min` (`auth_burst`) contra `POST /api/v1/auth/login/`. | Dispara `429 Too Many Requests` frenando fuerza bruta y saturación. |
 | **T-36** | `test_t36_marco_legal_venezuela_doc_72_paginas` | **Marco Legal Venezuela (Doc. 72 págs.):** Módulo 11 oficial con Digitel (`J-30468971-3`) y SENIAT (`G-20000303-0`); SAREN Providencia 002 Art. 6 (PyME exonerada `\$0.00` vs C.A. `\$120.00`); SAIME Pasaporte vigencia 5 años (`< 12`) vs 10 años (`18+`) y alerta Centro Simón Bolívar en Habilitado 48h (`\$350`); Pago Móvil rechaza prefijo móvil no venezolano y fechas futuras (`400`). | Valida apego estricto al ordenamiento jurídico venezolano 2026. |
+| **T-38** | `test_t38_alertas_vencimiento_30_dias_idempotencia_once_only_y_renovacion` | **Alertas Proactivas de Vencimiento (30 días):** valida clasificación `VIGENTE` (`> 30d`, sin alerta), `POR_VENCER` (`≤ 30d`, alerta + enlace de renovación) y `VENCIDO` (`< 0d`, alerta + bloqueo de auto-adjunto Once-Only); confirma envío de correo exactamente 1 vez (`SELECT FOR UPDATE SKIP LOCKED` + idempotencia ante re-consultas y comando batch) y reseteo automático de `notificado_por_vencer=False` + recálculo de vencimiento al aprobar la renovación. | Garantiza aviso oportuno a 30 días sin spam, bloqueo de documentos vencidos en Once-Only y reinicio limpio tras renovar. |
 
 ---
 
