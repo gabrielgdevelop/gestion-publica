@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Archive,
   ArrowLeft,
   Building2,
   FileText,
@@ -16,7 +17,7 @@ import {
 import { cerrarSesionServidor } from "@/core/api/apiClient";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 
-export type SeccionCuenta = "tramites" | "perfil" | "seguridad";
+export type SeccionCuenta = "tramites" | "boveda" | "perfil" | "seguridad";
 
 export const TEMA_SECCION: Record<
   SeccionCuenta,
@@ -34,6 +35,13 @@ export const TEMA_SECCION: Record<
     iconoFondo: "bg-blue-100 text-[#2563EB]",
     iconoActivoFondo: "bg-[#2563EB] text-white",
     badgeActivo: "bg-[#2563EB] text-white",
+  },
+  boveda: {
+    fondoCanvas: "bg-[#F0FDFA]",
+    pildoraActiva: "bg-[#CCFBF1] text-[#134E4A]",
+    iconoFondo: "bg-teal-100 text-teal-700",
+    iconoActivoFondo: "bg-teal-600 text-white",
+    badgeActivo: "bg-teal-600 text-white",
   },
   perfil: {
     fondoCanvas: "bg-[#F1FAF5]",
@@ -78,6 +86,7 @@ export function CuentaSidebar({
     badge?: number;
   }[] = [
     { id: "tramites", etiqueta: "Mis trámites", icono: FileText, badge: totalExpedientes },
+    { id: "boveda", etiqueta: "Mi Bóveda Digital", icono: Archive },
     { id: "perfil", etiqueta: "Información personal", icono: User },
     { id: "seguridad", etiqueta: "Seguridad", icono: Shield },
   ];

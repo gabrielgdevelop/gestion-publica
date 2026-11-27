@@ -7,6 +7,7 @@ import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { QrExpedienteCard } from "@/core/ui/QrExpedienteCard";
 import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import { useMiPanelState } from "../hooks/useMiPanelState";
+import { CuentaBovedaPanel } from "./CuentaBovedaPanel";
 import { CuentaInfoPersonalPanel } from "./CuentaInfoPersonalPanel";
 import { CuentaSeguridadPanel } from "./CuentaSeguridadPanel";
 import { CuentaSidebar, TEMA_SECCION, type SeccionCuenta } from "./CuentaSidebar";
@@ -46,7 +47,12 @@ export function MiPanelView() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const param = new URLSearchParams(window.location.search).get("seccion");
-    if (param === "perfil" || param === "seguridad" || param === "tramites") {
+    if (
+      param === "perfil" ||
+      param === "seguridad" ||
+      param === "tramites" ||
+      param === "boveda"
+    ) {
       setSeccion(param);
     }
   }, []);
@@ -319,6 +325,8 @@ export function MiPanelView() {
               )}
             </div>
           )}
+
+          {seccion === "boveda" && <CuentaBovedaPanel />}
 
           {seccion === "perfil" && (
             <CuentaInfoPersonalPanel
