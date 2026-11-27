@@ -6,11 +6,17 @@ from rest_framework.exceptions import ValidationError
 from apps.instituciones.models import Sede
 from apps.tramites.models import (
     CitaTaquilla,
+    EstadoCita,
     HistorialEstadosSolicitud,
     SolicitudTramite,
 )
 from apps.tramites.services.maquina_estados import transicionar_estado_solicitud
 from apps.users.models import Perfil
+
+
+def _estado_cita(codigo: str) -> EstadoCita:
+    obj, _ = EstadoCita.objects.get_or_create(codigo=codigo, defaults={"nombre": codigo})
+    return obj
 
 
 @transaction.atomic
@@ -41,11 +47,15 @@ def agendar_cita_taquilla(
             {"detail": "La sede seleccionada no pertenece a la institución del trámite o está inactiva."}
         )
 
-    citas_dia = CitaTaquilla.objects.filter(
-        sede=sede,
-        fecha=fecha_cita,
-        estado_cita=CitaTaquilla.EstadoCita.PROGRAMADA,
-    ).exclude(solicitud=solicitud).count()
+    citas_dia = (
+        CitaTaquilla.objects.filter(
+            sede=sede,
+            fecha=fecha_cita,
+            estado_cita__codigo=CitaTaquilla.EstadoCita.PROGRAMADA,
+        )
+        .exclude(solicitud=solicitud)
+        .count()
+    )
 
     if citas_dia >= sede.capacidad_diaria_citas:
         raise ValidationError({"detail": "La sede alcanzó su capacidad diaria de citas para esa fecha."})
@@ -55,7 +65,7 @@ def agendar_cita_taquilla(
         cita_existente.sede = sede
         cita_existente.fecha = fecha_cita
         cita_existente.bloque_horario = bloque_horario
-        cita_existente.estado_cita = CitaTaquilla.EstadoCita.REPROGRAMADA
+        cita_existente.estado_cita = _estado_cita(CitaTaquilla.EstadoCita.REPROGRAMADA)
         cita_existente.save()
         cita = cita_existente
         nota = f"Cita reprogramada en {sede.nombre} para el {fecha_cita} ({bloque_horario})."
@@ -65,7 +75,7 @@ def agendar_cita_taquilla(
             sede=sede,
             fecha=fecha_cita,
             bloque_horario=bloque_horario,
-            estado_cita=CitaTaquilla.EstadoCita.PROGRAMADA,
+            estado_cita=_estado_cita(CitaTaquilla.EstadoCita.PROGRAMADA),
         )
         nota = f"Cita agendada en {sede.nombre} para el {fecha_cita} ({bloque_horario})."
 

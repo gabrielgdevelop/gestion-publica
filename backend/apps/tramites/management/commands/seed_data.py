@@ -8,7 +8,7 @@ from apps.tramites.management.seeders.tramites_seeder import seed_tramites_y_dag
 
 
 class Command(BaseCommand):
-    help = "Siembra idempotente de TrámitesVE (BCV, 27 bancos SUDEBAN, 8 roles, 8 entes, 12 trámites, DAG y perfiles)."
+    help = "Siembra idempotente de TrámitesVE (catálogos fijos 3FN, 27 bancos SUDEBAN, roles/permisos N:M, 8 entes, 12 trámites, DAG y perfiles)."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -19,9 +19,14 @@ class Command(BaseCommand):
             inst_ctx["instituciones"],
             rec_ctx["categorias"],
             rec_ctx["requisitos"],
+            tipos_cobro=rec_ctx["tipos_cobro"],
+            canales=rec_ctx["canales"],
+            tipos_dependencia=rec_ctx["tipos_dependencia"],
+            monedas=id_ctx["monedas"],
         )
         perfiles = seed_cuentas_oficiales(
             id_ctx["tipos_doc"],
+            id_ctx["sexos"],
             id_ctx["roles"],
             inst_ctx["instituciones"],
             inst_ctx["sedes"],

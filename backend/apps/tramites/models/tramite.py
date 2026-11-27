@@ -2,15 +2,18 @@ from django.db import models
 from django.db.models import F, Q
 from apps.core.models import TimeStampedModel
 from apps.instituciones.models import Institucion
+from .catalogos_fijos import CanalAtencion, TipoCobro, TipoDependencia
 from .categoria import CategoriaTramite
 
 
 class TipoTramite(TimeStampedModel):
-    class TipoCobro(models.TextChoices):
-        GRATUITO = "GRATUITO", "Gratuito / Exonerado"
-        ARANCEL_FIJO_DIVISA = "ARANCEL_FIJO_DIVISA", "Arancel Fijo en Divisa (BCV)"
-        ARANCEL_POR_FOLIO = "ARANCEL_POR_FOLIO", "Arancel por Folio (BCV)"
-        EXONERADO_CONDICIONAL = "EXONERADO_CONDICIONAL", "Exonerado Condicional"
+    class TipoCobroCodigo:
+        GRATUITO = "GRATUITO"
+        ARANCEL_FIJO_DIVISA = "ARANCEL_FIJO_DIVISA"
+        ARANCEL_POR_FOLIO = "ARANCEL_POR_FOLIO"
+        EXONERADO_CONDICIONAL = "EXONERADO_CONDICIONAL"
+
+    TipoCobro = TipoCobroCodigo
 
     institucion = models.ForeignKey(
         Institucion,
@@ -26,15 +29,19 @@ class TipoTramite(TimeStampedModel):
     slug = models.SlugField(max_length=200, unique=True)
     descripcion_corta = models.TextField()
     tiempo_estimado = models.CharField(max_length=80)
-    tipo_cobro = models.CharField(
-        max_length=30,
-        choices=TipoCobro.choices,
-        default=TipoCobro.GRATUITO,
+    tipo_cobro = models.ForeignKey(
+        "tramites.TipoCobro",
+        on_delete=models.PROTECT,
+        related_name="tramites",
     )
     monto_base_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     costo_base = models.CharField(max_length=80, default="Exonerado")
     vigencia = models.CharField(max_length=80)
-    canal = models.CharField(max_length=60)
+    canal = models.ForeignKey(
+        CanalAtencion,
+        on_delete=models.PROTECT,
+        related_name="tramites",
+    )
     requiere_cita = models.BooleanField(default=True)
     edad_minima = models.PositiveSmallIntegerField(default=0)
     requiere_mayoria_edad = models.BooleanField(default=False)
@@ -56,9 +63,11 @@ class TipoTramite(TimeStampedModel):
 class DependenciaTramiteDAG(TimeStampedModel):
     """Grafo Acíclico Dirigido (DAG) de prerrequisitos interinstitucionales."""
 
-    class TipoDependencia(models.TextChoices):
-        OBLIGATORIO = "OBLIGATORIO", "Prerrequisito Obligatorio"
-        CONDICIONAL = "CONDICIONAL", "Prerrequisito Condicional"
+    class TipoDependenciaCodigo:
+        OBLIGATORIO = "OBLIGATORIO"
+        CONDICIONAL = "CONDICIONAL"
+
+    TipoDependencia = TipoDependenciaCodigo
 
     tramite_origen = models.ForeignKey(
         TipoTramite,
@@ -70,10 +79,10 @@ class DependenciaTramiteDAG(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name="habilita_tramites_dag",
     )
-    tipo_dependencia = models.CharField(
-        max_length=20,
-        choices=TipoDependencia.choices,
-        default=TipoDependencia.OBLIGATORIO,
+    tipo_dependencia = models.ForeignKey(
+        "tramites.TipoDependencia",
+        on_delete=models.PROTECT,
+        related_name="dependencias_dag",
     )
     descripcion = models.CharField(max_length=240, blank=True, default="")
     activo = models.BooleanField(default=True)

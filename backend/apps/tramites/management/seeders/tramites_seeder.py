@@ -35,7 +35,7 @@ def _link_req(tramite, requisito, opcion=None, obligatorio=True):
     )
 
 
-def _add_pago(tramite, codigo, nombre, monto, moneda="USD", opcion=None, exonerado=False):
+def _add_pago(tramite, codigo, nombre, monto, moneda_obj, opcion=None, exonerado=False):
     ConceptoPago.objects.update_or_create(
         tipo_tramite=tramite,
         codigo=codigo,
@@ -43,14 +43,24 @@ def _add_pago(tramite, codigo, nombre, monto, moneda="USD", opcion=None, exonera
             "opcion_activadora": opcion,
             "nombre": nombre,
             "monto": Decimal(str(monto)),
-            "moneda": moneda,
+            "moneda": moneda_obj,
             "es_exoneracion": exonerado,
         },
     )
 
 
-def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict) -> dict:
+def seed_tramites_y_dag(
+    instituciones: dict,
+    categorias: dict,
+    requisitos: dict,
+    *,
+    tipos_cobro: dict,
+    canales: dict,
+    tipos_dependencia: dict,
+    monedas: dict,
+) -> dict:
     tramites = {}
+    usd = monedas["USD"]
 
     # 1. SAIME · Renovación de Cédula (Gratuito, vigencia 10 años)
     t_ced, _ = TipoTramite.objects.update_or_create(
@@ -61,11 +71,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Renovación de Cédula de Identidad",
             "descripcion_corta": "Renueva tu cédula venezolana por vencimiento, deterioro o extravío sin costo.",
             "tiempo_estimado": "1 día hábil",
-            "tipo_cobro": TipoTramite.TipoCobro.GRATUITO,
+            "tipo_cobro": tipos_cobro["GRATUITO"],
             "monto_base_usd": Decimal("0.00"),
             "costo_base": "Gratuito",
             "vigencia": "10 años",
-            "canal": "Pre-validación Digital + Taquilla SAIME",
+            "canal": canales["MIXTO_TAQUILLA"],
             "requiere_cita": True,
             "edad_minima": 9,
             "es_evento_vida": True,
@@ -82,7 +92,7 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     )
     _link_req(t_ced, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_ced, requisitos["DENUNCIA_CICPC"], opcion=opts_motivo["extravio"])
-    _add_pago(t_ced, "CEDULA_GRATUITA", "Trámite de Cédula de Identidad Venezolana", 0, "USD", exonerado=True)
+    _add_pago(t_ced, "CEDULA_GRATUITA", "Trámite de Cédula de Identidad Venezolana", 0, usd, exonerado=True)
     tramites[t_ced.slug] = t_ced
 
     # 2. SAIME · Emisión de Pasaporte Ordinario / Habilitado 48h
@@ -94,11 +104,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Emisión de Pasaporte Electrónico",
             "descripcion_corta": "Solicita tu pasaporte ordinario o habilitado 48h con validación SAIME y arancel BCV.",
             "tiempo_estimado": "8 días hábiles (48h habilitado)",
-            "tipo_cobro": TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA,
+            "tipo_cobro": tipos_cobro["ARANCEL_FIJO_DIVISA"],
             "monto_base_usd": Decimal("216.00"),
             "costo_base": "$108 – $350 (tasa BCV)",
             "vigencia": "10 años (adultos)",
-            "canal": "Pre-validación Digital + Captación SAIME",
+            "canal": canales["MIXTO_TAQUILLA"],
             "requiere_cita": True,
             "edad_minima": 0,
             "es_evento_vida": True,
@@ -122,10 +132,10 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     _link_req(t_pas, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_pas, requisitos["PARTIDA_NACIMIENTO"], opcion=opts_rango["0_2"])
     _link_req(t_pas, requisitos["AUTORIZACION_NOTARIADA"], opcion=opts_rango["3_17"])
-    _add_pago(t_pas, "PAS_0_2", "Tasa Pasaporte Ordinario (0-2 años)", 108, "USD", opcion=opts_rango["0_2"])
-    _add_pago(t_pas, "PAS_3_17", "Tasa Pasaporte Ordinario (3-17 años)", 162, "USD", opcion=opts_rango["3_17"])
-    _add_pago(t_pas, "PAS_18_MAS", "Tasa Pasaporte Ordinario (18+ años)", 216, "USD", opcion=opts_rango["18_mas"])
-    _add_pago(t_pas, "PAS_HAB_48H", "Recargo Habilitación 48h Caracas", 134, "USD", opcion=opts_mod["habilitada_48h"])
+    _add_pago(t_pas, "PAS_0_2", "Tasa Pasaporte Ordinario (0-2 años)", 108, usd, opcion=opts_rango["0_2"])
+    _add_pago(t_pas, "PAS_3_17", "Tasa Pasaporte Ordinario (3-17 años)", 162, usd, opcion=opts_rango["3_17"])
+    _add_pago(t_pas, "PAS_18_MAS", "Tasa Pasaporte Ordinario (18+ años)", 216, usd, opcion=opts_rango["18_mas"])
+    _add_pago(t_pas, "PAS_HAB_48H", "Recargo Habilitación 48h Caracas", 134, usd, opcion=opts_mod["habilitada_48h"])
     tramites[t_pas.slug] = t_pas
 
     # 3. SAIME · Anulación de Pasaporte Extraviado
@@ -137,11 +147,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Anulación de Pasaporte por Extravío o Robo",
             "descripcion_corta": "Anula el serial de tu pasaporte extraviado como paso previo obligatorio a una nueva emisión.",
             "tiempo_estimado": "Inmediato (digital)",
-            "tipo_cobro": TipoTramite.TipoCobro.GRATUITO,
+            "tipo_cobro": tipos_cobro["GRATUITO"],
             "monto_base_usd": Decimal("0.00"),
             "costo_base": "Gratuito",
             "vigencia": "Permanente",
-            "canal": "100% Digital SAIME",
+            "canal": canales["DIGITAL"],
             "requiere_cita": False,
             "es_recuperacion": True,
             "tags_busqueda": "anular pasaporte extraviado robado perdido saime",
@@ -160,11 +170,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Inscripción de RIF por Primera Vez",
             "descripcion_corta": "Obtén tu Registro Único de Información Fiscal (RIF) con cálculo Módulo 11 y cruce SENIAT.",
             "tiempo_estimado": "Inmediato (24h validación)",
-            "tipo_cobro": TipoTramite.TipoCobro.GRATUITO,
+            "tipo_cobro": tipos_cobro["GRATUITO"],
             "monto_base_usd": Decimal("0.00"),
             "costo_base": "Gratuito",
             "vigencia": "3 años",
-            "canal": "100% Digital SENIAT",
+            "canal": canales["DIGITAL"],
             "requiere_cita": False,
             "edad_minima": 18,
             "requiere_mayoria_edad": True,
@@ -184,11 +194,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Recuperación y Actualización de RIF",
             "descripcion_corta": "Descarga tu comprobante de RIF vigente o actualiza domicilio fiscal y cargas familiares.",
             "tiempo_estimado": "Inmediato",
-            "tipo_cobro": TipoTramite.TipoCobro.GRATUITO,
+            "tipo_cobro": tipos_cobro["GRATUITO"],
             "monto_base_usd": Decimal("0.00"),
             "costo_base": "Gratuito",
             "vigencia": "3 años",
-            "canal": "100% Digital SENIAT",
+            "canal": canales["DIGITAL"],
             "requiere_cita": False,
             "es_recuperacion": True,
             "tags_busqueda": "rif recuperar actualizar renovar seniat comprobante",
@@ -206,11 +216,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Protocolización de Título Universitario",
             "descripcion_corta": "Registra tu título universitario ante el Registro Principal SAREN con validación académica.",
             "tiempo_estimado": "5 días hábiles",
-            "tipo_cobro": TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA,
+            "tipo_cobro": tipos_cobro["ARANCEL_FIJO_DIVISA"],
             "monto_base_usd": Decimal("25.00"),
             "costo_base": "$25 (tasa BCV)",
             "vigencia": "Permanente",
-            "canal": "Pre-validación Digital + Registro Principal",
+            "canal": canales["MIXTO_TAQUILLA"],
             "requiere_cita": True,
             "edad_minima": 18,
             "es_evento_vida": True,
@@ -220,7 +230,7 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     _link_req(t_tit, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_tit, requisitos["TITULO_UNIVERSITARIO"])
     _link_req(t_tit, requisitos["NOTAS_CERTIFICADAS"])
-    _add_pago(t_tit, "SAREN_TITULO", "Arancel de Protocolización de Título Universitario", 25, "USD")
+    _add_pago(t_tit, "SAREN_TITULO", "Arancel de Protocolización de Título Universitario", 25, usd)
     tramites[t_tit.slug] = t_tit
 
     # 7. SAREN · Constitución de Empresa Mercantil
@@ -232,11 +242,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Constitución de Empresa Mercantil (C.A. / PyME)",
             "descripcion_corta": "Reserva de denominación y registro de acta constitutiva ante el Registro Mercantil SAREN.",
             "tiempo_estimado": "7 días hábiles",
-            "tipo_cobro": TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA,
+            "tipo_cobro": tipos_cobro["ARANCEL_FIJO_DIVISA"],
             "monto_base_usd": Decimal("120.00"),
             "costo_base": "$120 (tasa BCV)",
             "vigencia": "Permanente",
-            "canal": "Pre-validación Digital + Registro Mercantil",
+            "canal": canales["MIXTO_TAQUILLA"],
             "requiere_cita": True,
             "edad_minima": 18,
             "requiere_mayoria_edad": True,
@@ -247,10 +257,10 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     _link_req(t_emp, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_emp, requisitos["RIF_VIGENTE"])
     _link_req(t_emp, requisitos["ACTA_CONSTITUTIVA"])
-    _add_pago(t_emp, "SAREN_EMPRESA", "Arancel de Constitución Mercantil", 120, "USD")
+    _add_pago(t_emp, "SAREN_EMPRESA", "Arancel de Constitución Mercantil", 120, usd)
     tramites[t_emp.slug] = t_emp
 
-    # 8. INTT · Licencia de Conducir 3er Grado (incluye Juvenil 16-17 años con autorización)
+    # 8. INTT · Licencia de Conducir 3er Grado
     t_lic, _ = TipoTramite.objects.update_or_create(
         slug="licencia-conducir-3er-grado",
         defaults={
@@ -259,11 +269,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Licencia de Conducir 3er Grado (Particular / Juvenil)",
             "descripcion_corta": "Emisión o renovación de licencia de conducir particular. Jóvenes de 16-17 años con autorización notariada.",
             "tiempo_estimado": "3 días hábiles",
-            "tipo_cobro": TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA,
+            "tipo_cobro": tipos_cobro["ARANCEL_FIJO_DIVISA"],
             "monto_base_usd": Decimal("35.00"),
             "costo_base": "$35 (tasa BCV)",
             "vigencia": "10 años",
-            "canal": "Pre-validación Digital + Sede INTT",
+            "canal": canales["MIXTO_TAQUILLA"],
             "requiere_cita": True,
             "edad_minima": 16,
             "requiere_mayoria_edad": False,
@@ -272,7 +282,7 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "tags_busqueda": "licencia conducir intt carro vehiculo juvenil 3er grado",
         },
     )
-    opts_lic = _add_regla(
+    _add_regla(
         t_lic,
         "tipo_solicitud",
         "¿Es emisión por primera vez o renovación?",
@@ -281,7 +291,7 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     )
     _link_req(t_lic, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_lic, requisitos["CERTIFICADO_MEDICO"])
-    _add_pago(t_lic, "INTT_LIC_3", "Arancel Emisión/Renovación Licencia 3er Grado", 35, "USD")
+    _add_pago(t_lic, "INTT_LIC_3", "Arancel Emisión/Renovación Licencia 3er Grado", 35, usd)
     tramites[t_lic.slug] = t_lic
 
     # 9. SUNAVI / Catastro · Solvencia y Ficha Catastral
@@ -293,11 +303,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Solvencia de Derecho de Frente y Ficha Catastral",
             "descripcion_corta": "Consulta y emisión de ficha catastral y solvencia inmobiliaria municipal.",
             "tiempo_estimado": "4 días hábiles",
-            "tipo_cobro": TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA,
+            "tipo_cobro": tipos_cobro["ARANCEL_FIJO_DIVISA"],
             "monto_base_usd": Decimal("18.00"),
             "costo_base": "$18 (tasa BCV)",
             "vigencia": "1 año",
-            "canal": "100% Digital + Catastro",
+            "canal": canales["DIGITAL"],
             "requiere_cita": False,
             "edad_minima": 18,
             "requiere_mayoria_edad": True,
@@ -306,7 +316,7 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     )
     _link_req(t_cat, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_cat, requisitos["DOCUMENTO_PROPIEDAD"])
-    _add_pago(t_cat, "CAT_SOLVENCIA", "Tasa de Ficha y Solvencia Catastral", 18, "USD")
+    _add_pago(t_cat, "CAT_SOLVENCIA", "Tasa de Ficha y Solvencia Catastral", 18, usd)
     tramites[t_cat.slug] = t_cat
 
     # 10. SAPI · Registro de Marca Comercial
@@ -318,11 +328,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Registro de Marca Comercial",
             "descripcion_corta": "Búsqueda fonética y registro oficial de marca comercial ante el SAPI.",
             "tiempo_estimado": "15 días hábiles",
-            "tipo_cobro": TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA,
+            "tipo_cobro": tipos_cobro["ARANCEL_FIJO_DIVISA"],
             "monto_base_usd": Decimal("80.00"),
             "costo_base": "$80 (tasa BCV)",
             "vigencia": "15 años",
-            "canal": "100% Digital SAPI",
+            "canal": canales["DIGITAL"],
             "requiere_cita": False,
             "edad_minima": 18,
             "requiere_mayoria_edad": True,
@@ -332,7 +342,7 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     _link_req(t_mar, requisitos["CEDULA_IDENTIDAD"])
     _link_req(t_mar, requisitos["RIF_VIGENTE"])
     _link_req(t_mar, requisitos["LOGO_MARCA"])
-    _add_pago(t_mar, "SAPI_MARCA", "Arancel de Solicitud de Marca Comercial", 80, "USD")
+    _add_pago(t_mar, "SAPI_MARCA", "Arancel de Solicitud de Marca Comercial", 80, usd)
     tramites[t_mar.slug] = t_mar
 
     # 11. RNC · Inscripción en Registro Nacional de Contratistas
@@ -344,11 +354,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Inscripción en el Registro Nacional de Contratistas (RNC)",
             "descripcion_corta": "Habilita a tu empresa para contratar con entes del Estado venezolano.",
             "tiempo_estimado": "5 días hábiles",
-            "tipo_cobro": TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA,
+            "tipo_cobro": tipos_cobro["ARANCEL_FIJO_DIVISA"],
             "monto_base_usd": Decimal("60.00"),
             "costo_base": "$60 (tasa BCV)",
             "vigencia": "1 año",
-            "canal": "100% Digital RNC",
+            "canal": canales["DIGITAL"],
             "requiere_cita": False,
             "edad_minima": 18,
             "requiere_mayoria_edad": True,
@@ -357,10 +367,10 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
     )
     _link_req(t_rnc, requisitos["RIF_VIGENTE"])
     _link_req(t_rnc, requisitos["ACTA_CONSTITUTIVA"])
-    _add_pago(t_rnc, "RNC_INSCRIPCION", "Tasa de Inscripción y Calificación RNC", 60, "USD")
+    _add_pago(t_rnc, "RNC_INSCRIPCION", "Tasa de Inscripción y Calificación RNC", 60, usd)
     tramites[t_rnc.slug] = t_rnc
 
-    # 12. MPPE / CDCE · Copia Certificada de Título de Bachiller / Notas (Plantel o Zona Educativa)
+    # 12. MPPE / CDCE · Copia Certificada de Título de Bachiller / Notas
     t_mppe, _ = TipoTramite.objects.update_or_create(
         slug="copia-certificada-titulo-cdce",
         defaults={
@@ -369,11 +379,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
             "titulo": "Copia Certificada de Título de Bachiller y Notas (MPPE / CDCE)",
             "descripcion_corta": "Recupera tu título de bachiller o notas certificadas por Código DEA. Si el plantel cerró, se enruta gratis a la Zona Educativa.",
             "tiempo_estimado": "5 días hábiles",
-            "tipo_cobro": TipoTramite.TipoCobro.GRATUITO,
+            "tipo_cobro": tipos_cobro["GRATUITO"],
             "monto_base_usd": Decimal("0.00"),
             "costo_base": "Gratuito",
             "vigencia": "Permanente",
-            "canal": "Digital + Zona Educativa (CDCE)",
+            "canal": canales["MIXTO_ZONA_EDUCATIVA"],
             "requiere_cita": False,
             "es_recuperacion": True,
             "tags_busqueda": "titulo bachiller notas plantel cerrado dea mppe cdce zona educativa",
@@ -395,7 +405,11 @@ def seed_tramites_y_dag(instituciones: dict, categorias: dict, requisitos: dict)
         DependenciaTramiteDAG.objects.update_or_create(
             tramite_origen=tramites[orig_slug],
             tramite_prerrequisito=tramites[pre_slug],
-            defaults={"tipo_dependencia": DependenciaTramiteDAG.TipoDependencia.OBLIGATORIO, "descripcion": desc, "activo": True},
+            defaults={
+                "tipo_dependencia": tipos_dependencia["OBLIGATORIO"],
+                "descripcion": desc,
+                "activo": True,
+            },
         )
 
     return tramites

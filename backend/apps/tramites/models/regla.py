@@ -1,5 +1,5 @@
 from django.db import models
-from apps.core.models import TimeStampedModel
+from apps.core.models import Moneda, TimeStampedModel
 from .recaudo import Requisito
 from .tramite import TipoTramite
 
@@ -102,7 +102,11 @@ class ConceptoPago(TimeStampedModel):
     codigo = models.CharField(max_length=50)
     nombre = models.CharField(max_length=160)
     monto = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    moneda = models.CharField(max_length=12, default="USD")
+    moneda = models.ForeignKey(
+        Moneda,
+        on_delete=models.PROTECT,
+        related_name="conceptos_pago",
+    )
     es_exoneracion = models.BooleanField(default=False)
 
     class Meta:
@@ -116,4 +120,4 @@ class ConceptoPago(TimeStampedModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.tipo_tramite.slug} · {self.nombre} ({self.monto} {self.moneda})"
+        return f"{self.tipo_tramite.slug} · {self.nombre} ({self.monto} {self.moneda.codigo})"

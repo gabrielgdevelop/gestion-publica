@@ -18,6 +18,7 @@ from apps.instituciones.models import Institucion, TipoEntidad
 from apps.tramites.models import (
     ActivoJuridicoBoveda,
     AlertaAnticorrupcion,
+    CanalAtencion,
     CategoriaTramite,
     DependenciaTramiteDAG,
     DocumentoSolicitud,
@@ -27,6 +28,7 @@ from apps.tramites.models import (
     MensajeExpediente,
     Requisito,
     SolicitudTramite,
+    TipoCobro,
     TipoTramite,
 )
 from apps.tramites.services.autoevaluacion import autoevaluar_tramite, diagnosticar_recuperacion
@@ -303,7 +305,15 @@ def mensajes_expediente(request: Request, solicitud_id: int) -> Response:
         msgs = list(
             MensajeExpediente.objects.filter(solicitud=sol)
             .select_related("autor_perfil")
-            .values("id", "contenido", "es_funcionario", "leido", "creado_en", "autor_perfil__nombres", "autor_perfil__apellidos")
+            .values(
+                "id",
+                "contenido",
+                "es_funcionario",
+                "leido",
+                "creado_en",
+                "autor_perfil__denominacion_principal",
+                "autor_perfil__denominacion_secundaria",
+            )
         )
         return Response({"mensajes": msgs})
 
@@ -419,7 +429,7 @@ def post_backoffice_aprobar_expediente(request: Request, solicitud_id: int) -> R
             "estado": sol_upd.estado_actual.codigo,
             "verification_token": sol_upd.qr_token_hash,
             "outbox_id": ev.id,
-            "outbox_estado": ev.estado,
+            "outbox_estado": ev.estado.codigo,
             "numero_registro_ente": sol_upd.numero_registro_ente,
         }
     )
@@ -502,29 +512,34 @@ def post_autogestion_ejecutiva(request: Request, solicitud_id: int) -> Response:
 @permission_classes([IsAuthenticated])
 def get_backoffice_outbox(request: Request) -> Response:
     perfil = obtener_perfil_por_user(request.user)
-    asigs = list(AsignacionFuncionario.objects.select_related("rol").filter(perfil=perfil, activo=True))
+    asigs = list(
+        AsignacionFuncionario.objects.select_related("rol")
+        .prefetch_related("rol__permisos")
+        .filter(perfil=perfil, activo=True)
+    )
     if not asigs:
         return Response(obtener_mensaje("MSG_SIN_PERMISO_ENTE"), status=status.HTTP_403_FORBIDDEN)
 
     es_master = any(a.rol.es_ministro_master for a in asigs)
-    qs = EventoOutbox.objects.all()
+    qs = EventoOutbox.objects.select_related("estado").all()
     if not es_master:
         qs = qs.filter(institucion_id_ref__in=[a.institucion_id for a in asigs])
 
-    eventos = list(
-        qs.values(
-            "id",
-            "idempotency_key",
-            "ente_destino",
-            "tipo_evento",
-            "estado",
-            "intentos",
-            "ultimo_error",
-            "respuesta_ente",
-            "enviado_en",
-            "creado_en",
-        )[:50]
-    )
+    eventos = [
+        {
+            "id": ev.id,
+            "idempotency_key": ev.idempotency_key,
+            "ente_destino": ev.ente_destino,
+            "tipo_evento": ev.tipo_evento,
+            "estado": ev.estado.codigo,
+            "intentos": ev.intentos,
+            "ultimo_error": ev.ultimo_error,
+            "respuesta_ente": ev.respuesta_ente,
+            "enviado_en": ev.enviado_en.isoformat() if ev.enviado_en else None,
+            "creado_en": ev.creado_en.isoformat(),
+        }
+        for ev in qs[:50]
+    ]
     return Response({"eventos": eventos})
 
 
@@ -541,7 +556,7 @@ def post_reintentar_outbox(request: Request, evento_id: int) -> Response:
     return Response(
         {
             "id": ev.id,
-            "estado": ev.estado,
+            "estado": ev.estado.codigo,
             "intentos": ev.intentos,
             "respuesta_ente": ev.respuesta_ente,
             "ultimo_error": ev.ultimo_error,
@@ -557,20 +572,24 @@ def post_reintentar_outbox(request: Request, evento_id: int) -> Response:
 @permission_classes([IsAuthenticated])
 def get_investigaciones_alertas(request: Request) -> Response:
     perfil = obtener_perfil_por_user(request.user)
-    asigs = list(AsignacionFuncionario.objects.select_related("rol").filter(perfil=perfil, activo=True))
+    asigs = list(
+        AsignacionFuncionario.objects.select_related("rol")
+        .prefetch_related("rol__permisos")
+        .filter(perfil=perfil, activo=True)
+    )
     permitido = [a for a in asigs if a.rol.solo_lectura_auditoria or a.rol.es_ministro_master]
     if not permitido:
         return Response(obtener_mensaje("MSG_SIN_PERMISO_ENTE"), status=status.HTTP_403_FORBIDDEN)
 
-    qs = AlertaAnticorrupcion.objects.select_related("institucion", "solicitud").all()
+    qs = AlertaAnticorrupcion.objects.select_related("institucion", "solicitud", "tipo", "severidad").all()
     if not any(a.rol.es_ministro_master for a in permitido):
         qs = qs.filter(institucion_id__in=[a.institucion_id for a in permitido])
 
     alertas = [
         {
             "id": al.id,
-            "tipo": al.tipo,
-            "severidad": al.severidad,
+            "tipo": al.tipo.codigo,
+            "severidad": al.severidad.codigo,
             "institucion": al.institucion.siglas if al.institucion else None,
             "expediente_codigo": al.solicitud.codigo_expediente if al.solicitud else None,
             "resumen": al.resumen,
@@ -586,7 +605,11 @@ def get_investigaciones_alertas(request: Request) -> Response:
 @permission_classes([IsAuthenticated])
 def get_investigaciones_auditoria(request: Request) -> Response:
     perfil = obtener_perfil_por_user(request.user)
-    asigs = list(AsignacionFuncionario.objects.select_related("rol").filter(perfil=perfil, activo=True))
+    asigs = list(
+        AsignacionFuncionario.objects.select_related("rol")
+        .prefetch_related("rol__permisos")
+        .filter(perfil=perfil, activo=True)
+    )
     permitido = [a for a in asigs if a.rol.solo_lectura_auditoria or a.rol.es_ministro_master]
     if not permitido:
         return Response(obtener_mensaje("MSG_SIN_PERMISO_ENTE"), status=status.HTTP_403_FORBIDDEN)
@@ -609,7 +632,7 @@ def get_investigaciones_auditoria(request: Request) -> Response:
 
 def _es_ministro_master(perfil) -> bool:
     return AsignacionFuncionario.objects.filter(
-        perfil=perfil, activo=True, rol__es_ministro_master=True
+        perfil=perfil, activo=True, rol__permisos__codigo="MINISTRO_MASTER"
     ).exists()
 
 
@@ -678,6 +701,16 @@ def master_crear_tramite(request: Request) -> Response:
         return Response({"detail": f"Institución {siglas} no encontrada."}, status=status.HTTP_404_NOT_FOUND)
     cat = CategoriaTramite.objects.first()
     monto = Decimal(str(request.data.get("monto_base_usd", "0")))
+    tc_cod = request.data.get("tipo_cobro") or (
+        TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA if monto > 0 else TipoTramite.TipoCobro.GRATUITO
+    )
+    tipo_cobro_obj, _ = TipoCobro.objects.get_or_create(codigo=tc_cod, defaults={"nombre": tc_cod})
+    canal_raw = (request.data.get("canal") or "DIGITAL").strip()
+    canal_obj = (
+        CanalAtencion.objects.filter(codigo__iexact=canal_raw).first()
+        or CanalAtencion.objects.filter(nombre__iexact=canal_raw).first()
+        or CanalAtencion.objects.get_or_create(codigo="DIGITAL", defaults={"nombre": "100% Digital"})[0]
+    )
     tramite, created = TipoTramite.objects.update_or_create(
         slug=slug,
         defaults={
@@ -686,11 +719,11 @@ def master_crear_tramite(request: Request) -> Response:
             "titulo": titulo,
             "descripcion_corta": request.data.get("descripcion_corta") or titulo,
             "tiempo_estimado": request.data.get("tiempo_estimado") or "3 días hábiles",
-            "tipo_cobro": request.data.get("tipo_cobro") or (TipoTramite.TipoCobro.ARANCEL_FIJO_DIVISA if monto > 0 else TipoTramite.TipoCobro.GRATUITO),
+            "tipo_cobro": tipo_cobro_obj,
             "monto_base_usd": monto,
             "costo_base": f"${monto} (tasa BCV)" if monto > 0 else "Gratuito",
             "vigencia": request.data.get("vigencia") or "5 años",
-            "canal": request.data.get("canal") or "100% Digital",
+            "canal": canal_obj,
             "version": request.data.get("version") or "v1.0",
             "activo": True,
         },
@@ -728,19 +761,20 @@ def master_dag(request: Request) -> Response:
         return Response({"detail": "Acceso exclusivo para MINISTRO_MASTER."}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == "GET":
-        aristas = list(
-            DependenciaTramiteDAG.objects.filter(activo=True)
-            .select_related("tramite_origen", "tramite_prerrequisito")
-            .values(
-                "id",
-                "tramite_origen__slug",
-                "tramite_origen__titulo",
-                "tramite_prerrequisito__slug",
-                "tramite_prerrequisito__titulo",
-                "tipo_dependencia",
-                "descripcion",
+        aristas = [
+            {
+                "id": a.id,
+                "tramite_origen__slug": a.tramite_origen.slug,
+                "tramite_origen__titulo": a.tramite_origen.titulo,
+                "tramite_prerrequisito__slug": a.tramite_prerrequisito.slug,
+                "tramite_prerrequisito__titulo": a.tramite_prerrequisito.titulo,
+                "tipo_dependencia": a.tipo_dependencia.codigo,
+                "descripcion": a.descripcion,
+            }
+            for a in DependenciaTramiteDAG.objects.filter(activo=True).select_related(
+                "tramite_origen", "tramite_prerrequisito", "tipo_dependencia"
             )
-        )
+        ]
         return Response({"aristas": aristas})
 
     orig_slug = (request.data.get("tramite_origen_slug") or "").strip()

@@ -3,7 +3,12 @@
 from collections import defaultdict
 from django.core.exceptions import ValidationError
 from apps.core.mensajes import obtener_mensaje
-from apps.tramites.models import DependenciaTramiteDAG, SolicitudTramite, TipoTramite
+from apps.tramites.models import (
+    DependenciaTramiteDAG,
+    SolicitudTramite,
+    TipoDependencia,
+    TipoTramite,
+)
 
 WHITE, GRAY, BLACK = 0, 1, 2
 
@@ -56,11 +61,15 @@ def crear_arista_dag_segura(
     if detectar_ciclo_dag(aristas_propuestas):
         raise ValidationError(obtener_mensaje("ERR_CICLO_DAG_DETECTADO"))
 
+    tipo_dep_obj, _ = TipoDependencia.objects.get_or_create(
+        codigo=tipo_dependencia, defaults={"nombre": tipo_dependencia}
+    )
+
     arista, _ = DependenciaTramiteDAG.objects.update_or_create(
         tramite_origen=tramite_origen,
         tramite_prerrequisito=tramite_prerrequisito,
         defaults={
-            "tipo_dependencia": tipo_dependencia,
+            "tipo_dependencia": tipo_dep_obj,
             "descripcion": descripcion,
             "activo": True,
         },
@@ -72,7 +81,8 @@ def evaluar_prerrequisitos_dag(perfil, tramite: TipoTramite, datos_federados: di
     """Evalúa los prerrequisitos DAG directos del trámite para el perfil ciudadano."""
     datos_federados = datos_federados or {}
     aristas = DependenciaTramiteDAG.objects.select_related(
-        "tramite_prerrequisito__institucion"
+        "tramite_prerrequisito__institucion",
+        "tipo_dependencia",
     ).filter(tramite_origen=tramite, activo=True)
 
     aprobados_slugs = set()
@@ -89,7 +99,6 @@ def evaluar_prerrequisitos_dag(perfil, tramite: TipoTramite, datos_federados: di
         pre = arista.tramite_prerrequisito
         cumplido = pre.slug in aprobados_slugs
 
-        # Cruce federado automático para identidad SAIME y RIF SENIAT
         if not cumplido and pre.slug == "renovacion-cedula-identidad":
             saime_data = datos_federados.get("SAIME") or {}
             if saime_data.get("cedula_vigente"):
@@ -104,7 +113,7 @@ def evaluar_prerrequisitos_dag(perfil, tramite: TipoTramite, datos_federados: di
                 "tramite_slug": pre.slug,
                 "tramite_titulo": pre.titulo,
                 "institucion": pre.institucion.siglas,
-                "tipo_dependencia": arista.tipo_dependencia,
+                "tipo_dependencia": arista.tipo_dependencia.codigo,
                 "descripcion": arista.descripcion,
                 "cumplido": cumplido,
             }

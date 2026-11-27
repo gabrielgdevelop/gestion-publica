@@ -116,9 +116,15 @@ def cambiar_estado_expediente_backoffice(
     )
 
     if estado_codigo == "EN_TAQUILLA":
+        from apps.tramites.models import EstadoCita
+
         cita = getattr(solicitud, "cita_taquilla", None)
-        if cita and cita.estado_cita != CitaTaquilla.EstadoCita.ATENDIDA:
-            cita.estado_cita = CitaTaquilla.EstadoCita.ATENDIDA
+        if cita and cita.estado_cita.codigo != CitaTaquilla.EstadoCita.ATENDIDA:
+            est_atendida, _ = EstadoCita.objects.get_or_create(
+                codigo=CitaTaquilla.EstadoCita.ATENDIDA,
+                defaults={"nombre": "Atendida"},
+            )
+            cita.estado_cita = est_atendida
             cita.atendido_por_perfil = actor_perfil
             cita.save(update_fields=["estado_cita", "atendido_por_perfil", "actualizado_en"])
 

@@ -76,6 +76,7 @@ class HistorialEstadoSerializer(serializers.ModelSerializer):
 
 class CitaTaquillaSerializer(serializers.ModelSerializer):
     sede = SedeSerializer(read_only=True)
+    estado_cita = serializers.CharField(source="estado_cita.codigo", read_only=True)
     atendido_por = serializers.SerializerMethodField()
 
     class Meta:
@@ -95,6 +96,8 @@ class CitaTaquillaSerializer(serializers.ModelSerializer):
 
 
 class VerificacionRegistroSerializer(serializers.ModelSerializer):
+    tipo_verificacion = serializers.CharField(source="tipo_verificacion.codigo", read_only=True)
+    resultado = serializers.CharField(source="resultado.codigo", read_only=True)
     institucion_siglas = serializers.SerializerMethodField()
     verificado_por = serializers.SerializerMethodField()
 
@@ -123,7 +126,7 @@ class VerificacionRegistroSerializer(serializers.ModelSerializer):
 class SolicitudTramiteSerializer(serializers.ModelSerializer):
     tramite_titulo = serializers.CharField(source="tipo_tramite.titulo", read_only=True)
     tramite_slug = serializers.CharField(source="tipo_tramite.slug", read_only=True)
-    tramite_canal = serializers.CharField(source="tipo_tramite.canal", read_only=True)
+    tramite_canal = serializers.CharField(source="tipo_tramite.canal.nombre", read_only=True)
     tramite_monto_usd = serializers.DecimalField(
         source="tipo_tramite.monto_base_usd",
         max_digits=10,
@@ -181,18 +184,28 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
     def get_pago_movil(self, obj: SolicitudTramite) -> dict | None:
         from apps.pagos.models import OrdenPago, ReportePagoMovil
 
-        orden = OrdenPago.objects.filter(solicitud=obj).order_by("-creado_en").first()
+        orden = (
+            OrdenPago.objects.select_related("estado")
+            .filter(solicitud=obj)
+            .order_by("-creado_en")
+            .first()
+        )
         if not orden:
             return None
-        reporte = ReportePagoMovil.objects.filter(orden_pago=orden).order_by("-creado_en").first()
+        reporte = (
+            ReportePagoMovil.objects.select_related("banco_emisor")
+            .filter(orden_pago=orden)
+            .order_by("-creado_en")
+            .first()
+        )
         return {
             "codigo_orden": orden.codigo_orden,
-            "estado_orden": orden.estado,
+            "estado_orden": orden.estado.codigo,
             "monto_usd": str(orden.monto_usd),
             "monto_bs": str(orden.monto_bs),
             "tasa_bcv": str(orden.tasa_bcv_congelada),
             "reporte_id": reporte.id if reporte else None,
-            "banco_emisor_codigo": reporte.banco_emisor_codigo if reporte else None,
+            "banco_emisor_codigo": reporte.banco_emisor.codigo if reporte else None,
             "telefono_emisor": reporte.telefono_emisor if reporte else None,
             "cedula_titular": reporte.cedula_titular if reporte else None,
             "numero_referencia": reporte.numero_referencia if reporte else None,

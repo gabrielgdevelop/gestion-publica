@@ -1,6 +1,7 @@
 from django.db import models
 from apps.core.models import TimeStampedModel
 from apps.instituciones.models import Institucion
+from .catalogos_fijos import TipoDatoCampo
 
 
 class TipoRecaudo(TimeStampedModel):
@@ -18,11 +19,13 @@ class TipoRecaudo(TimeStampedModel):
 
 
 class CampoRecaudo(TimeStampedModel):
-    class TipoDato(models.TextChoices):
-        TEXTO = "TEXTO", "Texto"
-        CODIGO = "CODIGO", "Código / Registro"
-        NUMERO = "NUMERO", "Número"
-        FECHA = "FECHA", "Fecha"
+    class TipoDatoCodigo:
+        TEXTO = "TEXTO"
+        CODIGO = "CODIGO"
+        NUMERO = "NUMERO"
+        FECHA = "FECHA"
+
+    TipoDato = TipoDatoCodigo
 
     tipo_recaudo = models.ForeignKey(
         TipoRecaudo,
@@ -31,7 +34,11 @@ class CampoRecaudo(TimeStampedModel):
     )
     clave = models.SlugField(max_length=50)
     etiqueta = models.CharField(max_length=120)
-    tipo_dato = models.CharField(max_length=20, choices=TipoDato.choices, default=TipoDato.TEXTO)
+    tipo_dato = models.ForeignKey(
+        TipoDatoCampo,
+        on_delete=models.PROTECT,
+        related_name="campos_recaudo",
+    )
     requerido = models.BooleanField(default=False)
     regex_validacion = models.CharField(max_length=120, blank=True, default="")
     orden = models.PositiveSmallIntegerField(default=1)

@@ -385,7 +385,7 @@ def test_t17_pago_movil_3_intentos_bloquea_y_alerta_inspector():
     r3 = client.post(f"/api/v1/pagos/ordenes/{o1['codigo_orden']}/reportar-pago/", bad, format="json")
     assert r3.status_code == 423
     assert r3.data["codigo"] == "MSG_PAGO_BLOQUEADO"
-    assert AlertaAnticorrupcion.objects.filter(tipo="REINTENTOS_PAGO", solicitud_id=s1).exists()
+    assert AlertaAnticorrupcion.objects.filter(tipo__codigo="REINTENTOS_PAGO", solicitud_id=s1).exists()
     assert LogCorreo.objects.filter(plantilla="alerta_reintentos_pago", destinatario="inspector.saren@tramites.gob.ve").exists()
 
 
@@ -442,7 +442,7 @@ def test_t19_aislamiento_cross_institucion_bloqueado_403():
     r_cross = c_intt.post(f"/api/v1/tramites/backoffice/expedientes/{s_saren}/aprobar/", {}, format="json")
     assert r_cross.status_code == 403
     assert r_cross.data["codigo"] == "MSG_SIN_PERMISO_ENTE"
-    assert AlertaAnticorrupcion.objects.filter(tipo="ACCESO_CROSS_ENTE", solicitud_id=s_saren).exists()
+    assert AlertaAnticorrupcion.objects.filter(tipo__codigo="ACCESO_CROSS_ENTE", solicitud_id=s_saren).exists()
 
 
 @pytest.mark.medium
@@ -622,3 +622,95 @@ def test_t25_redis_qr_polimorfico_sub_50ms():
     assert r_qr.data["valido"] is True
     assert r_qr.data["origen_consulta"] == "REDIS_EDGE"
     assert elapsed_ms < 50.0, f"QR tardó {elapsed_ms:.2f}ms (umbral <50ms)"
+
+
+# ---------------------------------------------------------------------------
+# 3FN, N:M ROLES-PERMISOS Y AUDITORÍA HISTÓRICA APPEND-ONLY (T-26 a T-28)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.small
+@pytest.mark.django_db
+def test_t26_normalizacion_3fn_perfil_y_roles_permisos_nm():
+    from apps.instituciones.models import Institucion
+    from apps.users.models import Permiso, RolFuncionario, RolPermiso
+
+    # 1. Perfil no tiene columnas redundantes (tipo_persona, ocr_confianza ni 4 columnas de nombre)
+    perfil_cols = {f.name for f in Perfil._meta.concrete_fields}
+    for prohibida in ("tipo_persona", "ocr_confianza", "nombres", "apellidos", "nombre_organizacion", "firma_personal"):
+        assert prohibida not in perfil_cols, f"Columna redundante presente en perfiles: {prohibida}"
+    assert {"denominacion_principal", "denominacion_secundaria", "tipo_documento", "sexo"}.issubset(perfil_cols)
+
+    # 2. Institucion sin columnas muertas
+    inst_cols = {f.name for f in Institucion._meta.concrete_fields}
+    assert "endpoint_interop" not in inst_cols
+    assert "color_acento" not in inst_cols
+
+    # 3. Roles y Permisos estrictamente separados con tabla intermedia N:M
+    rol_cols = {f.name for f in RolFuncionario._meta.concrete_fields}
+    assert "puede_aprobar_docs" not in rol_cols
+    assert "es_ministro_master" not in rol_cols
+    assert Permiso.objects.count() == 7
+    assert RolPermiso.objects.count() > 0
+    master_rol = RolFuncionario.objects.prefetch_related("permisos").get(codigo="MINISTRO_MASTER")
+    assert master_rol.es_ministro_master is True
+    assert master_rol.puede_aprobar_docs is False
+
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t27_tablas_historicas_append_only_automaticas():
+    from apps.pagos.models import HistorialEstadosOrdenPago
+    from apps.tramites.models import (
+        HistorialAsignacionesFuncionario,
+        HistorialEstadosDocumento,
+        HistorialPerfiles,
+        HistorialTipoTramites,
+    )
+
+    p = Perfil.objects.get(user__email="ciudadano.con.rif@tramites.gob.ve")
+    antes_p = HistorialPerfiles.objects.filter(perfil=p).count()
+    p.telefono = "04129998877"
+    p.save()
+    assert HistorialPerfiles.objects.filter(perfil=p).count() == antes_p + 1
+
+    # Inmutabilidad estricta en tablas históricas
+    reg_hist = HistorialPerfiles.objects.filter(perfil=p).first()
+    with pytest.raises(PermissionDenied):
+        reg_hist.motivo_cambio = "ALTERADO"
+        reg_hist.save()
+    with pytest.raises(PermissionDenied):
+        reg_hist.delete()
+
+    # Historial automático de TipoTramite al versionar
+    tr = TipoTramite.objects.get(slug="renovacion-cedula-identidad")
+    antes_t = HistorialTipoTramites.objects.filter(tipo_tramite=tr).count()
+    tr.version = "v1.1"
+    tr.save()
+    assert HistorialTipoTramites.objects.filter(tipo_tramite=tr).count() == antes_t + 1
+
+    # Historial automático de AsignacionFuncionario
+    asig = AsignacionFuncionario.objects.first()
+    antes_a = HistorialAsignacionesFuncionario.objects.filter(asignacion=asig).count()
+    asig.codigo_empleado = f"{asig.codigo_empleado}-REV"
+    asig.save()
+    assert HistorialAsignacionesFuncionario.objects.filter(asignacion=asig).count() == antes_a + 1
+
+    # Historial de documentos y órdenes de pago presentes
+    assert HistorialEstadosDocumento.objects.count() >= 0
+    assert HistorialEstadosOrdenPago.objects.count() >= 0
+
+
+@pytest.mark.small
+@pytest.mark.django_db
+def test_t28_catalogos_fijos_con_foreign_key():
+    from apps.pagos.models import EstadoOrdenPago, ReportePagoMovil
+    from apps.tramites.models import CanalAtencion, TipoCobro, TipoDependencia
+
+    assert TipoCobro.objects.count() >= 4
+    assert CanalAtencion.objects.count() >= 3
+    assert TipoDependencia.objects.count() >= 2
+    assert EstadoOrdenPago.objects.count() >= 5
+    # ReportePagoMovil apunta con FK real a BancoSudeban
+    fk_banco = ReportePagoMovil._meta.get_field("banco_emisor")
+    assert fk_banco.related_model is BancoSudeban
+

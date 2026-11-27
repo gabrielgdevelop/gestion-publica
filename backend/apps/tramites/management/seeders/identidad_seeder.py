@@ -1,7 +1,17 @@
 from decimal import Decimal
-from apps.core.models import ConfiguracionTasaBCV
-from apps.pagos.models import BancoSudeban
-from apps.users.models import Estado, Municipio, Parroquia, RolFuncionario, TipoDocumentoIdentidad
+from apps.core.models import ConfiguracionTasaBCV, EstadoCorreo, EstadoOutbox, Moneda
+from apps.pagos.models import BancoSudeban, EstadoOrdenPago
+from apps.users.models import (
+    Estado,
+    Municipio,
+    Parroquia,
+    Permiso,
+    RolFuncionario,
+    RolPermiso,
+    Sexo,
+    TipoDocumentoIdentidad,
+    TipoPersona,
+)
 
 BANCOS_SUDEBAN = [
     ("0102", "Banco de Venezuela, S.A. Banco Universal"),
@@ -33,12 +43,55 @@ BANCOS_SUDEBAN = [
     ("0601", "Instituto Municipal de Crédito Popular"),
 ]
 
+PERMISOS_SISTEMA = [
+    ("APROBAR_DOCS", "Revisar y aprobar recaudos documentales"),
+    ("EMITIR_RESOLUCION", "Emitir resolución final de expedientes"),
+    ("VERSIONAR_TRAMITES", "Versionar y actualizar trámites del catálogo"),
+    ("AUTOGESTION_EJECUTIVA", "Ejecutar autogestión presidencial auditada con OTP"),
+    ("SOLO_LECTURA_AUDITORIA", "Consultar alertas anticorrupción y bitácora en solo lectura"),
+    ("MINISTRO_MASTER", "Gobernanza nacional de instituciones, catálogo y prerrequisitos"),
+    ("GESTIONAR_SEDES", "Administrar sedes y taquillas de atención"),
+]
+
 
 def seed_identidad_y_finanzas() -> dict:
+    # 0. Catálogos fijos de Core y Pagos
+    monedas = {}
+    for cod, nom, simb in [
+        ("USD", "Dólar Estadounidense", "$"),
+        ("EUR", "Euro", "€"),
+        ("VES", "Bolívar Digital", "Bs."),
+    ]:
+        obj, _ = Moneda.objects.update_or_create(codigo=cod, defaults={"nombre": nom, "simbolo": simb})
+        monedas[cod] = obj
+
+    for cod, nom in [
+        ("PENDIENTE", "Pendiente de despacho"),
+        ("EN_PROCESO", "En proceso"),
+        ("ENVIADO", "Enviado y confirmado"),
+        ("FALLIDO", "Fallido (requiere reintento)"),
+    ]:
+        EstadoOutbox.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for cod, nom in [
+        ("ENVIADO", "Enviado correctamente"),
+        ("ERROR", "Error de envío SMTP"),
+    ]:
+        EstadoCorreo.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for cod, nom in [
+        ("PENDIENTE", "Pendiente de pago"),
+        ("REPORTADA", "Pago reportado"),
+        ("CONCILIADA", "Conciliada y aprobada"),
+        ("EXPIRADA", "Expirada (>24h)"),
+        ("BLOQUEADA_INTENTOS", "Bloqueada por exceso de intentos"),
+    ]:
+        EstadoOrdenPago.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
     # 1. Tasa oficial BCV (referencia 2026)
     if not ConfiguracionTasaBCV.objects.filter(activa=True).exists():
         ConfiguracionTasaBCV.objects.create(
-            moneda_base="USD",
+            moneda_base=monedas["USD"],
             tasa_bs=Decimal("924.3500"),
             activa=True,
             fuente="Banco Central de Venezuela (BCV)",
@@ -51,9 +104,23 @@ def seed_identidad_y_finanzas() -> dict:
             defaults={"nombre": nombre, "activo": True},
         )
 
-    # 3. Tipos de documento de identidad
+    # 3. Catálogos fijos de Identidad: Tipos de Persona y Sexos
+    tipos_persona = {}
+    for cod, nom in [
+        ("NATURAL", "Persona Natural"),
+        ("ORGANIZACION", "Organización"),
+    ]:
+        obj, _ = TipoPersona.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+        tipos_persona[cod] = obj
+
+    sexos = {}
+    for cod, nom in [("M", "Masculino"), ("F", "Femenino")]:
+        obj, _ = Sexo.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+        sexos[cod] = obj
+
+    # 4. Tipos de documento de identidad (FK a TipoPersona)
     tipos_doc = {}
-    for codigo, nombre, regex, aplica_a in [
+    for codigo, nombre, regex, tp_cod in [
         ("V", "Venezolano", r"^\d{6,9}$", "NATURAL"),
         ("E", "Extranjero", r"^\d{6,10}$", "NATURAL"),
         ("P", "Pasaporte", r"^[A-Z0-9]{6,15}$", "NATURAL"),
@@ -62,11 +129,16 @@ def seed_identidad_y_finanzas() -> dict:
     ]:
         obj, _ = TipoDocumentoIdentidad.objects.update_or_create(
             codigo=codigo,
-            defaults={"nombre": nombre, "regex_validacion": regex, "aplica_a": aplica_a, "activo": True},
+            defaults={
+                "nombre": nombre,
+                "regex_validacion": regex,
+                "tipo_persona": tipos_persona[tp_cod],
+                "activo": True,
+            },
         )
         tipos_doc[codigo] = obj
 
-    # 4. Geografía de Venezuela
+    # 5. Geografía de Venezuela
     geografia = [
         ("DC", "Distrito Capital", [("Libertador", ["La Candelaria", "Altagracia", "El Recreo", "Catedral"])]),
         ("MIR", "Miranda", [("Baruta", ["Las Minas", "El Cafetal"]), ("Chacao", ["Chacao"]), ("Sucre", ["Petare"])]),
@@ -85,32 +157,50 @@ def seed_identidad_y_finanzas() -> dict:
                 parr, _ = Parroquia.objects.get_or_create(municipio=mun, nombre=nom_parr)
                 parroquias[f"{cod_est}:{nom_parr}"] = parr
 
-    # 5. Matriz RBAC de 8 roles
+    # 6. Catálogo de Permisos Atómicos + Matriz RBAC N:M (roles_funcionario <-> roles_permisos <-> permisos)
+    permisos = {}
+    for cod, nom in PERMISOS_SISTEMA:
+        p, _ = Permiso.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+        permisos[cod] = p
+
     roles_cfg = [
-        ("CIUDADANO", "Ciudadano", False, False, False, False, False, False, False),
-        ("REPRESENTANTE_ORG", "Representante Legal de Organización", False, False, False, False, False, False, False),
-        ("FUNCIONARIO_N1", "Funcionario Analista Nivel 1", True, False, False, False, False, False, False),
-        ("FUNCIONARIO_N2", "Funcionario Revisor Nivel 2", True, True, False, False, False, False, False),
-        ("JEFE_SEDE_DIRECTOR", "Jefe de Sede / Director", True, True, True, False, False, False, True),
-        ("PRESIDENTE_INSTITUCION", "Presidente de Institución", True, True, True, True, False, False, True),
-        ("INSPECTOR_INVESTIGACIONES", "Inspector de Investigaciones (Solo Lectura)", False, False, False, False, True, False, False),
-        ("MINISTRO_MASTER", "Ministro Master (Gobernanza Catálogo y DAG)", False, False, True, False, False, True, True),
+        ("CIUDADANO", "Ciudadano", []),
+        ("REPRESENTANTE_ORG", "Representante Legal de Organización", []),
+        ("FUNCIONARIO_N1", "Funcionario Analista Nivel 1", ["APROBAR_DOCS"]),
+        ("FUNCIONARIO_N2", "Funcionario Revisor Nivel 2", ["APROBAR_DOCS", "EMITIR_RESOLUCION"]),
+        (
+            "JEFE_SEDE_DIRECTOR",
+            "Jefe de Sede / Director",
+            ["APROBAR_DOCS", "EMITIR_RESOLUCION", "VERSIONAR_TRAMITES", "GESTIONAR_SEDES"],
+        ),
+        (
+            "PRESIDENTE_INSTITUCION",
+            "Presidente de Institución",
+            ["APROBAR_DOCS", "EMITIR_RESOLUCION", "VERSIONAR_TRAMITES", "AUTOGESTION_EJECUTIVA", "GESTIONAR_SEDES"],
+        ),
+        ("INSPECTOR_INVESTIGACIONES", "Inspector de Investigaciones (Solo Lectura)", ["SOLO_LECTURA_AUDITORIA"]),
+        (
+            "MINISTRO_MASTER",
+            "Ministro Master (Gobernanza Catálogo y Prerrequisitos)",
+            ["VERSIONAR_TRAMITES", "MINISTRO_MASTER", "GESTIONAR_SEDES"],
+        ),
     ]
     roles = {}
-    for cod, nom, apr, res, ver, auto, insp, master, sedes in roles_cfg:
+    for cod, nom, perms_cods in roles_cfg:
         rol, _ = RolFuncionario.objects.update_or_create(
             codigo=cod,
-            defaults={
-                "nombre": nom,
-                "puede_aprobar_docs": apr,
-                "puede_emitir_resolucion": res,
-                "puede_versionar_tramites": ver,
-                "puede_autogestion_ejecutiva": auto,
-                "solo_lectura_auditoria": insp,
-                "es_ministro_master": master,
-                "puede_gestionar_sedes": sedes,
-            },
+            defaults={"nombre": nom},
         )
+        for p_cod in perms_cods:
+            RolPermiso.objects.get_or_create(rol=rol, permiso=permisos[p_cod])
         roles[cod] = rol
 
-    return {"tipos_doc": tipos_doc, "parroquias": parroquias, "roles": roles}
+    return {
+        "monedas": monedas,
+        "tipos_persona": tipos_persona,
+        "sexos": sexos,
+        "tipos_doc": tipos_doc,
+        "parroquias": parroquias,
+        "roles": roles,
+        "permisos": permisos,
+    }

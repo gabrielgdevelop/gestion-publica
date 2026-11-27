@@ -1,14 +1,105 @@
 from apps.tramites.models import (
+    CanalAtencion,
     CategoriaTramite,
+    EstadoCita,
     EstadoDocumento,
     EstadoSolicitud,
     Requisito,
+    ResultadoVerificacion,
+    SeveridadAlerta,
+    TipoAlerta,
+    TipoCertificado,
+    TipoCobro,
+    TipoDatoCampo,
+    TipoDependencia,
     TipoRecaudo,
+    TipoVerificacion,
 )
 
 
 def seed_recaudos_y_estados(instituciones: dict) -> dict:
-    # 1. Estados de Solicitud (v2 + compatibilidad flujo asistente ciudadano)
+    # 0. Tablas fijas catálogo para trámites, citas, verificaciones y alertas
+    tipos_cobro = {}
+    for cod, nom in [
+        ("GRATUITO", "Gratuito / Exonerado"),
+        ("ARANCEL_FIJO_DIVISA", "Arancel Fijo en Divisa (BCV)"),
+        ("ARANCEL_POR_FOLIO", "Arancel por Folio (BCV)"),
+        ("EXONERADO_CONDICIONAL", "Exonerado Condicional"),
+    ]:
+        obj, _ = TipoCobro.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+        tipos_cobro[cod] = obj
+
+    canales = {}
+    for cod, nom in [
+        ("DIGITAL", "100% Digital"),
+        ("MIXTO_TAQUILLA", "Pre-validación Digital + Taquilla Presencial"),
+        ("MIXTO_ZONA_EDUCATIVA", "Digital + Zona Educativa (CDCE)"),
+    ]:
+        obj, _ = CanalAtencion.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+        canales[cod] = obj
+
+    for cod, nom in [
+        ("TEXTO", "Texto"),
+        ("CODIGO", "Código / Registro"),
+        ("NUMERO", "Número"),
+        ("FECHA", "Fecha"),
+    ]:
+        TipoDatoCampo.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    tipos_dependencia = {}
+    for cod, nom in [
+        ("OBLIGATORIO", "Prerrequisito Obligatorio"),
+        ("CONDICIONAL", "Prerrequisito Condicional"),
+    ]:
+        obj, _ = TipoDependencia.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+        tipos_dependencia[cod] = obj
+
+    for cod, nom in [
+        ("PROGRAMADA", "Programada"),
+        ("ATENDIDA", "Atendida"),
+        ("NO_ASISTIO", "No asistió"),
+        ("REPROGRAMADA", "Reprogramada"),
+    ]:
+        EstadoCita.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for cod, nom in [
+        ("CRUCE_ENTE_EMISOR", "Validación con ente emisor"),
+        ("AUDITORIA_DOCUMENTAL", "Auditoría documental por funcionario"),
+        ("VERIFICACION_QR_TAQUILLA", "Verificación QR en taquilla"),
+        ("INTEGRIDAD_CRIPTOGRAFICA", "Chequeo criptográfico SHA-256+HMAC"),
+    ]:
+        TipoVerificacion.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for cod, nom in [
+        ("VALIDA", "Válida"),
+        ("OBSERVADA", "Observada"),
+        ("RECHAZADA", "Rechazada"),
+        ("EXPIRADA", "Expirada"),
+    ]:
+        ResultadoVerificacion.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for cod, nom in [
+        ("COMPROBANTE_PREVALIDACION", "Comprobante de Pre-validación"),
+        ("RESOLUCION_FINAL", "Certificado / Resolución Final"),
+    ]:
+        TipoCertificado.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for cod, nom in [
+        ("REINTENTOS_PAGO", "Exceso de intentos de conciliación Pago Móvil"),
+        ("AUTOGESTION_EJECUTIVA", "Autogestión ejecutiva presidencial auditada"),
+        ("ACCESO_CROSS_ENTE", "Intento de acceso inter-institucional no autorizado"),
+        ("DOCUMENTO_ALTERADO", "Discrepancia criptográfica SHA-256 en bóveda"),
+    ]:
+        TipoAlerta.objects.update_or_create(codigo=cod, defaults={"nombre": nom})
+
+    for cod, nom, orden in [
+        ("MEDIA", "Media", 1),
+        ("ALTA", "Alta", 2),
+        ("CRITICA", "Crítica", 3),
+    ]:
+        SeveridadAlerta.objects.update_or_create(codigo=cod, defaults={"nombre": nom, "orden": orden})
+
+    # 1. Estados de Solicitud
     estados_sol = [
         ("BORRADOR", "Borrador", "slate", False, 1),
         ("PENDIENTE_PAGO", "Pendiente de Pago", "amber", False, 2),
@@ -92,4 +183,10 @@ def seed_recaudos_y_estados(instituciones: dict) -> dict:
         )
         requisitos[cod] = req
 
-    return {"categorias": categorias, "requisitos": requisitos}
+    return {
+        "categorias": categorias,
+        "requisitos": requisitos,
+        "tipos_cobro": tipos_cobro,
+        "canales": canales,
+        "tipos_dependencia": tipos_dependencia,
+    }

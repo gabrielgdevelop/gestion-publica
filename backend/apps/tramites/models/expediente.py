@@ -3,10 +3,10 @@ import secrets
 from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.utils import timezone
-from apps.core.models import DocumentUUIDMixin, TimeStampedModel
-from apps.core.models.auditoria import ImmutableQuerySet
+from apps.core.models import DocumentUUIDMixin, ImmutableQuerySet, TimeStampedModel
 from apps.instituciones.models import Institucion, Sede
 from apps.users.models import Perfil
+from .catalogos_fijos import EstadoCita, SeveridadAlerta, TipoAlerta
 from .estado import EstadoDocumento, EstadoSolicitud
 from .recaudo import CampoRecaudo, Requisito
 from .tramite import TipoTramite
@@ -161,9 +161,10 @@ class ValorCampoDocumento(TimeStampedModel):
         return f"{self.campo.clave}={self.valor}"
 
 
-class HistorialEstadosSolicitud(TimeStampedModel):
+class HistorialEstadosSolicitud(models.Model):
     """Registro append-only inmutable en esquema `historial` de cada transición del expediente."""
 
+    id = models.BigAutoField(primary_key=True)
     solicitud = models.ForeignKey(
         SolicitudTramite,
         on_delete=models.CASCADE,
@@ -194,6 +195,7 @@ class HistorialEstadosSolicitud(TimeStampedModel):
         related_name="movimientos_expedientes",
     )
     observacion = models.TextField(blank=True, default="")
+    creado_en = models.DateTimeField(auto_now_add=True)
 
     objects = ImmutableQuerySet.as_manager()
 
@@ -239,22 +241,34 @@ class MensajeExpediente(TimeStampedModel):
         ordering = ["creado_en"]
 
 
-class AlertaAnticorrupcion(TimeStampedModel):
-    """Alertas automáticas para la Dirección de Investigaciones (INSPECTOR_INVESTIGACIONES)."""
+class AlertaAnticorrupcion(models.Model):
+    """Alertas automáticas append-only para la Dirección de Investigaciones (INSPECTOR_INVESTIGACIONES)."""
 
-    class TipoAlerta(models.TextChoices):
-        REINTENTOS_PAGO = "REINTENTOS_PAGO", "Exceso de intentos de conciliación Pago Móvil"
-        AUTOGESTION_EJECUTIVA = "AUTOGESTION_EJECUTIVA", "Autogestión ejecutiva presidencial auditada"
-        ACCESO_CROSS_ENTE = "ACCESO_CROSS_ENTE", "Intento de acceso inter-institucional no autorizado"
-        DOCUMENTO_ALTERADO = "DOCUMENTO_ALTERADO", "Discrepancia criptográfica SHA-256 en bóveda"
+    class TipoAlertaCodigo:
+        REINTENTOS_PAGO = "REINTENTOS_PAGO"
+        AUTOGESTION_EJECUTIVA = "AUTOGESTION_EJECUTIVA"
+        ACCESO_CROSS_ENTE = "ACCESO_CROSS_ENTE"
+        DOCUMENTO_ALTERADO = "DOCUMENTO_ALTERADO"
 
-    class Severidad(models.TextChoices):
-        MEDIA = "MEDIA", "Media"
-        ALTA = "ALTA", "Alta"
-        CRITICA = "CRITICA", "Crítica"
+    class SeveridadCodigo:
+        MEDIA = "MEDIA"
+        ALTA = "ALTA"
+        CRITICA = "CRITICA"
 
-    tipo = models.CharField(max_length=40, choices=TipoAlerta.choices, db_index=True)
-    severidad = models.CharField(max_length=16, choices=Severidad.choices, default=Severidad.ALTA)
+    TipoAlerta = TipoAlertaCodigo
+    Severidad = SeveridadCodigo
+
+    id = models.BigAutoField(primary_key=True)
+    tipo = models.ForeignKey(
+        "tramites.TipoAlerta",
+        on_delete=models.PROTECT,
+        related_name="alertas",
+    )
+    severidad = models.ForeignKey(
+        SeveridadAlerta,
+        on_delete=models.PROTECT,
+        related_name="alertas",
+    )
     institucion = models.ForeignKey(
         Institucion,
         on_delete=models.SET_NULL,
@@ -278,6 +292,7 @@ class AlertaAnticorrupcion(TimeStampedModel):
     )
     resumen = models.CharField(max_length=255)
     detalle = models.JSONField(default=dict, blank=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
 
     objects = ImmutableQuerySet.as_manager()
 
@@ -295,11 +310,13 @@ class AlertaAnticorrupcion(TimeStampedModel):
 
 
 class CitaTaquilla(TimeStampedModel):
-    class EstadoCita(models.TextChoices):
-        PROGRAMADA = "PROGRAMADA", "Programada"
-        ATENDIDA = "ATENDIDA", "Atendida"
-        NO_ASISTIO = "NO_ASISTIO", "No asistió"
-        REPROGRAMADA = "REPROGRAMADA", "Reprogramada"
+    class EstadoCitaCodigo:
+        PROGRAMADA = "PROGRAMADA"
+        ATENDIDA = "ATENDIDA"
+        NO_ASISTIO = "NO_ASISTIO"
+        REPROGRAMADA = "REPROGRAMADA"
+
+    EstadoCita = EstadoCitaCodigo
 
     solicitud = models.OneToOneField(
         SolicitudTramite,
@@ -313,10 +330,10 @@ class CitaTaquilla(TimeStampedModel):
     )
     fecha = models.DateField()
     bloque_horario = models.CharField(max_length=40)
-    estado_cita = models.CharField(
-        max_length=20,
-        choices=EstadoCita.choices,
-        default=EstadoCita.PROGRAMADA,
+    estado_cita = models.ForeignKey(
+        "tramites.EstadoCita",
+        on_delete=models.PROTECT,
+        related_name="citas",
     )
     atendido_por_perfil = models.ForeignKey(
         Perfil,

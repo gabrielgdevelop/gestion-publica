@@ -25,7 +25,10 @@ from apps.tramites.models import (
     EstadoSolicitud,
     HistorialEstadosSolicitud,
     Requisito,
+    SeveridadAlerta,
     SolicitudTramite,
+    TipoAlerta,
+    TipoCertificado,
     VersionDocumento,
 )
 from apps.tramites.services.qr_service import cachear_qr_en_redis, firmar_qr_hmac
@@ -87,9 +90,9 @@ def verificar_jurisdiccion_institucional(
 ) -> tuple[bool, int, dict | None, AsignacionFuncionario | None]:
     """Verifica aislamiento estricto multi-institucional y matriz RBAC de 8 roles."""
     todas = list(
-        AsignacionFuncionario.objects.select_related("rol", "institucion").filter(
-            perfil=perfil, activo=True
-        )
+        AsignacionFuncionario.objects.select_related("rol", "institucion")
+        .prefetch_related("rol__permisos")
+        .filter(perfil=perfil, activo=True)
     )
     if not todas:
         return False, 403, obtener_mensaje("MSG_SIN_PERMISO_ENTE"), None
@@ -111,10 +114,17 @@ def verificar_jurisdiccion_institucional(
         None,
     )
     if not asig_ente:
-        # Intento cross-institución -> registrar alerta anticorrupción inmutable
+        tipo_alerta, _ = TipoAlerta.objects.get_or_create(
+            codigo=AlertaAnticorrupcion.TipoAlerta.ACCESO_CROSS_ENTE,
+            defaults={"nombre": "Intento de acceso inter-institucional no autorizado"},
+        )
+        sev_critica, _ = SeveridadAlerta.objects.get_or_create(
+            codigo=AlertaAnticorrupcion.Severidad.CRITICA,
+            defaults={"nombre": "Crítica", "orden": 3},
+        )
         AlertaAnticorrupcion.objects.create(
-            tipo=AlertaAnticorrupcion.TipoAlerta.ACCESO_CROSS_ENTE,
-            severidad=AlertaAnticorrupcion.Severidad.CRITICA,
+            tipo=tipo_alerta,
+            severidad=sev_critica,
             institucion=solicitud.tipo_tramite.institucion,
             solicitud=solicitud,
             actor_perfil=perfil,
@@ -361,9 +371,13 @@ def aprobar_expediente_y_despachar_outbox(
             observacion=observacion,
         )
 
+        tipo_cert, _ = TipoCertificado.objects.get_or_create(
+            codigo=CertificadoEmitido.TipoCertificado.RESOLUCION_FINAL,
+            defaults={"nombre": "Certificado / Resolución Final"},
+        )
         CertificadoEmitido.objects.get_or_create(
             solicitud=sol,
-            tipo=CertificadoEmitido.TipoCertificado.RESOLUCION_FINAL,
+            tipo=tipo_cert,
             defaults={
                 "verification_token": sol.qr_token_hash,
                 "sello_hmac": sol.qr_sello_hmac,
@@ -390,8 +404,8 @@ def aprobar_expediente_y_despachar_outbox(
 
     if despachar_ahora:
         procesar_outbox(limit=5)
-        evento.refresh_from_db()
-        if evento.estado == EventoOutbox.EstadoOutbox.ENVIADO:
+        evento = EventoOutbox.objects.select_related("estado").get(pk=evento.pk)
+        if evento.estado.codigo == EventoOutbox.EstadoOutbox.ENVIADO:
             num_reg = (evento.respuesta_ente or {}).get("numero_registro_ente", "")
             if num_reg:
                 sol.numero_registro_ente = num_reg
@@ -468,9 +482,17 @@ def ejecutar_autogestion_presidencial(
         },
     )
 
+    tipo_alerta, _ = TipoAlerta.objects.get_or_create(
+        codigo=AlertaAnticorrupcion.TipoAlerta.AUTOGESTION_EJECUTIVA,
+        defaults={"nombre": "Autogestión ejecutiva presidencial auditada"},
+    )
+    sev_critica, _ = SeveridadAlerta.objects.get_or_create(
+        codigo=AlertaAnticorrupcion.Severidad.CRITICA,
+        defaults={"nombre": "Crítica", "orden": 3},
+    )
     AlertaAnticorrupcion.objects.create(
-        tipo=AlertaAnticorrupcion.TipoAlerta.AUTOGESTION_EJECUTIVA,
-        severidad=AlertaAnticorrupcion.Severidad.CRITICA,
+        tipo=tipo_alerta,
+        severidad=sev_critica,
         institucion=sol.tipo_tramite.institucion,
         solicitud=sol,
         actor_perfil=presidente_perfil,
@@ -495,6 +517,6 @@ def ejecutar_autogestion_presidencial(
         "ok": True,
         "codigo_expediente": sol.codigo_expediente,
         "estado": sol.estado_actual.codigo,
-        "outbox_estado": evento.estado,
+        "outbox_estado": evento.estado.codigo,
         **obtener_mensaje("MSG_AUTOGESTION_PRESIDENTE"),
     }

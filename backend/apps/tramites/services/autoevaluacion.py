@@ -218,7 +218,7 @@ def autoevaluar_tramite(
         "motivo_bloqueo": motivo_bloqueo,
         "tramite_slug": tramite.slug,
         "institucion": tramite.institucion.siglas,
-        "tipo_cobro": tramite.tipo_cobro,
+        "tipo_cobro": tramite.tipo_cobro.codigo,
         "prioridad_adulto_mayor": es_adulto_mayor,
         "rango_edad_legal": perfil.rango_edad_legal if perfil else "18+",
         "tasa_bcv_oficial": str(tasa_bcv),

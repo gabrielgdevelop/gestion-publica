@@ -68,6 +68,7 @@ class ReglaCondicionalSerializer(serializers.ModelSerializer):
 
 class ConceptoPagoSerializer(serializers.ModelSerializer):
     opcion_activadora_id = serializers.IntegerField(read_only=True)
+    moneda = serializers.CharField(source="moneda.codigo", read_only=True)
 
     class Meta:
         model = ConceptoPago
@@ -79,6 +80,7 @@ class TramiteDetalleSerializer(serializers.ModelSerializer):
     categoria = CategoriaTramiteSerializer(read_only=True)
     reglas = ReglaCondicionalSerializer(many=True, read_only=True)
     conceptos_pago = ConceptoPagoSerializer(many=True, read_only=True)
+    canal = serializers.CharField(source="canal.nombre", read_only=True)
 
     class Meta:
         model = TipoTramite

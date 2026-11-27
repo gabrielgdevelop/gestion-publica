@@ -3,7 +3,13 @@ from django.contrib.auth.models import User
 from apps.users.models import AsignacionFuncionario, Perfil
 
 
-def seed_cuentas_oficiales(tipos_doc: dict, roles: dict, instituciones: dict, sedes: dict) -> dict:
+def seed_cuentas_oficiales(
+    tipos_doc: dict,
+    sexos: dict,
+    roles: dict,
+    instituciones: dict,
+    sedes: dict,
+) -> dict:
     """Siembra perfiles de prueba determinísticos + funcionarios para las 8 instituciones."""
     usuarios_cfg = [
         # Ciudadanos de prueba (reglas 2026)
@@ -31,7 +37,7 @@ def seed_cuentas_oficiales(tipos_doc: dict, roles: dict, instituciones: dict, se
     ]
 
     perfiles = {}
-    for email, pwd, td_cod, num_doc, nom, ape, fnac, sexo, rif, asig in usuarios_cfg:
+    for email, pwd, td_cod, num_doc, nom, ape, fnac, sexo_cod, rif, asig in usuarios_cfg:
         user, created = User.objects.get_or_create(
             username=email,
             defaults={
@@ -48,16 +54,14 @@ def seed_cuentas_oficiales(tipos_doc: dict, roles: dict, instituciones: dict, se
         perfil, _ = Perfil.objects.update_or_create(
             user=user,
             defaults={
-                "tipo_persona": Perfil.TipoPersona.NATURAL,
                 "tipo_documento": tipos_doc[td_cod],
                 "numero_documento": num_doc,
-                "nombres": nom,
-                "apellidos": ape,
+                "denominacion_principal": nom,
+                "denominacion_secundaria": ape,
                 "fecha_nacimiento": fnac,
-                "sexo": sexo,
+                "sexo": sexos.get(sexo_cod),
                 "rif": rif,
                 "identidad_verificada_ocr": True,
-                "ocr_confianza": 0.98,
                 "telefono": "04141234567",
             },
         )
