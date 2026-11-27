@@ -67,3 +67,33 @@ export function versionarTramiteBackoffice(
 export function listarTiposEntidad(): Promise<TipoEntidadCatalogo[]> {
   return apiFetch<TipoEntidadCatalogo[]>("/instituciones/tipos-entidad/");
 }
+
+export interface EventoOutboxItem {
+  id: number;
+  idempotency_key: string;
+  ente_destino: string;
+  tipo_evento: string;
+  estado: "PENDIENTE" | "ENVIADO" | "FALLIDO" | string;
+  intentos: number;
+  ultimo_error: string;
+  respuesta_ente: Record<string, unknown> | null;
+  enviado_en: string | null;
+  creado_en: string;
+}
+
+export function listarEventosOutbox(): Promise<{ eventos: EventoOutboxItem[] }> {
+  return apiAuthFetch<{ eventos: EventoOutboxItem[] }>("/tramites/backoffice/outbox/");
+}
+
+export function reintentarEventoOutbox(eventoId: number): Promise<{
+  id: number;
+  estado: string;
+  intentos: number;
+  respuesta_ente: Record<string, unknown> | null;
+  ultimo_error: string;
+}> {
+  return apiAuthFetch(`/tramites/backoffice/outbox/${eventoId}/reintentar/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}

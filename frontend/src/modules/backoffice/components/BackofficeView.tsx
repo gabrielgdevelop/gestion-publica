@@ -7,6 +7,7 @@ import {
   GitBranch,
   Loader2,
   QrCode,
+  Server,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { AuthGateModal } from "@/modules/auth/components/AuthGateModal";
 import { useBackofficeState } from "../hooks/useBackofficeState";
 import { BackofficeExpedienteDetalle } from "./BackofficeExpedienteDetalle";
 import { BackofficeFiltros } from "./BackofficeFiltros";
+import { BackofficeOutboxPanel } from "./BackofficeOutboxPanel";
 import { BackofficeVersionadoPanel } from "./BackofficeVersionadoPanel";
 
 export function BackofficeView() {
@@ -86,7 +88,7 @@ export function BackofficeView() {
             </div>
           </div>
 
-          <div className="flex rounded-xl bg-slate-100 p-1">
+          <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => s.setTab("expedientes")}
@@ -96,6 +98,16 @@ export function BackofficeView() {
             >
               <QrCode className="h-3.5 w-3.5" />
               Expedientes ({s.solicitudes.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => s.setTab("outbox")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                s.tab === "outbox" ? "bg-white text-[#0F294A] shadow-xs" : "text-slate-600"
+              }`}
+            >
+              <Server className="h-3.5 w-3.5" />
+              Monitor Outbox
             </button>
             {s.puedeVersionar && (
               <button
@@ -224,6 +236,8 @@ export function BackofficeView() {
             </div>
           )}
         </>
+      ) : s.tab === "outbox" ? (
+        <BackofficeOutboxPanel onError={s.setError} />
       ) : (
         <BackofficeVersionadoPanel
           tramitesEditables={s.tramitesEditables}

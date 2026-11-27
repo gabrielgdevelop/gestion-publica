@@ -19,7 +19,7 @@ export function useBackofficeState() {
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [mostrarAuth, setMostrarAuth] = useState(false);
 
-  const [tab, setTab] = useState<"expedientes" | "versionado">("expedientes");
+  const [tab, setTab] = useState<"expedientes" | "outbox" | "versionado">("expedientes");
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("");
   const [filtroTipoEntidad, setFiltroTipoEntidad] = useState("");
