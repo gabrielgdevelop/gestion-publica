@@ -62,6 +62,12 @@ input:invalid, input:-moz-ui-invalid, textarea:-moz-ui-invalid {
   box-shadow: none;
 }
 
+textarea {
+  min-height: 5.5rem;
+  max-height: 15rem;
+  resize: vertical;
+}
+
 /* Superficie de tarjeta institucional sin halos artificiales */
 .card-focus-hover {
   transition:

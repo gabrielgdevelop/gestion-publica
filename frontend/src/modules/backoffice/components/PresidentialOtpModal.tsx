@@ -215,7 +215,7 @@ export function PresidentialOtpModal({
                 value={justificacion}
                 onChange={(e) => setJustificacion(e.target.value)}
                 placeholder="Ej. Renovación urgente de credencial oficial bajo acto administrativo N° 042-2026..."
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                className="mt-1.5 min-h-[88px] max-h-[220px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
               <p className="mt-1 text-[11px] text-slate-400">
                 Caracteres ingresados: {justificacion.trim().length} / 15 mínimo

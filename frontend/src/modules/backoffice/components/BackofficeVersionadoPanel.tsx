@@ -119,7 +119,7 @@ export function BackofficeVersionadoPanel({
                 rows={3}
                 value={formDesc}
                 onChange={(e) => setFormDesc(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900"
+                className="mt-1 min-h-[88px] max-h-[220px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900"
               />
             </div>
 

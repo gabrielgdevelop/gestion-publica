@@ -782,7 +782,7 @@ export function BackofficeExpedienteDetalle({
                         ? "Escribe las indicaciones para el ciudadano (se enviarán por correo y a su panel)..."
                         : "Indica horario, sede o requisitos de retiro para el ciudadano..."
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                    className="min-h-[88px] max-h-[220px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
                   />
                   <div className="flex flex-col gap-2">
                     {acciones.map((accion) => (
