@@ -348,6 +348,8 @@ def mensajes_expediente(request: Request, solicitud_id: int) -> Response:
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_mi_boveda(request: Request) -> Response:
+    from apps.tramites.services.historial_juridico import construir_historial_juridico
+
     perfil = obtener_perfil_por_user(request.user)
     activos = list(
         ActivoJuridicoBoveda.objects.filter(perfil=perfil, vigente=True)
@@ -366,7 +368,12 @@ def get_mi_boveda(request: Request) -> Response:
     )
     for a in activos:
         a["documento_uuid"] = str(a["documento_uuid"])
-    return Response({"activos": activos})
+    return Response(
+        {
+            "activos": activos,
+            "historial_juridico": construir_historial_juridico(perfil) if perfil else None,
+        }
+    )
 
 
 # ---------------------------------------------------------------------------

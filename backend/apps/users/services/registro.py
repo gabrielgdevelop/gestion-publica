@@ -8,7 +8,8 @@ from django.core.cache import cache
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.users.models import Direccion, Parroquia, Perfil, TipoDocumentoIdentidad
+from datetime import date
+from apps.users.models import Direccion, Parroquia, Perfil, Sexo, TipoDocumentoIdentidad
 from apps.users.selectors.usuario_selectors import existe_correo, existe_documento
 from .correo_otp import enviar_correo_otp
 from .sesion import construir_payload_sesion
@@ -88,6 +89,13 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
 
     codigo = f"{random.randint(0, 999999):06d}"
 
+    fecha_nac = datos.get("fecha_nacimiento")
+    if fecha_nac and fecha_nac > date.today():
+        raise ValidationError({"detail": "La fecha de nacimiento no puede ser futura."})
+
+    sexo_cod = (datos.get("sexo") or "").strip().upper()
+    rif_limpio = (datos.get("rif") or "").strip().upper()
+
     cache.set(
         f"reg_otp:{email}",
         {
@@ -98,6 +106,10 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
             "telefono": datos.get("telefono", "").strip(),
             "denominacion_principal": denom_principal,
             "denominacion_secundaria": denom_secundaria,
+            "fecha_nacimiento": fecha_nac.isoformat() if fecha_nac else None,
+            "sexo": sexo_cod,
+            "rif": rif_limpio,
+            "identidad_verificada_ocr": bool(datos.get("identidad_verificada_ocr", False)),
             "direccion": dir_data,
             "codigo": codigo,
         },
@@ -145,6 +157,15 @@ def confirmar_registro_otp(email: str, codigo: str) -> dict[str, Any]:
         user.save()
 
         direccion = obtener_o_crear_direccion(dir_data) if dir_data else None
+        fecha_nac_str = pendiente.get("fecha_nacimiento")
+        fecha_nac = date.fromisoformat(fecha_nac_str) if fecha_nac_str else None
+        sexo_obj = None
+        sexo_cod = (pendiente.get("sexo") or "").strip().upper()
+        if sexo_cod in ("M", "F"):
+            sexo_obj, _ = Sexo.objects.get_or_create(
+                codigo=sexo_cod,
+                defaults={"nombre": "Masculino" if sexo_cod == "M" else "Femenino"},
+            )
 
         perfil = Perfil.objects.create(
             user=user,
@@ -152,6 +173,10 @@ def confirmar_registro_otp(email: str, codigo: str) -> dict[str, Any]:
             numero_documento=pendiente["numero_doc"],
             denominacion_principal=denom_p,
             denominacion_secundaria=denom_s,
+            fecha_nacimiento=fecha_nac,
+            sexo=sexo_obj,
+            rif=pendiente.get("rif", ""),
+            identidad_verificada_ocr=bool(pendiente.get("identidad_verificada_ocr", False)),
             direccion=direccion,
             telefono=pendiente.get("telefono", ""),
         )

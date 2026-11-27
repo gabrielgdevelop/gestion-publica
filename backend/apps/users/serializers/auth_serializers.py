@@ -55,6 +55,16 @@ class IniciarRegistroSerializer(serializers.Serializer):
     apellidos = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     nombre_organizacion = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     firma_personal = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
+    fecha_nacimiento = serializers.DateField(required=False, allow_null=True, default=None)
+    sexo = serializers.ChoiceField(
+        choices=[("M", "Masculino"), ("F", "Femenino")],
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        default="",
+    )
+    rif = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
+    identidad_verificada_ocr = serializers.BooleanField(required=False, default=False)
 
     direccion = DireccionInputSerializer(required=False, allow_null=True, default=None)
 
@@ -87,6 +97,14 @@ class ActualizarPerfilSerializer(serializers.Serializer):
     nombre_organizacion = serializers.CharField(max_length=150, required=False, allow_blank=True)
     firma_personal = serializers.CharField(max_length=150, required=False, allow_blank=True)
     telefono = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    fecha_nacimiento = serializers.DateField(required=False, allow_null=True)
+    sexo = serializers.ChoiceField(
+        choices=[("M", "Masculino"), ("F", "Femenino")],
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+    )
+    rif = serializers.CharField(max_length=20, required=False, allow_blank=True)
 
 
 class CambiarCorreoSerializer(serializers.Serializer):
