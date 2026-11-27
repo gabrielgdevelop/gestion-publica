@@ -74,13 +74,18 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+_IN_DOCKER = Path("/.dockerenv").exists()
+_RAW_DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
+if not _IN_DOCKER and _RAW_DB_HOST in ("host.docker.internal", "pg-db"):
+    _RAW_DB_HOST = "127.0.0.1"
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.getenv("DB_NAME", "db_tramitesve"),
         "USER": os.getenv("DB_USER", "postgres"),
         "PASSWORD": os.getenv("DB_PASSWORD", "hackathon"),
-        "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+        "HOST": _RAW_DB_HOST,
         "PORT": os.getenv("DB_PORT", "5432"),
         "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),
     }
@@ -142,6 +147,8 @@ else:
 
 # Redis compartido para caché QR (<50ms), OTP, sesiones stateless y rate-limiting
 REDIS_URL = os.getenv("REDIS_URL", "").strip()
+if not _IN_DOCKER and "://redis-edge:" in REDIS_URL:
+    REDIS_URL = REDIS_URL.replace("://redis-edge:", "://127.0.0.1:")
 if REDIS_URL:
     CACHES = {
         "default": {
