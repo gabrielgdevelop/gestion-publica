@@ -19,6 +19,7 @@ from apps.tramites.serializers.expediente_serializers import (
     CrearSolicitudSerializer,
     SolicitudTramiteSerializer,
 )
+from apps.tramites.services.autoevaluacion import autoevaluar_tramite
 from apps.tramites.services.citas import agendar_cita_taquilla
 from apps.tramites.services.expedientes import crear_solicitud_tramite
 
@@ -44,6 +45,14 @@ def post_crear_solicitud(request: Request, slug: str) -> Response:
     serializer = CrearSolicitudSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
+
+    http_eval, eval_payload = autoevaluar_tramite(
+        tramite=tramite,
+        respuestas=data.get("respuestas_reglas", {}),
+        perfil=perfil,
+    )
+    if http_eval in (403, 409) or eval_payload.get("bloqueado"):
+        return Response(eval_payload, status=http_eval)
 
     solicitud = crear_solicitud_tramite(
         perfil,

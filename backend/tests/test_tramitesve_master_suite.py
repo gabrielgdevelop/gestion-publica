@@ -778,3 +778,77 @@ def test_t28_catalogos_fijos_con_foreign_key():
     assert OrdenPago._meta.get_field("moneda").related_model is Moneda
     assert OrdenPago._meta.get_field("tasa_bcv_ref").related_model is ConfiguracionTasaBCV
 
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t29_bloqueo_logico_dag_cedula_partida_y_notas():
+    """Verifica el bloqueo lógico real del DAG:
+    - Sin cédula vigente -> bloquea RIF y Partida de Nacimiento.
+    - Sin Partida de Nacimiento certificada -> bloquea Notas / Título Bachiller MPPE.
+    - Con Partida resguardada en Bóveda -> habilita Notas / Título Bachiller MPPE.
+    """
+    from django.contrib.auth.models import User
+    from apps.users.models import Sexo, TipoDocumentoIdentidad
+
+    # 1. Usuario nuevo sin cédula en SAIME ni OCR ni Bóveda
+    user = User.objects.create_user(
+        username="V-91919191",
+        email="sin.documentos.dag@tramites.gob.ve",
+        password="Demo2026!",
+        first_name="Prueba",
+        last_name="DAG",
+    )
+    td_v = TipoDocumentoIdentidad.objects.get(codigo="V")
+    sexo_m = Sexo.objects.get(codigo="M")
+    perfil = Perfil.objects.create(
+        user=user,
+        tipo_documento=td_v,
+        numero_documento="91919191",
+        denominacion_principal="Prueba",
+        denominacion_secundaria="DAG",
+        fecha_nacimiento=date(1998, 5, 10),
+        sexo=sexo_m,
+        identidad_verificada_ocr=False,
+    )
+    c_sin = _login_client("sin.documentos.dag@tramites.gob.ve")
+
+    # Sin cédula -> bloquea RIF (409)
+    r_rif = c_sin.post("/api/v1/tramites/inscripcion-rif-primera-vez/autoevaluar/", {"respuestas": {}}, format="json")
+    assert r_rif.status_code == 409
+    assert r_rif.data["codigo"] == "MSG_PRERREQUISITO_DAG_FALTANTE"
+    assert r_rif.data["accion_sugerida"] == "renovacion-cedula-identidad"
+
+    # Sin cédula -> bloquea Partida de Nacimiento SAREN (409)
+    r_part = c_sin.post("/api/v1/tramites/partida-nacimiento-certificada-saren/autoevaluar/", {"respuestas": {}}, format="json")
+    assert r_part.status_code == 409
+    assert r_part.data["accion_sugerida"] == "renovacion-cedula-identidad"
+
+    # 2. Al verificar su cédula por OCR -> ya puede pedir Partida, pero sigue bloqueado para Notas sin Partida
+    perfil.identidad_verificada_ocr = True
+    perfil.save(update_fields=["identidad_verificada_ocr"])
+
+    r_part_ok = c_sin.post("/api/v1/tramites/partida-nacimiento-certificada-saren/autoevaluar/", {"respuestas": {}}, format="json")
+    assert r_part_ok.status_code == 200
+
+    r_notas_block = c_sin.post("/api/v1/tramites/copia-certificada-titulo-cdce/autoevaluar/", {"respuestas": {}}, format="json")
+    assert r_notas_block.status_code == 409
+    assert r_notas_block.data["codigo"] == "MSG_PRERREQUISITO_DAG_FALTANTE"
+    assert r_notas_block.data["accion_sugerida"] == "partida-nacimiento-certificada-saren"
+
+    # Tampoco puede saltarse el bloqueo creando la solicitud directo por API
+    r_bypass = c_sin.post("/api/v1/tramites/copia-certificada-titulo-cdce/solicitudes/", {"respuestas_reglas": {}}, format="json")
+    assert r_bypass.status_code == 409
+
+    # 3. Al resguardar Partida de Nacimiento en Bóveda -> se desbloquea Notas Certificadas
+    tr_part = TipoRecaudo.objects.get(codigo="PARTIDA_NACIMIENTO")
+    ActivoJuridicoBoveda.objects.create(
+        perfil=perfil,
+        tipo_recaudo=tr_part,
+        nombre_original="partida_certificada.pdf",
+        sha256_hash="b" * 64,
+        vigente=True,
+    )
+    r_notas_ok = c_sin.post("/api/v1/tramites/copia-certificada-titulo-cdce/autoevaluar/", {"respuestas": {}}, format="json")
+    assert r_notas_ok.status_code == 200
+    assert r_notas_ok.data["elegible"] is True
+

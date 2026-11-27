@@ -142,7 +142,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
   }, [tramite, respuestas, usuario]);
 
   const handleIniciarExpedienteYCruce = async () => {
-    if (!tramite) return;
+    if (!tramite || avisoRegulatorio?.bloqueante) return;
     let usuarioActivo = usuario || obtenerUsuarioActual();
     if (!usuarioActivo) {
       setMostrarAuth(true);
@@ -278,6 +278,7 @@ export function TramiteAsistenteView({ slug }: TramiteAsistenteViewProps) {
           evaluando={evaluando}
           pedirUbicacion={pedirUbicacion}
           procesando={procesandoPaso}
+          bloqueado={Boolean(avisoRegulatorio?.bloqueante)}
           onCambiarRespuesta={(clave, valor) =>
             setRespuestas((prev) => ({ ...prev, [clave]: valor }))
           }

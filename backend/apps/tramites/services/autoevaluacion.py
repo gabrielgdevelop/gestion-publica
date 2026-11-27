@@ -210,6 +210,35 @@ def autoevaluar_tramite(
 
     prerrequisitos_dag = evaluar_prerrequisitos_dag(perfil, tramite, datos_federados)
 
+    if perfil is not None:
+        faltantes = [
+            p
+            for p in prerrequisitos_dag
+            if p["tipo_dependencia"] == "OBLIGATORIO" and not p["cumplido"]
+        ]
+        if faltantes:
+            primero = faltantes[0]
+            detalle = (
+                f"No puedes continuar con «{tramite.titulo}» porque aún no cuentas con "
+                f"«{primero['tramite_titulo']}» ({primero['institucion']}) aprobado o resguardado en tu Bóveda Digital."
+            )
+            if primero.get("descripcion"):
+                detalle = f"{detalle} {primero['descripcion']}"
+            return 409, {
+                "elegible": False,
+                "bloqueado": True,
+                "codigo": "MSG_PRERREQUISITO_DAG_FALTANTE",
+                "titulo": f"Requisito previo obligatorio: {primero['tramite_titulo']}",
+                "mensaje": detalle,
+                "accion_sugerida": primero["tramite_slug"],
+                "prerrequisitos_dag": prerrequisitos_dag,
+                "motivo_bloqueo": {
+                    "codigo": "MSG_PRERREQUISITO_DAG_FALTANTE",
+                    "titulo": f"Falta documento previo: {primero['tramite_titulo']}",
+                    "mensaje": detalle,
+                },
+            }
+
     return 200, {
         "elegible": not bloqueado,
         "bloqueado": bloqueado,

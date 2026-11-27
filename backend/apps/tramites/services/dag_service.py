@@ -4,6 +4,7 @@ from collections import defaultdict
 from django.core.exceptions import ValidationError
 from apps.core.mensajes import obtener_mensaje
 from apps.tramites.models import (
+    ActivoJuridicoBoveda,
     DependenciaTramiteDAG,
     SolicitudTramite,
     TipoDependencia,
@@ -85,13 +86,27 @@ def evaluar_prerrequisitos_dag(perfil, tramite: TipoTramite, datos_federados: di
         "tipo_dependencia",
     ).filter(tramite_origen=tramite, activo=True)
 
-    aprobados_slugs = set()
+    aprobados_slugs: set[str] = set()
+    boveda_codigos: set[str] = set()
     if perfil:
         aprobados_slugs = set(
             SolicitudTramite.objects.filter(
                 solicitante_perfil=perfil,
-                estado_actual__codigo__in=["APROBADO", "FINALIZADO", "PREVALIDADO_QR"],
+                estado_actual__codigo__in=[
+                    "APROBADO",
+                    "APROBADA",
+                    "FINALIZADO",
+                    "FINALIZADA",
+                    "PREVALIDADO_QR",
+                    "PREVALIDADA_QR",
+                ],
             ).values_list("tipo_tramite__slug", flat=True)
+        )
+        boveda_codigos = set(
+            ActivoJuridicoBoveda.objects.filter(
+                perfil=perfil,
+                vigente=True,
+            ).values_list("tipo_recaudo__codigo", flat=True)
         )
 
     resultado = []
@@ -101,11 +116,22 @@ def evaluar_prerrequisitos_dag(perfil, tramite: TipoTramite, datos_federados: di
 
         if not cumplido and pre.slug == "renovacion-cedula-identidad":
             saime_data = datos_federados.get("SAIME") or {}
-            if saime_data.get("cedula_vigente"):
+            if (
+                saime_data.get("cedula_vigente")
+                or "CEDULA_IDENTIDAD" in boveda_codigos
+                or (perfil and getattr(perfil, "identidad_verificada_ocr", False))
+            ):
                 cumplido = True
-        if not cumplido and pre.slug == "inscripcion-rif-primera-vez":
+        elif not cumplido and pre.slug == "partida-nacimiento-certificada-saren":
+            if "PARTIDA_NACIMIENTO" in boveda_codigos:
+                cumplido = True
+        elif not cumplido and pre.slug == "inscripcion-rif-primera-vez":
             seniat_data = datos_federados.get("SENIAT") or {}
-            if seniat_data.get("rif") or (perfil and perfil.rif):
+            if (
+                seniat_data.get("rif")
+                or "RIF_VIGENTE" in boveda_codigos
+                or (perfil and perfil.rif)
+            ):
                 cumplido = True
 
         resultado.append(
