@@ -184,7 +184,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
         orden = OrdenPago.objects.filter(solicitud=obj).order_by("-creado_en").first()
         if not orden:
             return None
-        reporte = ReportePagoMovil.objects.filter(orden=orden).order_by("-creado_en").first()
+        reporte = ReportePagoMovil.objects.filter(orden_pago=orden).order_by("-creado_en").first()
         return {
             "codigo_orden": orden.codigo_orden,
             "estado_orden": orden.estado,

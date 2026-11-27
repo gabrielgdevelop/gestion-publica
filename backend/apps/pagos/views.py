@@ -134,14 +134,14 @@ def get_detalle_orden_pago(request: Request, codigo_orden: str) -> Response:
 def get_captura_pago_movil(request: Request, reporte_id: int):
     perfil = obtener_perfil_por_user(request.user)
     reporte = (
-        ReportePagoMovil.objects.select_related("orden__solicitud__tipo_tramite__institucion")
+        ReportePagoMovil.objects.select_related("orden_pago__solicitud__tipo_tramite__institucion")
         .filter(id=reporte_id)
         .first()
     )
     if not reporte or not reporte.captura_comprobante:
         return Response({"detail": "Captura de pago no encontrada."}, status=status.HTTP_404_NOT_FOUND)
 
-    sol = reporte.orden.solicitud
+    sol = reporte.orden_pago.solicitud
     es_dueno = sol.solicitante_perfil_id == perfil.id
     es_func = AsignacionFuncionario.objects.filter(perfil=perfil, activo=True).exists()
     if not (es_dueno or es_func):
