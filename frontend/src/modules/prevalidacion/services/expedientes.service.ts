@@ -58,21 +58,29 @@ export function verificarQrPublico(identificador: string): Promise<VerificacionQ
   );
 }
 
-export async function descargarDocumentoSeguro(
-  documentoId: string,
-  nombreArchivo = "documento.pdf"
-): Promise<void> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+export async function obtenerBlobDocumentoSeguro(
+  documentoId: string
+): Promise<{ blob: Blob; contentType: string }> {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
   const res = await fetch(`${apiBase}/tramites/documentos/${documentoId}/descargar/`, {
     credentials: "include",
   });
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || "No se pudo descargar el documento de forma segura.");
+    throw new Error(err.detail || "No se pudo cargar el documento de forma segura.");
   }
 
   const blob = await res.blob();
+  const contentType = res.headers.get("content-type") || blob.type || "application/octet-stream";
+  return { blob, contentType };
+}
+
+export async function descargarDocumentoSeguro(
+  documentoId: string,
+  nombreArchivo = "documento.pdf"
+): Promise<void> {
+  const { blob } = await obtenerBlobDocumentoSeguro(documentoId);
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

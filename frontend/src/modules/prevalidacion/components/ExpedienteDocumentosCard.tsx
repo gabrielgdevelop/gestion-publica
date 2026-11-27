@@ -1,6 +1,8 @@
 "use client";
 
-import { Download, FileCheck2, FileUp, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { Download, Eye, FileCheck2, FileUp, Loader2 } from "lucide-react";
+import { DocumentoVisorModal } from "@/core/ui/DocumentoVisorModal";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { descargarDocumentoSeguro } from "../services/expedientes.service";
 import type { SolicitudTramite } from "../types/expediente.types";
@@ -18,6 +20,12 @@ export function ExpedienteDocumentosCard({
   onSubirReemplazo,
   onError,
 }: ExpedienteDocumentosCardProps) {
+  const [visorDoc, setVisorDoc] = useState<{
+    id: string;
+    titulo: string;
+    nombre: string;
+  } | null>(null);
+
   return (
     <section className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
       <div>
@@ -81,23 +89,39 @@ export function ExpedienteDocumentosCard({
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {doc.nombre_original && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        descargarDocumentoSeguro(String(doc.id), doc.nombre_original).catch(
-                          (err: unknown) =>
-                            onError(
-                              err instanceof Error
-                                ? err.message
-                                : "Error al descargar el documento."
-                            )
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
-                    >
-                      <Download className="h-3.5 w-3.5 text-[#2563EB]" />
-                      Descargar documento
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVisorDoc({
+                            id: String(doc.id),
+                            titulo: doc.requisito_nombre,
+                            nombre: doc.nombre_original,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-100"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Ver documento
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          descargarDocumentoSeguro(String(doc.id), doc.nombre_original).catch(
+                            (err: unknown) =>
+                              onError(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Error al descargar el documento."
+                              )
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F294A] transition hover:bg-slate-50"
+                      >
+                        <Download className="h-3.5 w-3.5 text-slate-500" />
+                        Descargar
+                      </button>
+                    </>
                   )}
 
                   {requiereCarga && !solicitud.estado_actual.es_estado_final && (
@@ -143,6 +167,13 @@ export function ExpedienteDocumentosCard({
           })}
         </div>
       )}
+
+      <DocumentoVisorModal
+        documentoId={visorDoc?.id ?? null}
+        titulo={visorDoc?.titulo ?? ""}
+        nombreArchivo={visorDoc?.nombre ?? ""}
+        onCerrar={() => setVisorDoc(null)}
+      />
     </section>
   );
 }

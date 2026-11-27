@@ -1,6 +1,8 @@
 "use client";
 
-import { CheckCircle2, Download, FileCheck2, XCircle } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, Download, Eye, FileCheck2, XCircle } from "lucide-react";
+import { DocumentoVisorModal } from "@/core/ui/DocumentoVisorModal";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
 import { descargarDocumentoSeguro } from "@/modules/prevalidacion/services/expedientes.service";
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
@@ -24,6 +26,12 @@ export function BackofficeRevisionDocumentos({
   onRevisarDoc,
   onError,
 }: BackofficeRevisionDocumentosProps) {
+  const [visorDoc, setVisorDoc] = useState<{
+    id: string;
+    titulo: string;
+    nombre: string;
+  } | null>(null);
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
       <h3 className="text-sm font-bold text-[#0F294A]">Revisión Documental</h3>
@@ -50,7 +58,21 @@ export function BackofficeRevisionDocumentos({
                       <button
                         type="button"
                         onClick={() =>
-                          descargarDocumentoSeguro(doc.id, doc.nombre_original).catch(
+                          setVisorDoc({
+                            id: String(doc.id),
+                            titulo: doc.requisito_nombre,
+                            nombre: doc.nombre_original,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8] transition hover:bg-blue-100"
+                      >
+                        <Eye className="h-3 w-3" />
+                        Ver aquí
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          descargarDocumentoSeguro(String(doc.id), doc.nombre_original).catch(
                             (err: unknown) =>
                               onError(
                                 err instanceof Error
@@ -59,10 +81,10 @@ export function BackofficeRevisionDocumentos({
                               )
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0F294A] hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-[#0F294A] hover:bg-slate-50"
                       >
-                        <Download className="h-3 w-3 text-[#2563EB]" />
-                        Ver / Descargar
+                        <Download className="h-3 w-3 text-slate-500" />
+                        Descargar
                       </button>
                     </div>
                   )}
@@ -115,6 +137,13 @@ export function BackofficeRevisionDocumentos({
           );
         })}
       </div>
+
+      <DocumentoVisorModal
+        documentoId={visorDoc?.id ?? null}
+        titulo={visorDoc?.titulo ?? ""}
+        nombreArchivo={visorDoc?.nombre ?? ""}
+        onCerrar={() => setVisorDoc(null)}
+      />
     </div>
   );
 }
