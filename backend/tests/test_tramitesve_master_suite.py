@@ -126,7 +126,12 @@ def test_t05_pk_bigint_y_document_uuid_exclusivo():
     assert SolicitudTramite._meta.pk.get_internal_type() == "BigAutoField"
     assert TipoTramite._meta.pk.get_internal_type() == "BigAutoField"
     assert not hasattr(SolicitudTramite, "documento_uuid")
-    for model in (DocumentoSolicitud, VersionDocumento, ActivoJuridicoBoveda, CertificadoEmitido):
+    # En 3FN estricta, DocumentoSolicitud delega archivo/UUID/hashes a VersionDocumento (version_vigente FK)
+    doc_cols = {f.name for f in DocumentoSolicitud._meta.concrete_fields}
+    for dup_col in ("documento_uuid", "archivo", "sha256_hash", "sello_hmac", "version_actual", "algoritmo_hash"):
+        assert dup_col not in doc_cols, f"Columna duplicada en documentos_solicitud: {dup_col}"
+    assert "version_vigente" in doc_cols
+    for model in (VersionDocumento, ActivoJuridicoBoveda, CertificadoEmitido):
         assert model._meta.pk.get_internal_type() == "BigAutoField"
         assert model._meta.get_field("documento_uuid").get_internal_type() == "UUIDField"
 
@@ -703,14 +708,41 @@ def test_t27_tablas_historicas_append_only_automaticas():
 @pytest.mark.small
 @pytest.mark.django_db
 def test_t28_catalogos_fijos_con_foreign_key():
+    from apps.core.models import ConfiguracionTasaBCV, Moneda
     from apps.pagos.models import EstadoOrdenPago, ReportePagoMovil
-    from apps.tramites.models import CanalAtencion, TipoCobro, TipoDependencia
+    from apps.tramites.models import (
+        AlgoritmoHash,
+        BloqueHorario,
+        CanalAtencion,
+        ClasificacionTramite,
+        PoliticaEdad,
+        TiempoEstimado,
+        TipoCobro,
+        TipoDependencia,
+        VigenciaTramite,
+    )
 
     assert TipoCobro.objects.count() >= 4
     assert CanalAtencion.objects.count() >= 3
+    assert VigenciaTramite.objects.count() >= 6
+    assert TiempoEstimado.objects.count() >= 8
+    assert PoliticaEdad.objects.count() >= 5
+    assert ClasificacionTramite.objects.count() >= 4
+    assert BloqueHorario.objects.count() >= 7
+    assert AlgoritmoHash.objects.count() >= 2
     assert TipoDependencia.objects.count() >= 2
     assert EstadoOrdenPago.objects.count() >= 5
-    # ReportePagoMovil apunta con FK real a BancoSudeban
-    fk_banco = ReportePagoMovil._meta.get_field("banco_emisor")
-    assert fk_banco.related_model is BancoSudeban
+    assert Moneda.objects.filter(codigo="USD").exists()
+
+    # TipoTramite delgado sin columnas redundantes/muertas y 100% dolarizado en catálogo
+    tt_cols = {f.name for f in TipoTramite._meta.concrete_fields}
+    for prohibida in ("costo_base", "tags_busqueda", "edad_minima", "requiere_mayoria_edad", "permite_autorizacion_notariada", "es_evento_vida", "es_recuperacion"):
+        assert prohibida not in tt_cols, f"Columna no normalizada en tipo_tramites: {prohibida}"
+    assert {"moneda_base", "vigencia", "tiempo_estimado", "politica_edad", "clasificacion", "canal", "tipo_cobro"}.issubset(tt_cols)
+    assert all(t.moneda_base.codigo == "USD" for t in TipoTramite.objects.select_related("moneda_base").all())
+
+    # ReportePagoMovil apunta con FK real a BancoSudeban y OrdenPago a Moneda + ConfiguracionTasaBCV
+    assert ReportePagoMovil._meta.get_field("banco_emisor").related_model is BancoSudeban
+    assert OrdenPago._meta.get_field("moneda").related_model is Moneda
+    assert OrdenPago._meta.get_field("tasa_bcv_ref").related_model is ConfiguracionTasaBCV
 
