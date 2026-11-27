@@ -1,17 +1,19 @@
+from .boveda import ActivoJuridicoBoveda, VersionDocumento
 from .categoria import CategoriaTramite
 from .estado import EstadoDocumento, EstadoSolicitud
 from .expediente import (
+    AlertaAnticorrupcion,
     CitaTaquilla,
     DocumentoSolicitud,
     HistorialEstadosSolicitud,
+    MensajeExpediente,
     SolicitudTramite,
     ValorCampoDocumento,
 )
-# from .inmueble import Inmueble  # [FASE 2] Comentado temporalmente en modelo base SAIME/SAREN/SENIAT
 from .recaudo import CampoRecaudo, Requisito, TipoRecaudo
 from .regla import ConceptoPago, OpcionRegla, ReglaCondicional, TramiteRequisito
-from .tramite import TipoTramite
-from .verificacion import VerificacionRegistro
+from .tramite import DependenciaTramiteDAG, TipoTramite
+from .verificacion import CertificadoEmitido, VerificacionRegistro
 
 __all__ = [
     "CategoriaTramite",
@@ -19,6 +21,7 @@ __all__ = [
     "CampoRecaudo",
     "Requisito",
     "TipoTramite",
+    "DependenciaTramiteDAG",
     "ReglaCondicional",
     "OpcionRegla",
     "TramiteRequisito",
@@ -27,8 +30,13 @@ __all__ = [
     "EstadoDocumento",
     "SolicitudTramite",
     "DocumentoSolicitud",
+    "VersionDocumento",
+    "ActivoJuridicoBoveda",
     "ValorCampoDocumento",
     "HistorialEstadosSolicitud",
+    "MensajeExpediente",
+    "AlertaAnticorrupcion",
     "CitaTaquilla",
     "VerificacionRegistro",
+    "CertificadoEmitido",
 ]

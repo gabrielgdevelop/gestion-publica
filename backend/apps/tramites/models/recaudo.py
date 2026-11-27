@@ -1,9 +1,9 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 from apps.instituciones.models import Institucion
 
 
-class TipoRecaudo(TimeStampedUUIDModel):
+class TipoRecaudo(TimeStampedModel):
     codigo = models.CharField(max_length=40, unique=True)
     nombre = models.CharField(max_length=120)
     vigencia_dias = models.PositiveIntegerField(null=True, blank=True)
@@ -17,9 +17,7 @@ class TipoRecaudo(TimeStampedUUIDModel):
         return f"{self.codigo} · {self.nombre}"
 
 
-class CampoRecaudo(TimeStampedUUIDModel):
-    """Atributos dinámicos normalizados por tipo de recaudo (evita crear tablas por institución o documento)."""
-
+class CampoRecaudo(TimeStampedModel):
     class TipoDato(models.TextChoices):
         TEXTO = "TEXTO", "Texto"
         CODIGO = "CODIGO", "Código / Registro"
@@ -52,7 +50,7 @@ class CampoRecaudo(TimeStampedUUIDModel):
         return f"{self.tipo_recaudo.codigo}.{self.clave}"
 
 
-class Requisito(TimeStampedUUIDModel):
+class Requisito(TimeStampedModel):
     tipo_recaudo = models.ForeignKey(
         TipoRecaudo,
         on_delete=models.PROTECT,

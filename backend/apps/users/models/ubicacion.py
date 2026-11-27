@@ -1,8 +1,9 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 
 
-class Estado(TimeStampedUUIDModel):
+class Estado(TimeStampedModel):
+    codigo_estado = models.CharField(max_length=6, blank=True, default="DC")
     nombre = models.CharField(max_length=80, unique=True)
 
     class Meta:
@@ -13,7 +14,7 @@ class Estado(TimeStampedUUIDModel):
         return self.nombre
 
 
-class Municipio(TimeStampedUUIDModel):
+class Municipio(TimeStampedModel):
     estado = models.ForeignKey(Estado, on_delete=models.CASCADE, related_name="municipios")
     nombre = models.CharField(max_length=80)
 
@@ -28,7 +29,7 @@ class Municipio(TimeStampedUUIDModel):
         return f"{self.nombre} ({self.estado.nombre})"
 
 
-class Parroquia(TimeStampedUUIDModel):
+class Parroquia(TimeStampedModel):
     municipio = models.ForeignKey(Municipio, on_delete=models.CASCADE, related_name="parroquias")
     nombre = models.CharField(max_length=80)
 

@@ -1,109 +1,70 @@
+from datetime import date
 from django.contrib.auth.models import User
-from apps.instituciones.models import Institucion, Sede
-from apps.users.models import (
-    AsignacionFuncionario,
-    Direccion,
-    Parroquia,
-    Perfil,
-    RolFuncionario,
-    TipoDocumentoIdentidad,
-)
-from .identidad_seeder import obtener_o_crear_direccion_seed
+from apps.users.models import AsignacionFuncionario, Perfil
 
 
-def _crear_perfil_usuario(
-    *,
-    email: str,
-    password: str,
-    tipo_persona: str,
-    tipo_doc: TipoDocumentoIdentidad,
-    numero_doc: str,
-    direccion: Direccion,
-    telefono: str = "",
-    nombres: str = "",
-    apellidos: str = "",
-    nombre_organizacion: str = "",
-    firma_personal: str = "",
-    is_staff: bool = False,
-    is_superuser: bool = False,
-) -> Perfil:
-    username = f"{tipo_doc.codigo}-{numero_doc}"
-    user, created = User.objects.get_or_create(
-        username=username,
-        defaults={
-            "email": email,
-            "first_name": nombres[:150],
-            "last_name": apellidos[:150],
-            "is_staff": is_staff,
-            "is_superuser": is_superuser,
-        },
-    )
-    if created:
-        user.set_password(password)
-        user.save()
-    else:
-        user.email = email
-        user.is_staff = is_staff
-        user.is_superuser = is_superuser
-        user.save(update_fields=["email", "is_staff", "is_superuser"])
-
-    perfil, _ = Perfil.objects.update_or_create(
-        user=user,
-        defaults={
-            "tipo_persona": tipo_persona,
-            "tipo_documento": tipo_doc,
-            "numero_documento": numero_doc,
-            "direccion": direccion,
-            "telefono": telefono,
-            "nombres": nombres,
-            "apellidos": apellidos,
-            "nombre_organizacion": nombre_organizacion,
-            "firma_personal": firma_personal,
-        },
-    )
-    return perfil
-
-
-def seed_cuentas_prueba(
-    tipos_doc: dict[str, TipoDocumentoIdentidad],
-    parroquias: dict[str, Parroquia],
-    roles: dict[str, RolFuncionario],
-    instituciones: dict[str, Institucion],
-    sedes: dict[str, Sede],
-) -> None:
-    clave_demo = "TramitesVE2026*"
-    parr_ccs = parroquias["Distrito Capital:Libertador:El Recreo"]
-    parr_univ = parroquias["Bolívar:Caroní:Universidad"]
-
-    dir_ccs = obtener_o_crear_direccion_seed(parr_ccs, "Av. Solano López, Res. El Recreo, Piso 4, Apto 4B", "Cerca de Metro Sabana Grande")
-    dir_org = obtener_o_crear_direccion_seed(parr_univ, "Av. Guayana, Torre Empresarial Orinoco, Piso 6", "Alta Vista")
-
-    _crear_perfil_usuario(
-        email="ciudadano@tramites.ve", password=clave_demo,
-        tipo_persona=Perfil.TipoPersona.NATURAL, tipo_doc=tipos_doc["V"], numero_doc="25481920",
-        direccion=dir_ccs, telefono="+58 412-5550101", nombres="Carlos Eduardo", apellidos="Mendoza Rivas",
-    )
-
-    _crear_perfil_usuario(
-        email="empresa@organizacion.ve", password=clave_demo,
-        tipo_persona=Perfil.TipoPersona.ORGANIZACION, tipo_doc=tipos_doc["J"], numero_doc="401234567",
-        direccion=dir_org, telefono="+58 286-9614420",
-        nombre_organizacion="Soluciones Tecnológicas Orinoco C.A.", firma_personal="Soluciones Orinoco",
-    )
-
-    funcionarios = [
-        ("funcionario.saime@saime.gob.ve", "18234567", "María Alejandra", "Pérez Delgado", "SAIME", "SAIME_CCS", "SUPERVISOR_ENTE", "SAIME-0412", False),
-        ("funcionario.saren@saren.gob.ve", "16987432", "José Gregorio", "Salazar Rojas", "SAREN", "SAREN_CCS", "SUPERVISOR_ENTE", "SAREN-0089", False),
-        ("funcionario.seniat@seniat.gob.ve", "19543210", "Luisa Fernanda", "Gómez Briceño", "SENIAT", "SENIAT_CCS", "REVISOR_TECNICO", "SENIAT-0118", False),
-        ("admin@mincyt.gob.ve", "14111222", "Andrés Felipe", "Vásquez Torres", "MINCYT", "MINCYT_SEDE", "ADMIN_GLOBAL", "MINCYT-0001", True),
+def seed_cuentas_oficiales(tipos_doc: dict, roles: dict, instituciones: dict, sedes: dict) -> dict:
+    """Siembra los perfiles de prueba determinísticos (ciudadanos, menores, adultos mayores, funcionarios y RBAC)."""
+    usuarios_cfg = [
+        # (email, password, doc_tipo, num_doc, nombres, apellidos, fecha_nac, sexo, rif, rol_inst_tuple_or_None)
+        ("ciudadano.con.rif@tramites.gob.ve", "Demo2026!", "V", "20111222", "Carlos Eduardo", "Mendoza Rivas", date(1994, 5, 14), "M", "V-20111222-7", None),
+        ("ciudadano.sin.rif@tramites.gob.ve", "Demo2026!", "V", "28333444", "María Fernanda", "Castillo Peña", date(2002, 8, 22), "F", "", None),
+        ("pasaporte.extraviado@tramites.gob.ve", "Demo2026!", "V", "19444555", "Luis Alberto", "Salazar Gómez", date(1991, 2, 10), "M", "V-19444555-3", None),
+        ("menor15@tramites.gob.ve", "Demo2026!", "V", "34555666", "Sofía Valentina", "Pérez Morales", date(2011, 4, 12), "F", "", None),
+        ("menor17@tramites.gob.ve", "Demo2026!", "V", "32666777", "Diego Alejandro", "Rojas Herrera", date(2009, 3, 18), "M", "", None),
+        ("mayor65@tramites.gob.ve", "Demo2026!", "V", "6777888", "José Gregorio", "Hernández Díaz", date(1961, 1, 20), "M", "V-06777888-2", None),
+        ("mayor57@tramites.gob.ve", "Demo2026!", "V", "10888999", "Carmen Elena", "Vargas Blanco", date(1969, 7, 5), "F", "V-10888999-5", None),
+        ("func.intt@tramites.gob.ve", "Demo2026!", "V", "18222333", "Andrés Felipe", "Suárez León", date(1988, 11, 9), "M", "V-18222333-1", ("INTT", "FUNCIONARIO_N1", "EMP-INTT-01")),
+        ("jefe.saren@tramites.gob.ve", "Demo2026!", "V", "15111000", "Patricia Isabel", "Delgado Torres", date(1982, 6, 30), "F", "", ("SAREN", "JEFE_SEDE_DIRECTOR", "EMP-SAREN-01")),
+        ("presidente.saren@tramites.gob.ve", "Demo2026!", "V", "12000111", "Ricardo Antonio", "Brito Navarro", date(1975, 9, 15), "M", "V-12000111-9", ("SAREN", "PRESIDENTE_INSTITUCION", "PRES-SAREN-01")),
+        ("inspector.saren@tramites.gob.ve", "Demo2026!", "V", "14999888", "Elena Beatriz", "Quintero Silva", date(1980, 12, 3), "F", "", ("SAREN", "INSPECTOR_INVESTIGACIONES", "INSP-SAREN-01")),
+        ("ministro.master@tramites.gob.ve", "Demo2026!", "V", "11000001", "Héctor Manuel", "Zambrano Acosta", date(1972, 3, 25), "M", "", ("SAIME", "MINISTRO_MASTER", "MASTER-001")),
     ]
-    for email, doc, nom, ape, ente, sede_key, rol_cod, cod_emp, is_super in funcionarios:
-        perfil = _crear_perfil_usuario(
-            email=email, password=clave_demo,
-            tipo_persona=Perfil.TipoPersona.NATURAL, tipo_doc=tipos_doc["V"], numero_doc=doc,
-            direccion=dir_ccs, nombres=nom, apellidos=ape, is_staff=True, is_superuser=is_super,
+
+    perfiles = {}
+    for email, pwd, td_cod, num_doc, nom, ape, fnac, sexo, rif, asig in usuarios_cfg:
+        user, created = User.objects.get_or_create(
+            username=email,
+            defaults={
+                "email": email,
+                "first_name": nom,
+                "last_name": ape,
+                "is_staff": asig is not None and asig[1] in ("MINISTRO_MASTER", "PRESIDENTE_INSTITUCION", "JEFE_SEDE_DIRECTOR"),
+            },
         )
-        AsignacionFuncionario.objects.update_or_create(
-            perfil=perfil, institucion=instituciones[ente], activo=True,
-            defaults={"sede": sedes[sede_key], "rol": roles[rol_cod], "codigo_empleado": cod_emp},
+        if created:
+            user.set_password(pwd)
+            user.save()
+
+        perfil, _ = Perfil.objects.update_or_create(
+            user=user,
+            defaults={
+                "tipo_persona": Perfil.TipoPersona.NATURAL,
+                "tipo_documento": tipos_doc[td_cod],
+                "numero_documento": num_doc,
+                "nombres": nom,
+                "apellidos": ape,
+                "fecha_nacimiento": fnac,
+                "sexo": sexo,
+                "rif": rif,
+                "identidad_verificada_ocr": True,
+                "ocr_confianza": 0.98,
+                "telefono": "04141234567",
+            },
         )
+        perfiles[email] = perfil
+
+        if asig:
+            inst_siglas, rol_cod, cod_emp = asig
+            AsignacionFuncionario.objects.update_or_create(
+                perfil=perfil,
+                institucion=instituciones[inst_siglas],
+                activo=True,
+                defaults={
+                    "sede": sedes.get(inst_siglas),
+                    "rol": roles[rol_cod],
+                    "codigo_empleado": cod_emp,
+                },
+            )
+
+    return perfiles

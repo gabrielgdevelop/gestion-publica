@@ -1,10 +1,10 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 from .recaudo import Requisito
 from .tramite import TipoTramite
 
 
-class ReglaCondicional(TimeStampedUUIDModel):
+class ReglaCondicional(TimeStampedModel):
     tipo_tramite = models.ForeignKey(
         TipoTramite,
         on_delete=models.CASCADE,
@@ -28,7 +28,7 @@ class ReglaCondicional(TimeStampedUUIDModel):
         return f"{self.tipo_tramite.slug} · {self.clave}"
 
 
-class OpcionRegla(TimeStampedUUIDModel):
+class OpcionRegla(TimeStampedModel):
     regla = models.ForeignKey(
         ReglaCondicional,
         on_delete=models.CASCADE,
@@ -52,9 +52,7 @@ class OpcionRegla(TimeStampedUUIDModel):
         return f"{self.regla.clave}={self.valor}"
 
 
-class TramiteRequisito(TimeStampedUUIDModel):
-    """Puente N:M. Si opcion_activadora es NULL, el requisito aplica a todo caso del trámite."""
-
+class TramiteRequisito(TimeStampedModel):
     tipo_tramite = models.ForeignKey(
         TipoTramite,
         on_delete=models.CASCADE,
@@ -88,9 +86,7 @@ class TramiteRequisito(TimeStampedUUIDModel):
         return f"{self.tipo_tramite.slug} · {self.requisito.nombre} ({condicion})"
 
 
-class ConceptoPago(TimeStampedUUIDModel):
-    """Aranceles, tasas o exoneraciones base o activadas por una OpcionRegla."""
-
+class ConceptoPago(TimeStampedModel):
     tipo_tramite = models.ForeignKey(
         TipoTramite,
         on_delete=models.CASCADE,
@@ -106,7 +102,7 @@ class ConceptoPago(TimeStampedUUIDModel):
     codigo = models.CharField(max_length=50)
     nombre = models.CharField(max_length=160)
     monto = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    moneda = models.CharField(max_length=12, default="VES")
+    moneda = models.CharField(max_length=12, default="USD")
     es_exoneracion = models.BooleanField(default=False)
 
     class Meta:

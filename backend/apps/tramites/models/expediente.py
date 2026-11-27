@@ -1,22 +1,32 @@
 import os
-import uuid
+import secrets
+from django.core.exceptions import PermissionDenied
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from django.utils import timezone
+from apps.core.models import DocumentUUIDMixin, TimeStampedModel
+from apps.core.models.auditoria import ImmutableQuerySet
 from apps.instituciones.models import Institucion, Sede
 from apps.users.models import Perfil
 from .estado import EstadoDocumento, EstadoSolicitud
-# from .inmueble import Inmueble  # [FASE 2]
 from .recaudo import CampoRecaudo, Requisito
 from .tramite import TipoTramite
 
 
-def ruta_documento_segura(instance: "DocumentoSolicitud", filename: str) -> str:
-    ext = os.path.splitext(filename)[1].lower()
-    return f"expedientes/{instance.solicitud.id}/{uuid.uuid4()}{ext}"
+def generar_verification_token() -> str:
+    """Nivel 4: Token opaco de 32 bytes URL-safe para verificación pública QR."""
+    return secrets.token_urlsafe(32)
 
 
-class SolicitudTramite(TimeStampedUUIDModel):
-    codigo_expediente = models.CharField(max_length=32, unique=True)
+def ruta_documento_boveda(instance: "DocumentoSolicitud", filename: str) -> str:
+    """Nivel 2: Ruta stateless en bóveda /{siglas_ente}/{YYYY}/{MM}/{documento_uuid}.{ext}."""
+    ext = os.path.splitext(filename)[1].lower() or ".bin"
+    siglas = instance.solicitud.tipo_tramite.institucion.siglas.upper()
+    ahora = timezone.now()
+    return f"{siglas}/{ahora.year:04d}/{ahora.month:02d}/{instance.documento_uuid}{ext}"
+
+
+class SolicitudTramite(TimeStampedModel):
+    codigo_expediente = models.CharField(max_length=40, unique=True, db_index=True)
     solicitante_perfil = models.ForeignKey(
         Perfil,
         on_delete=models.CASCADE,
@@ -40,24 +50,39 @@ class SolicitudTramite(TimeStampedUUIDModel):
         blank=True,
         related_name="solicitudes",
     )
-    # inmueble = models.ForeignKey(Inmueble, ...)  # [FASE 2]
+    funcionario_asignado = models.ForeignKey(
+        Perfil,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expedientes_asignados",
+    )
+    prioridad_adulto_mayor = models.BooleanField(default=False, db_index=True)
     respuestas_reglas = models.JSONField(default=dict)
-    qr_token_hash = models.CharField(max_length=64, unique=True)
+    version_catalogo_snapshot = models.JSONField(default=dict, blank=True)
+    qr_token_hash = models.CharField(max_length=96, unique=True, default=generar_verification_token)
+    qr_sello_hmac = models.CharField(max_length=64, blank=True, default="")
+    numero_registro_ente = models.CharField(max_length=64, blank=True, default="")
 
     class Meta:
         db_table = '"expedientes"."solicitudes_tramite"'
-        ordering = ["-creado_en"]
+        ordering = ["-prioridad_adulto_mayor", "-creado_en"]
         indexes = [
             models.Index(fields=["estado_actual", "-creado_en"], name="idx_sol_estado_fecha"),
             models.Index(fields=["solicitante_perfil", "-creado_en"], name="idx_sol_perfil_fecha"),
             models.Index(fields=["tipo_tramite", "estado_actual"], name="idx_sol_tramite_estado"),
+            models.Index(fields=["funcionario_asignado", "estado_actual"], name="idx_sol_func_estado"),
         ]
+
+    @property
+    def verification_token(self) -> str:
+        return self.qr_token_hash
 
     def __str__(self) -> str:
         return f"{self.codigo_expediente} · {self.tipo_tramite.slug} [{self.estado_actual.codigo}]"
 
 
-class DocumentoSolicitud(TimeStampedUUIDModel):
+class DocumentoSolicitud(TimeStampedModel, DocumentUUIDMixin):
     solicitud = models.ForeignKey(
         SolicitudTramite,
         on_delete=models.CASCADE,
@@ -73,13 +98,15 @@ class DocumentoSolicitud(TimeStampedUUIDModel):
         on_delete=models.PROTECT,
         related_name="documentos",
     )
-    archivo = models.FileField(upload_to=ruta_documento_segura, null=True, blank=True)
+    archivo = models.FileField(upload_to=ruta_documento_boveda, null=True, blank=True)
     nombre_original = models.CharField(max_length=200, blank=True, default="")
     tamano_bytes = models.PositiveIntegerField(default=0)
-    # Digest BLAKE2b-256 (64 chars hex) + sello autenticado HMAC-SHA3-256 (64 chars hex)
     sha256_hash = models.CharField(max_length=64, blank=True, default="")
     sello_hmac = models.CharField(max_length=64, blank=True, default="")
-    algoritmo_hash = models.CharField(max_length=32, default="BLAKE2b-256+HMAC-SHA3")
+    algoritmo_hash = models.CharField(max_length=32, default="SHA-256+HMAC-SHA256")
+    version_actual = models.PositiveSmallIntegerField(default=1)
+    inmutable = models.BooleanField(default=False)
+    proviene_de_boveda = models.BooleanField(default=False)
     fecha_emision_doc = models.DateField(null=True, blank=True)
     fecha_vencimiento_doc = models.DateField(null=True, blank=True)
     observacion_revision = models.TextField(blank=True, default="")
@@ -102,12 +129,10 @@ class DocumentoSolicitud(TimeStampedUUIDModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.solicitud.codigo_expediente} · {self.requisito.nombre} [{self.estado.codigo}]"
+        return f"{self.solicitud.codigo_expediente} · {self.requisito.nombre} v{self.version_actual} [{self.estado.codigo}]"
 
 
-class ValorCampoDocumento(TimeStampedUUIDModel):
-    """Valores estructurados por documento (ej. tomo, folio, universidad de título SAREN) sin tablas por ente."""
-
+class ValorCampoDocumento(TimeStampedModel):
     documento = models.ForeignKey(
         DocumentoSolicitud,
         on_delete=models.CASCADE,
@@ -136,8 +161,8 @@ class ValorCampoDocumento(TimeStampedUUIDModel):
         return f"{self.campo.clave}={self.valor}"
 
 
-class HistorialEstadosSolicitud(TimeStampedUUIDModel):
-    """Registro inmutable de cada transición del expediente para tracking en tiempo real."""
+class HistorialEstadosSolicitud(TimeStampedModel):
+    """Registro append-only inmutable en esquema `historial` de cada transición del expediente."""
 
     solicitud = models.ForeignKey(
         SolicitudTramite,
@@ -170,19 +195,106 @@ class HistorialEstadosSolicitud(TimeStampedUUIDModel):
     )
     observacion = models.TextField(blank=True, default="")
 
+    objects = ImmutableQuerySet.as_manager()
+
     class Meta:
-        db_table = '"expedientes"."historial_estados_solicitud"'
+        db_table = '"historial"."historial_estados_solicitud"'
         ordering = ["creado_en"]
         indexes = [
             models.Index(fields=["solicitud", "creado_en"], name="idx_hist_sol_fecha"),
         ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionDenied("HistorialEstadosSolicitud es inmutable (append-only).")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied("HistorialEstadosSolicitud no puede eliminarse (append-only).")
 
     def __str__(self) -> str:
         prev = self.estado_anterior.codigo if self.estado_anterior else "INICIO"
         return f"{self.solicitud.codigo_expediente}: {prev} -> {self.estado_nuevo.codigo}"
 
 
-class CitaTaquilla(TimeStampedUUIDModel):
+class MensajeExpediente(TimeStampedModel):
+    """Chat contextual entre ciudadano y funcionario asignado dentro del expediente."""
+
+    solicitud = models.ForeignKey(
+        SolicitudTramite,
+        on_delete=models.CASCADE,
+        related_name="mensajes",
+    )
+    autor_perfil = models.ForeignKey(
+        Perfil,
+        on_delete=models.PROTECT,
+        related_name="mensajes_enviados",
+    )
+    es_funcionario = models.BooleanField(default=False)
+    contenido = models.TextField()
+    leido = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = '"expedientes"."mensajes_expediente"'
+        ordering = ["creado_en"]
+
+
+class AlertaAnticorrupcion(TimeStampedModel):
+    """Alertas automáticas para la Dirección de Investigaciones (INSPECTOR_INVESTIGACIONES)."""
+
+    class TipoAlerta(models.TextChoices):
+        REINTENTOS_PAGO = "REINTENTOS_PAGO", "Exceso de intentos de conciliación Pago Móvil"
+        AUTOGESTION_EJECUTIVA = "AUTOGESTION_EJECUTIVA", "Autogestión ejecutiva presidencial auditada"
+        ACCESO_CROSS_ENTE = "ACCESO_CROSS_ENTE", "Intento de acceso inter-institucional no autorizado"
+        DOCUMENTO_ALTERADO = "DOCUMENTO_ALTERADO", "Discrepancia criptográfica SHA-256 en bóveda"
+
+    class Severidad(models.TextChoices):
+        MEDIA = "MEDIA", "Media"
+        ALTA = "ALTA", "Alta"
+        CRITICA = "CRITICA", "Crítica"
+
+    tipo = models.CharField(max_length=40, choices=TipoAlerta.choices, db_index=True)
+    severidad = models.CharField(max_length=16, choices=Severidad.choices, default=Severidad.ALTA)
+    institucion = models.ForeignKey(
+        Institucion,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="alertas_anticorrupcion",
+    )
+    solicitud = models.ForeignKey(
+        SolicitudTramite,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="alertas_anticorrupcion",
+    )
+    actor_perfil = models.ForeignKey(
+        Perfil,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="alertas_generadas",
+    )
+    resumen = models.CharField(max_length=255)
+    detalle = models.JSONField(default=dict, blank=True)
+
+    objects = ImmutableQuerySet.as_manager()
+
+    class Meta:
+        db_table = '"historial"."alertas_anticorrupcion"'
+        ordering = ["-creado_en"]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionDenied("AlertaAnticorrupcion es inmutable (append-only).")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied("AlertaAnticorrupcion no puede eliminarse (append-only).")
+
+
+class CitaTaquilla(TimeStampedModel):
     class EstadoCita(models.TextChoices):
         PROGRAMADA = "PROGRAMADA", "Programada"
         ATENDIDA = "ATENDIDA", "Atendida"

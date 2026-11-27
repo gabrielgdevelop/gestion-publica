@@ -1,18 +1,16 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import DocumentUUIDMixin, TimeStampedModel
 from apps.instituciones.models import Institucion
 from apps.users.models import Perfil
-from .expediente import DocumentoSolicitud, SolicitudTramite
+from .expediente import DocumentoSolicitud, SolicitudTramite, generar_verification_token
 
 
-class VerificacionRegistro(TimeStampedUUIDModel):
-    """Grupo 6 (esquema `verificaciones`): registro jurídico de cada verificación automática, documental, QR o criptográfica."""
-
+class VerificacionRegistro(TimeStampedModel):
     class TipoVerificacion(models.TextChoices):
         CRUCE_ENTE_EMISOR = "CRUCE_ENTE_EMISOR", "Validación con ente emisor"
         AUDITORIA_DOCUMENTAL = "AUDITORIA_DOCUMENTAL", "Auditoría documental por funcionario"
         VERIFICACION_QR_TAQUILLA = "VERIFICACION_QR_TAQUILLA", "Verificación QR en taquilla"
-        INTEGRIDAD_CRIPTOGRAFICA = "INTEGRIDAD_CRIPTOGRAFICA", "Chequeo criptográfico BLAKE2b+HMAC"
+        INTEGRIDAD_CRIPTOGRAFICA = "INTEGRIDAD_CRIPTOGRAFICA", "Chequeo criptográfico SHA-256+HMAC"
 
     class ResultadoVerificacion(models.TextChoices):
         VALIDA = "VALIDA", "Válida"
@@ -76,3 +74,35 @@ class VerificacionRegistro(TimeStampedUUIDModel):
 
     def __str__(self) -> str:
         return f"{self.codigo_verificacion} · {self.tipo_verificacion} [{self.resultado}]"
+
+
+class CertificadoEmitido(TimeStampedModel, DocumentUUIDMixin):
+    """Nivel 2 + Nivel 4: Comprobante/certificado emitido con documento_uuid y verification_token opaco."""
+
+    class TipoCertificado(models.TextChoices):
+        COMPROBANTE_PREVALIDACION = "COMPROBANTE_PREVALIDACION", "Comprobante de Pre-validación"
+        RESOLUCION_FINAL = "RESOLUCION_FINAL", "Certificado / Resolución Final"
+
+    solicitud = models.ForeignKey(
+        SolicitudTramite,
+        on_delete=models.CASCADE,
+        related_name="certificados",
+    )
+    tipo = models.CharField(
+        max_length=32,
+        choices=TipoCertificado.choices,
+        default=TipoCertificado.COMPROBANTE_PREVALIDACION,
+    )
+    verification_token = models.CharField(
+        max_length=96,
+        unique=True,
+        db_index=True,
+        default=generar_verification_token,
+    )
+    sello_hmac = models.CharField(max_length=64)
+    sha256_pdf = models.CharField(max_length=64, blank=True, default="")
+    vigente = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = '"verificaciones"."certificados_emitidos"'
+        ordering = ["-creado_en"]

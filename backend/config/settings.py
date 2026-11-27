@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.instituciones",
     "apps.tramites",
+    "apps.pagos",
     "apps.interoperabilidad",
 ]
 

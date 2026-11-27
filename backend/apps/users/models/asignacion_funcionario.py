@@ -1,11 +1,11 @@
 from django.db import models
 from django.db.models import Q
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 from .perfil import Perfil
 from .rol_funcionario import RolFuncionario
 
 
-class AsignacionFuncionario(TimeStampedUUIDModel):
+class AsignacionFuncionario(TimeStampedModel):
     perfil = models.ForeignKey(
         Perfil,
         on_delete=models.CASCADE,

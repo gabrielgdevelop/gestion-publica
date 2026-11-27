@@ -1,8 +1,8 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 
 
-class CategoriaTramite(TimeStampedUUIDModel):
+class CategoriaTramite(TimeStampedModel):
     nombre = models.CharField(max_length=80, unique=True)
     slug = models.SlugField(max_length=90, unique=True)
     icono = models.CharField(max_length=60, blank=True, default="")

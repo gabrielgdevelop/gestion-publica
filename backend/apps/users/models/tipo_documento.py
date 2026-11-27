@@ -1,8 +1,8 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 
 
-class TipoDocumentoIdentidad(TimeStampedUUIDModel):
+class TipoDocumentoIdentidad(TimeStampedModel):
     class AplicaA(models.TextChoices):
         NATURAL = "NATURAL", "Persona Natural"
         ORGANIZACION = "ORGANIZACION", "Organización"
