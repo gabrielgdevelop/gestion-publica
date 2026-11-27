@@ -5,14 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Building2,
   FileText,
   LifeBuoy,
   LogIn,
   LogOut,
   Menu,
   ShieldCheck,
-  UserCheck,
   X,
 } from "lucide-react";
 import {
@@ -134,18 +132,12 @@ function NavbarContenido() {
 
             {usuario ? (
               <div className="ml-2 flex items-center gap-2.5 border-l border-slate-200 pl-3.5">
-                <Link href="/mi-panel" className="hidden text-right leading-tight lg:block">
-                  <span className="block max-w-[150px] truncate text-xs font-semibold text-[#0F294A] hover:text-[#2563EB]">
-                    {usuario.nombre_mostrar}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
-                    {usuario.tipo_persona === "ORGANIZACION" ? (
-                      <Building2 className="h-3 w-3" />
-                    ) : (
-                      <UserCheck className="h-3 w-3" />
-                    )}
-                    {usuario.tipo_documento.codigo}-{usuario.numero_documento}
-                  </span>
+                <Link
+                  href="/mi-panel"
+                  title={usuario.email}
+                  className="hidden max-w-[190px] truncate text-xs font-medium text-slate-600 transition hover:text-[#2563EB] lg:inline-block"
+                >
+                  {usuario.email}
                 </Link>
                 <button
                   type="button"

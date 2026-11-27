@@ -216,21 +216,8 @@ export function CatalogoHeroBuscador({
           )}
         </div>
 
-        {/* Accesos rápidos + Recuperación de documentos */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {SUGERENCIAS_RAPIDAS.map((item) => (
-              <button
-                key={item.slug}
-                type="button"
-                onClick={() => onAbrirTramite(item.slug)}
-                className="rounded-lg border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-slate-100 transition hover:bg-white/20"
-              >
-                {item.etiqueta}
-              </button>
-            ))}
-          </div>
-
+        {/* Enlace de recuperación + Marquee deslizante de accesos rápidos */}
+        <div className="mt-5">
           <Link
             href="/recuperar"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 hover:underline sm:text-sm"
@@ -238,6 +225,30 @@ export function CatalogoHeroBuscador({
             <LifeBuoy className="h-4 w-4" />
             ¿Perdiste un documento o tu plantel cerró?
           </Link>
+
+          <div
+            className="marquee-container relative mt-5 overflow-hidden"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+            }}
+            aria-label="Accesos rápidos a trámites frecuentes"
+          >
+            <div className="marquee-track gap-2.5">
+              {[...SUGERENCIAS_RAPIDAS, ...SUGERENCIAS_RAPIDAS].map((item, idx) => (
+                <button
+                  key={`${item.slug}-${idx}`}
+                  type="button"
+                  onClick={() => onAbrirTramite(item.slug)}
+                  className="shrink-0 whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium text-slate-100 transition hover:border-white/30 hover:bg-white/20"
+                >
+                  {item.etiqueta}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
