@@ -194,6 +194,9 @@ def adjuntar_documento_solicitud(
                 institucion=solicitud.tipo_tramite.institucion,
                 observacion="Todos los recaudos requeridos han sido consignados y enviados a revisión.",
             )
+            from apps.tramites.services.notificaciones_tramite import notificar_tramite_en_proceso
+
+            notificar_tramite_en_proceso(solicitud)
 
     return doc
 

@@ -3,7 +3,6 @@ from datetime import date
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.core.services.notification_dispatcher import enviar_notificacion
 from apps.instituciones.models import Sede
 from apps.tramites.models import (
     BloqueHorario,
@@ -13,6 +12,7 @@ from apps.tramites.models import (
     SolicitudTramite,
 )
 from apps.tramites.services.maquina_estados import transicionar_estado_solicitud
+from apps.tramites.services.notificaciones_tramite import notificar_listo_para_acudir_sede
 from apps.users.models import Perfil
 
 
@@ -122,22 +122,13 @@ def agendar_cita_taquilla(
             observacion=nota_completa,
         )
 
-    if solicitud.solicitante_perfil.user.email:
-        try:
-            enviar_notificacion(
-                plantilla="cita_asignada",
-                destinatario=solicitud.solicitante_perfil.user.email,
-                titulo=f"Cita presencial asignada · {solicitud.codigo_expediente}",
-                cuerpo=(
-                    f"{sede.institucion.siglas} te asignó cita presencial en {sede.nombre} "
-                    f"el {fecha_cita} en el horario {bloque_obj.etiqueta}."
-                    + (f" Instrucciones: {nota_extra}" if nota_extra else "")
-                ),
-                codigo_destacado=solicitud.codigo_expediente,
-                expediente_codigo=solicitud.codigo_expediente,
-                institucion_origen_id=sede.institucion_id,
-            )
-        except Exception:
-            pass
+    notificar_listo_para_acudir_sede(
+        solicitud,
+        sede=sede,
+        fecha=fecha_cita,
+        bloque_horario=bloque_obj.etiqueta,
+        instrucciones=nota_extra,
+        es_reprogramacion=bool(cita_existente),
+    )
 
     return cita

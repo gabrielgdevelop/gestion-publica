@@ -145,22 +145,69 @@ def cambiar_estado_expediente_backoffice(
         )
 
     cod_final = solicitud.estado_actual.codigo
-    if cod_final in ("APROBADO", "APROBADA", "FINALIZADA", "FINALIZADO", "RECHAZADA", "RECHAZADO", "OBSERVADA"):
+    email_ciu = getattr(solicitud.solicitante_perfil.user, "email", "")
+    if email_ciu and cod_final in (
+        "APROBADO",
+        "APROBADA",
+        "FINALIZADA",
+        "FINALIZADO",
+        "RECHAZADA",
+        "RECHAZADO",
+        "OBSERVADA",
+    ):
+        from apps.tramites.services.notificaciones_tramite import (
+            formatear_dia_y_fecha_es,
+            formatear_lugar_sede,
+        )
+
+        cita = getattr(solicitud, "cita_taquilla", None)
+        sede_ref = cita.sede if cita else solicitud.sede_asignada
+        es_aprobado = cod_final in ("APROBADO", "APROBADA")
+        plantilla = "expediente_aprobado" if es_aprobado else "listo_para_retiro"
+        titulo_correo = (
+            f"Tu trámite está aprobado y listo ({solicitud.tipo_tramite.institucion.siglas})"
+            if es_aprobado
+            else f"Actualización de tu trámite: {solicitud.estado_actual.nombre}"
+        )
+        lineas = [
+            f"Hola {solicitud.solicitante_perfil.nombre_mostrar},",
+            "",
+            f"Tu expediente «{solicitud.tipo_tramite.titulo}» ({solicitud.tipo_tramite.institucion.siglas}) cambió al estado: {solicitud.estado_actual.nombre}.",
+        ]
+        if cita and es_aprobado:
+            dia_sem, fecha_leg = formatear_dia_y_fecha_es(cita.fecha)
+            lineas.extend(
+                [
+                    "",
+                    "Datos de atención / retiro en sede:",
+                    f"• Día: {dia_sem}",
+                    f"• Fecha: {fecha_leg}",
+                    f"• Hora: {cita.bloque_horario.etiqueta}",
+                    f"• Lugar: {formatear_lugar_sede(cita.sede)}",
+                ]
+            )
+        elif sede_ref and es_aprobado:
+            lineas.extend(["", f"• Lugar de referencia: {formatear_lugar_sede(sede_ref)}"])
+
+        if observacion.strip():
+            lineas.extend(["", f"Instrucciones de {solicitud.tipo_tramite.institucion.siglas}: {observacion.strip()}"])
+
+        lineas.extend(
+            [
+                "",
+                "Ingresa a Mi Panel en TrámitesVE para consultar tu expediente y descargar tu comprobante oficial con QR.",
+            ]
+        )
+
         try:
             enviar_notificacion(
-                destinatario_email=solicitud.solicitante_perfil.user.email,
-                asunto=f"[TrámitesVE] Actualización de tu expediente {solicitud.codigo_expediente}: {solicitud.estado_actual.nombre}",
-                cuerpo=(
-                    f"Hola {solicitud.solicitante_perfil.nombre_mostrar},\n\n"
-                    f"Tu expediente {solicitud.codigo_expediente} ({solicitud.tipo_tramite.titulo} - "
-                    f"{solicitud.tipo_tramite.institucion.siglas}) ha cambiado al estado: "
-                    f"{solicitud.estado_actual.nombre}.\n\n"
-                    f"Instrucciones / Nota de la institución:\n"
-                    f"{observacion.strip() or 'Ingresa a Mi Panel en TrámitesVE para consultar y descargar tu comprobante oficial.'}\n\n"
-                    f"Puedes revisar tu expediente y descargar tu comprobante PDF con QR desde Mi Panel en TrámitesVE."
-                ),
-                perfil_destinatario=solicitud.solicitante_perfil,
-                institucion=solicitud.tipo_tramite.institucion,
+                plantilla=plantilla,
+                destinatario=email_ciu,
+                titulo=titulo_correo,
+                cuerpo="\n".join(lineas),
+                codigo_destacado=solicitud.codigo_expediente,
+                expediente_codigo=solicitud.codigo_expediente,
+                institucion_origen_id=solicitud.tipo_tramite.institucion_id,
             )
         except Exception:
             pass

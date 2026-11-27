@@ -15,9 +15,14 @@ PLANTILLAS_ASUNTO = {
     "otp_cambio_correo": "Confirma tu nuevo correo · TrámitesVE",
     "otp_autogestion_ejecutiva": "Código OTP de Autogestión Ejecutiva · TrámitesVE",
     "expediente_creado": "Expediente registrado {codigo} · TrámitesVE",
-    "pago_conciliado": "Pago Móvil conciliado {codigo} · TrámitesVE",
+    "tramite_en_proceso": "Tu trámite está siendo procesado · {codigo} · TrámitesVE",
+    "cita_asignada": "Tu trámite está listo para acudir a sede · {codigo} · TrámitesVE",
+    "listo_para_retiro": "Actualización de tu trámite · {codigo} · TrámitesVE",
+    "pago_reportado": "Recibimos tu reporte de Pago Móvil · {codigo} · TrámitesVE",
+    "pago_conciliado": "Pago Móvil verificado · {codigo} · TrámitesVE",
+    "pago_rechazado": "Tu reporte de Pago Móvil requiere corrección · {codigo} · TrámitesVE",
     "documento_rechazado": "Subsanación requerida en {codigo} · TrámitesVE",
-    "expediente_aprobado": "Expediente aprobado con QR {codigo} · TrámitesVE",
+    "expediente_aprobado": "Tu trámite está listo · {codigo} · TrámitesVE",
     "alerta_reintentos_pago": "[ALERTA AUDITORÍA] Bloqueo por reintentos de pago · {codigo}",
     "alerta_autogestion_presidencial": "[ALERTA EJECUTIVA] Autogestión presidencial auditada · {codigo}",
     "vencimiento_documento_boveda": "Aviso de vencimiento de documento en tu Bóveda · TrámitesVE",
@@ -29,9 +34,10 @@ def _render_html(titulo: str, cuerpo: str, codigo_destacado: str = "") -> str:
     if codigo_destacado:
         bloque_codigo = (
             f'<div style="margin:20px 0;padding:16px;background:#F0F4F8;border-left:4px solid #0F294A;'
-            f'border-radius:6px;text-align:center;font-family:monospace;font-size:26px;'
-            f'font-weight:700;letter-spacing:4px;color:#0F294A;">{escape(codigo_destacado)}</div>'
+            f'border-radius:6px;text-align:center;font-family:monospace;font-size:24px;'
+            f'font-weight:700;letter-spacing:3px;color:#0F294A;">{escape(codigo_destacado)}</div>'
         )
+    cuerpo_html = escape(cuerpo).replace("\n", "<br>")
     return (
         "<!doctype html><html><body style='margin:0;padding:24px;background:#F4F6F9;font-family:Inter,Arial,sans-serif;'>"
         "<div style='max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:10px;overflow:hidden;border:1px solid #D8E0EA;'>"
@@ -41,7 +47,7 @@ def _render_html(titulo: str, cuerpo: str, codigo_destacado: str = "") -> str:
         "</div>"
         f"<div style='padding:24px;color:#1E293B;line-height:1.6;'>"
         f"<h2 style='margin:0 0 12px 0;font-size:18px;color:#0F294A;'>{escape(titulo)}</h2>"
-        f"<p style='margin:0 0 12px 0;font-size:14px;'>{escape(cuerpo)}</p>"
+        f"<p style='margin:0 0 12px 0;font-size:14px;'>{cuerpo_html}</p>"
         f"{bloque_codigo}"
         "<p style='margin:20px 0 0 0;font-size:12px;color:#64748B;border-top:1px solid #E2E8F0;padding-top:12px;'>"
         "Este es un mensaje oficial automático de TrámitesVE. No respondas a este correo."
