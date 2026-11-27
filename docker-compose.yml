@@ -111,7 +111,7 @@ services:
       GOV_INTEROP_BASE_URL: http://gov-interop-ms:8090
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,nginx-lb,api-node-1,api-node-2,backend}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080}
-      DB_NAME: ${DB_NAME:-db_tramitesve}
+      DB_NAME: ${DOCKER_DB_NAME:-db_tramitesve}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-hackathon}
       DB_HOST: ${DOCKER_DB_HOST:-pg-db}
@@ -147,7 +147,7 @@ services:
       GOV_INTEROP_BASE_URL: http://gov-interop-ms:8090
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,nginx-lb,api-node-1,api-node-2,backend}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080}
-      DB_NAME: ${DB_NAME:-db_tramitesve}
+      DB_NAME: ${DOCKER_DB_NAME:-db_tramitesve}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-hackathon}
       DB_HOST: ${DOCKER_DB_HOST:-pg-db}
