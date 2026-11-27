@@ -97,7 +97,7 @@ def post_backoffice_cambiar_estado(request: Request, solicitud_id: str) -> Respo
     data = serializer.validated_data
 
     estado_objetivo = data["estado_codigo"].strip().upper()
-    if estado_objetivo in ("APROBADA", "RECHAZADA", "FINALIZADA"):
+    if estado_objetivo in ("APROBADO", "APROBADA", "RECHAZADA", "RECHAZADO", "FINALIZADA", "FINALIZADO"):
         perm = PuedeEmitirResolucion()
         if not perm.has_permission(request, None):
             return Response({"detail": perm.message}, status=status.HTTP_403_FORBIDDEN)

@@ -267,6 +267,26 @@ export function MiPanelView() {
                           {subseccionTramite === "resumen" && (
                             <>
                               <ExpedienteProgresoEstados solicitud={s.activa} />
+                              {s.activa.instruccion_institucional && (
+                                <div
+                                  className={`rounded-2xl border p-4 text-xs leading-relaxed ${
+                                    ["APROBADO", "APROBADA", "FINALIZADA", "FINALIZADO"].includes(
+                                      s.activa.estado_actual.codigo
+                                    )
+                                      ? "border-emerald-200 bg-emerald-50/80 text-emerald-950"
+                                      : ["OBSERVADA", "RECHAZADA", "RECHAZADO"].includes(
+                                            s.activa.estado_actual.codigo
+                                          )
+                                        ? "border-rose-200 bg-rose-50/80 text-rose-950"
+                                        : "border-blue-200 bg-blue-50/70 text-[#0F294A]"
+                                  }`}
+                                >
+                                  <p className="font-bold">
+                                    Instrucciones de {s.activa.institucion}:
+                                  </p>
+                                  <p className="mt-1">{s.activa.instruccion_institucional}</p>
+                                </div>
+                              )}
                               <div className="grid items-stretch gap-4 lg:grid-cols-2">
                                 <QrExpedienteCard
                                   codigoExpediente={s.activa.codigo_expediente}

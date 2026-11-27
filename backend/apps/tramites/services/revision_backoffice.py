@@ -2,6 +2,7 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.core.services.notification_dispatcher import enviar_notificacion
 from apps.instituciones.models import Institucion
 from apps.tramites.models import (
     CitaTaquilla,
@@ -130,5 +131,26 @@ def cambiar_estado_expediente_backoffice(
             observacion=observacion.strip() or "Expediente recibido y validado mediante QR en taquilla.",
             evidencia={"qr_token_hash": solicitud.qr_token_hash[:24]},
         )
+
+    cod_final = solicitud.estado_actual.codigo
+    if cod_final in ("APROBADO", "APROBADA", "FINALIZADA", "FINALIZADO", "RECHAZADA", "RECHAZADO", "OBSERVADA"):
+        try:
+            enviar_notificacion(
+                destinatario_email=solicitud.solicitante_perfil.user.email,
+                asunto=f"[TrámitesVE] Actualización de tu expediente {solicitud.codigo_expediente}: {solicitud.estado_actual.nombre}",
+                cuerpo=(
+                    f"Hola {solicitud.solicitante_perfil.nombre_mostrar},\n\n"
+                    f"Tu expediente {solicitud.codigo_expediente} ({solicitud.tipo_tramite.titulo} - "
+                    f"{solicitud.tipo_tramite.institucion.siglas}) ha cambiado al estado: "
+                    f"{solicitud.estado_actual.nombre}.\n\n"
+                    f"Instrucciones / Nota de la institución:\n"
+                    f"{observacion.strip() or 'Ingresa a Mi Panel en TrámitesVE para consultar y descargar tu comprobante oficial.'}\n\n"
+                    f"Puedes revisar tu expediente y descargar tu comprobante PDF con QR desde Mi Panel en TrámitesVE."
+                ),
+                perfil_destinatario=solicitud.solicitante_perfil,
+                institucion=solicitud.tipo_tramite.institucion,
+            )
+        except Exception:
+            pass
 
     return solicitud

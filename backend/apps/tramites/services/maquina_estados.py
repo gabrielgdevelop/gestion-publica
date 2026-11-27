@@ -29,11 +29,28 @@ TRANSICIONES_VALIDAS: dict[str, set[str]] = {
 }
 
 
+ALIAS_ESTADOS: dict[str, tuple[str, ...]] = {
+    "APROBADA": ("APROBADO", "APROBADA"),
+    "APROBADO": ("APROBADO", "APROBADA"),
+    "FINALIZADA": ("FINALIZADA", "FINALIZADO"),
+    "FINALIZADO": ("FINALIZADA", "FINALIZADO"),
+    "RECHAZADA": ("RECHAZADA", "RECHAZADO"),
+    "RECHAZADO": ("RECHAZADA", "RECHAZADO"),
+    "PREVALIDADA_QR": ("PREVALIDADA_QR", "PREVALIDADO_QR"),
+    "PREVALIDADO_QR": ("PREVALIDADA_QR", "PREVALIDADO_QR"),
+    "EN_REVISION": ("EN_REVISION", "EN_REVISION_DOCS"),
+    "EN_REVISION_DOCS": ("EN_REVISION_DOCS", "EN_REVISION"),
+}
+
+
 def obtener_estado_solicitud(codigo: str) -> EstadoSolicitud:
-    try:
-        return EstadoSolicitud.objects.get(codigo=codigo)
-    except EstadoSolicitud.DoesNotExist:
-        raise ValidationError({"detail": f"Estado de solicitud '{codigo}' no configurado en el catálogo."})
+    cod_norm = (codigo or "").strip().upper()
+    candidatos = ALIAS_ESTADOS.get(cod_norm, (cod_norm,))
+    for cand in candidatos:
+        est = EstadoSolicitud.objects.filter(codigo=cand).first()
+        if est:
+            return est
+    raise ValidationError({"detail": f"Estado de solicitud '{codigo}' no configurado en el catálogo."})
 
 
 @transaction.atomic

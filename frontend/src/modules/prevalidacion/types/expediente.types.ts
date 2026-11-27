@@ -80,6 +80,7 @@ export interface SolicitudTramite {
   qr_token_hash: string;
   tramite_titulo: string;
   tramite_slug: string;
+  tramite_canal?: string;
   institucion: string;
   tipo_entidad: string;
   version_tramite: string;
@@ -97,6 +98,7 @@ export interface SolicitudTramite {
   historial_estados: HistorialEstado[];
   verificaciones?: VerificacionRegistro[];
   cita_taquilla: CitaTaquilla | null;
+  instruccion_institucional?: string | null;
   creado_en: string;
   actualizado_en: string;
 }

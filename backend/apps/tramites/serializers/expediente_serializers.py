@@ -123,6 +123,7 @@ class VerificacionRegistroSerializer(serializers.ModelSerializer):
 class SolicitudTramiteSerializer(serializers.ModelSerializer):
     tramite_titulo = serializers.CharField(source="tipo_tramite.titulo", read_only=True)
     tramite_slug = serializers.CharField(source="tipo_tramite.slug", read_only=True)
+    tramite_canal = serializers.CharField(source="tipo_tramite.canal", read_only=True)
     institucion = serializers.CharField(source="tipo_tramite.institucion.siglas", read_only=True)
     tipo_entidad = serializers.CharField(source="tipo_tramite.institucion.tipo_entidad.codigo", read_only=True)
     solicitante = serializers.SerializerMethodField()
@@ -132,6 +133,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
     historial_estados = HistorialEstadoSerializer(many=True, read_only=True)
     verificaciones = VerificacionRegistroSerializer(many=True, read_only=True)
     cita_taquilla = serializers.SerializerMethodField()
+    instruccion_institucional = serializers.SerializerMethodField()
 
     class Meta:
         model = SolicitudTramite
@@ -141,6 +143,7 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             "qr_token_hash",
             "tramite_titulo",
             "tramite_slug",
+            "tramite_canal",
             "institucion",
             "tipo_entidad",
             "version_tramite",
@@ -152,9 +155,19 @@ class SolicitudTramiteSerializer(serializers.ModelSerializer):
             "historial_estados",
             "verificaciones",
             "cita_taquilla",
+            "instruccion_institucional",
             "creado_en",
             "actualizado_en",
         ]
+
+    def get_instruccion_institucional(self, obj: SolicitudTramite) -> str | None:
+        ultimo = (
+            obj.historial_estados.filter(institucion__isnull=False)
+            .exclude(observacion="")
+            .order_by("-creado_en")
+            .first()
+        )
+        return ultimo.observacion if ultimo else None
 
     def get_solicitante(self, obj: SolicitudTramite) -> dict:
         p = obj.solicitante_perfil
