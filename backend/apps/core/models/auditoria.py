@@ -3,16 +3,60 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.utils import timezone
+from .base import TimeStampedModel
 
 
 class ImmutableQuerySet(models.QuerySet):
-    """QuerySet append-only: prohíbe mutación o borrado masivo de bitácoras."""
+    """QuerySet append-only: prohíbe mutación o borrado masivo de bitácoras e historiales."""
 
     def update(self, **kwargs):
-        raise PermissionDenied("Los registros de auditoría son inmutables (append-only).")
+        raise PermissionDenied("Los registros históricos/auditoría son inmutables (append-only).")
 
     def delete(self):
-        raise PermissionDenied("Los registros de auditoría no pueden eliminarse (append-only).")
+        raise PermissionDenied("Los registros históricos/auditoría no pueden eliminarse (append-only).")
+
+
+class Moneda(TimeStampedModel):
+    """Catálogo fijo de monedas legales para aranceles y tasa oficial BCV."""
+
+    codigo = models.CharField(max_length=10, unique=True)
+    nombre = models.CharField(max_length=60)
+    simbolo = models.CharField(max_length=8, default="$")
+
+    class Meta:
+        db_table = '"catalogo"."monedas"'
+        ordering = ["codigo"]
+
+    def __str__(self) -> str:
+        return f"{self.codigo} ({self.simbolo})"
+
+
+class EstadoOutbox(TimeStampedModel):
+    """Catálogo fijo de estados para el patrón Transactional Outbox."""
+
+    codigo = models.CharField(max_length=20, unique=True)
+    nombre = models.CharField(max_length=80)
+
+    class Meta:
+        db_table = '"seguridad"."estados_outbox"'
+        ordering = ["codigo"]
+
+    def __str__(self) -> str:
+        return f"{self.codigo} · {self.nombre}"
+
+
+class EstadoCorreo(TimeStampedModel):
+    """Catálogo fijo de resultados de entrega de correo SMTP."""
+
+    codigo = models.CharField(max_length=20, unique=True)
+    nombre = models.CharField(max_length=80)
+
+    class Meta:
+        db_table = '"seguridad"."estados_correo"'
+        ordering = ["codigo"]
+
+    def __str__(self) -> str:
+        return f"{self.codigo} · {self.nombre}"
 
 
 class AuditLog(models.Model):
@@ -57,7 +101,11 @@ class ConfiguracionTasaBCV(models.Model):
     """Tasa oficial de cambio BCV para conversión dinámica de aranceles."""
 
     id = models.BigAutoField(primary_key=True)
-    moneda_base = models.CharField(max_length=10, default="USD")
+    moneda_base = models.ForeignKey(
+        Moneda,
+        on_delete=models.PROTECT,
+        related_name="tasas_bcv",
+    )
     tasa_bs = models.DecimalField(max_digits=14, decimal_places=4)
     vigente_desde = models.DateTimeField(default=timezone.now)
     activa = models.BooleanField(default=True, db_index=True)
@@ -69,17 +117,19 @@ class ConfiguracionTasaBCV(models.Model):
         ordering = ["-vigente_desde"]
 
     def __str__(self) -> str:
-        return f"BCV {self.moneda_base} = Bs. {self.tasa_bs} ({'ACTIVA' if self.activa else 'HISTÓRICA'})"
+        return f"BCV {self.moneda_base.codigo} = Bs. {self.tasa_bs} ({'ACTIVA' if self.activa else 'HISTÓRICA'})"
 
 
 class EventoOutbox(models.Model):
     """Patrón Transactional Outbox para propagación asíncrona e idempotente a entes federados."""
 
-    class EstadoOutbox(models.TextChoices):
-        PENDIENTE = "PENDIENTE", "Pendiente de despacho"
-        EN_PROCESO = "EN_PROCESO", "En proceso"
-        ENVIADO = "ENVIADO", "Enviado y confirmado"
-        FALLIDO = "FALLIDO", "Fallido (requiere reintento)"
+    class EstadoOutboxCodigo:
+        PENDIENTE = "PENDIENTE"
+        EN_PROCESO = "EN_PROCESO"
+        ENVIADO = "ENVIADO"
+        FALLIDO = "FALLIDO"
+
+    EstadoOutbox = EstadoOutboxCodigo
 
     id = models.BigAutoField(primary_key=True)
     idempotency_key = models.CharField(max_length=120, unique=True, db_index=True)
@@ -89,11 +139,10 @@ class EventoOutbox(models.Model):
     entidad_id = models.CharField(max_length=64)
     institucion_id_ref = models.BigIntegerField(null=True, blank=True, db_index=True)
     payload = models.JSONField(default=dict)
-    estado = models.CharField(
-        max_length=20,
-        choices=EstadoOutbox.choices,
-        default=EstadoOutbox.PENDIENTE,
-        db_index=True,
+    estado = models.ForeignKey(
+        "core.EstadoOutbox",
+        on_delete=models.PROTECT,
+        related_name="eventos_outbox",
     )
     intentos = models.PositiveSmallIntegerField(default=0)
     ultimo_error = models.TextField(blank=True, default="")
@@ -120,10 +169,24 @@ class LogCorreo(models.Model):
     asunto = models.CharField(max_length=200)
     institucion_id_ref = models.BigIntegerField(null=True, blank=True, db_index=True)
     expediente_codigo = models.CharField(max_length=64, blank=True, default="")
-    estado_envio = models.CharField(max_length=20, default="ENVIADO")
+    estado_envio = models.ForeignKey(
+        EstadoCorreo,
+        on_delete=models.PROTECT,
+        related_name="logs_correo",
+    )
     error_detalle = models.TextField(blank=True, default="")
     creado_en = models.DateTimeField(auto_now_add=True)
+
+    objects = ImmutableQuerySet.as_manager()
 
     class Meta:
         db_table = '"seguridad"."core_log_correos"'
         ordering = ["-creado_en"]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionDenied("LogCorreo es inmutable (append-only).")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied("LogCorreo no puede eliminarse (append-only).")

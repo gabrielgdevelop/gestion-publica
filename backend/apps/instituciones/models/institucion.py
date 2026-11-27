@@ -13,9 +13,7 @@ class Institucion(TimeStampedModel):
     nombre = models.CharField(max_length=180)
     descripcion = models.TextField(blank=True, default="")
     icono_lucide = models.CharField(max_length=40, blank=True, default="building-2")
-    color_acento = models.CharField(max_length=20, blank=True, default="#0F294A")
     soporta_interoperabilidad = models.BooleanField(default=False)
-    endpoint_interop = models.CharField(max_length=120, blank=True, default="")
     activo = models.BooleanField(default=True)
     creado_por_master = models.BooleanField(default=False)
 

@@ -3,11 +3,16 @@
 from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
-from apps.core.models import EventoOutbox
+from apps.core.models import EstadoOutbox, EventoOutbox
 from apps.interoperabilidad.services.gov_client import (
     InteropUnavailableError,
     registrar_recepcion_ente,
 )
+
+
+def _estado_outbox(codigo: str) -> EstadoOutbox:
+    obj, _ = EstadoOutbox.objects.get_or_create(codigo=codigo, defaults={"nombre": codigo})
+    return obj
 
 
 def encolar_evento_outbox(
@@ -29,7 +34,7 @@ def encolar_evento_outbox(
             "entidad_id": str(entidad_id),
             "institucion_id_ref": institucion_id,
             "payload": payload,
-            "estado": EventoOutbox.EstadoOutbox.PENDIENTE,
+            "estado": _estado_outbox(EventoOutbox.EstadoOutbox.PENDIENTE),
         },
     )
     return evento
@@ -44,7 +49,7 @@ def _despachar_evento_unico(evento: EventoOutbox) -> EventoOutbox:
             payload=evento.payload,
             idempotency_key=evento.idempotency_key,
         )
-        evento.estado = EventoOutbox.EstadoOutbox.ENVIADO
+        evento.estado = _estado_outbox(EventoOutbox.EstadoOutbox.ENVIADO)
         evento.respuesta_ente = resp
         evento.ultimo_error = ""
         evento.enviado_en = timezone.now()
@@ -59,7 +64,7 @@ def _despachar_evento_unico(evento: EventoOutbox) -> EventoOutbox:
             ]
         )
     except InteropUnavailableError as exc:
-        evento.estado = EventoOutbox.EstadoOutbox.FALLIDO
+        evento.estado = _estado_outbox(EventoOutbox.EstadoOutbox.FALLIDO)
         evento.ultimo_error = str(exc)
         evento.proximo_reintento_en = timezone.now() + timedelta(seconds=30 * evento.intentos)
         evento.save(
@@ -80,7 +85,13 @@ def procesar_outbox(limit: int = 20) -> list[EventoOutbox]:
     with transaction.atomic():
         qs = (
             EventoOutbox.objects.select_for_update(skip_locked=True)
-            .filter(estado__in=[EventoOutbox.EstadoOutbox.PENDIENTE, EventoOutbox.EstadoOutbox.FALLIDO])
+            .select_related("estado")
+            .filter(
+                estado__codigo__in=[
+                    EventoOutbox.EstadoOutbox.PENDIENTE,
+                    EventoOutbox.EstadoOutbox.FALLIDO,
+                ]
+            )
             .order_by("creado_en")[:limit]
         )
         for ev in qs:
@@ -90,5 +101,5 @@ def procesar_outbox(limit: int = 20) -> list[EventoOutbox]:
 
 def reintentar_evento_outbox(evento_id: int) -> EventoOutbox:
     with transaction.atomic():
-        ev = EventoOutbox.objects.select_for_update().get(pk=evento_id)
+        ev = EventoOutbox.objects.select_for_update().select_related("estado").get(pk=evento_id)
         return _despachar_evento_unico(ev)

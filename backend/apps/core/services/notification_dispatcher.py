@@ -1,15 +1,11 @@
-"""NotificationDispatcher blindado con aislamiento multi-institucional (0 fugas entre entes).
-
-Cualquier notificación dirigida a un funcionario institucional verifica de forma estricta
-que `asignacion.institucion_id == institucion_origen_id` (salvo rol MINISTRO_MASTER).
-"""
+"""NotificationDispatcher blindado con aislamiento multi-institucional (0 fugas entre entes)."""
 
 import logging
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.core.mail import EmailMultiAlternatives
 from django.utils.html import escape
-from apps.core.models import LogCorreo
+from apps.core.models import EstadoCorreo, LogCorreo
 from apps.users.models import AsignacionFuncionario
 
 logger = logging.getLogger(__name__)
@@ -78,7 +74,7 @@ def enviar_notificacion(
     html_body = _render_html(titulo, cuerpo, codigo_destacado)
     text_body = f"{titulo}\n\n{cuerpo}\n{codigo_destacado}".strip()
 
-    estado_envio = "ENVIADO"
+    estado_codigo = "ENVIADO"
     error_detalle = ""
     try:
         msg = EmailMultiAlternatives(
@@ -90,17 +86,20 @@ def enviar_notificacion(
         msg.attach_alternative(html_body, "text/html")
         msg.send(fail_silently=False)
     except Exception as exc:
-        estado_envio = "ERROR"
+        estado_codigo = "ERROR"
         error_detalle = str(exc)
         logger.warning("Fallo enviando correo %s a %s: %s", plantilla, destinatario, exc)
 
+    estado_obj, _ = EstadoCorreo.objects.get_or_create(
+        codigo=estado_codigo, defaults={"nombre": estado_codigo}
+    )
     return LogCorreo.objects.create(
         plantilla=plantilla,
         destinatario=destinatario,
         asunto=asunto,
         institucion_id_ref=institucion_origen_id,
         expediente_codigo=expediente_codigo,
-        estado_envio=estado_envio,
+        estado_envio=estado_obj,
         error_detalle=error_detalle,
     )
 
@@ -117,10 +116,14 @@ def notificar_rol_institucional(
 ) -> list[LogCorreo]:
     """Despacha notificación EXCLUSIVAMENTE a funcionarios del rol indicado en `institucion_id`."""
     logs: list[LogCorreo] = []
-    asignaciones = AsignacionFuncionario.objects.select_related("perfil__user", "rol", "institucion").filter(
-        institucion_id=institucion_id,
-        rol__codigo=rol_codigo,
-        activo=True,
+    asignaciones = (
+        AsignacionFuncionario.objects.select_related("perfil__user", "rol", "institucion")
+        .prefetch_related("rol__permisos")
+        .filter(
+            institucion_id=institucion_id,
+            rol__codigo=rol_codigo,
+            activo=True,
+        )
     )
     for asig in asignaciones:
         email = asig.perfil.user.email
@@ -139,9 +142,11 @@ def notificar_rol_institucional(
         )
 
     if incluir_ministro_master:
-        masters = AsignacionFuncionario.objects.select_related("perfil__user", "rol").filter(
-            rol__es_ministro_master=True,
-            activo=True,
+        masters = (
+            AsignacionFuncionario.objects.select_related("perfil__user", "rol")
+            .prefetch_related("rol__permisos")
+            .filter(rol__permisos__codigo="MINISTRO_MASTER", activo=True)
+            .distinct()
         )
         for master in masters:
             email = master.perfil.user.email
