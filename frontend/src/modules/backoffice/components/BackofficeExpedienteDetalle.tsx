@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
+  Calendar,
   CalendarCheck2,
   CheckCircle2,
   ClipboardCheck,
@@ -14,8 +15,11 @@ import {
   Loader2,
   Send,
 } from "lucide-react";
+import { CustomSelect } from "@/core/ui/CustomSelect";
 import { DocumentoVisorModal } from "@/core/ui/DocumentoVisorModal";
 import { EstadoBadge } from "@/core/ui/EstadoBadge";
+import type { SedeInstitucion } from "@/modules/motor-reglas/types/reglas.types";
+import { BLOQUES_HORARIOS } from "@/modules/prevalidacion/components/ExpedienteCitaCard";
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
 import { BackofficeRevisionDocumentos } from "./BackofficeRevisionDocumentos";
 import { PresidentialOtpModal } from "./PresidentialOtpModal";
@@ -35,6 +39,13 @@ interface BackofficeExpedienteDetalleProps {
   onCambiarEstado: (estadoCodigo: string) => void;
   onRevisarDoc: (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => void;
   onVerificarPago?: (codigoOrden: string, aprobar: boolean, observacion?: string) => void;
+  sedesCita?: SedeInstitucion[];
+  onAgendarCita?: (payload: {
+    sede_id: string;
+    fecha: string;
+    bloque_horario: string;
+    observacion?: string;
+  }) => void;
   onAutogestionCompletada?: (mensaje: string) => void;
   onVolverBandeja: () => void;
   onError: (mensaje: string) => void;
@@ -85,6 +96,8 @@ export function BackofficeExpedienteDetalle({
   onCambiarEstado,
   onRevisarDoc,
   onVerificarPago,
+  sedesCita = [],
+  onAgendarCita,
   onAutogestionCompletada,
   onVolverBandeja,
   onError,
@@ -93,6 +106,25 @@ export function BackofficeExpedienteDetalle({
   const [vistaInterna, setVistaInterna] = useState<"atender" | "historial">("atender");
   const [verCapturaPago, setVerCapturaPago] = useState(false);
   const [notaPago, setNotaPago] = useState("");
+  const [sedeCitaId, setSedeCitaId] = useState("");
+  const [fechaCita, setFechaCita] = useState("");
+  const [bloqueCita, setBloqueCita] = useState(BLOQUES_HORARIOS[1]);
+  const [notaCita, setNotaCita] = useState("");
+  const [editandoReprogramar, setEditandoReprogramar] = useState(false);
+
+  useEffect(() => {
+    if (sedesCita.length > 0 && !sedeCitaId) {
+      setSedeCitaId(String(solicitud.cita_taquilla?.sede.id || sedesCita[0].id));
+    }
+  }, [sedesCita, sedeCitaId, solicitud.cita_taquilla?.sede.id]);
+
+  useEffect(() => {
+    if (solicitud.cita_taquilla) {
+      setFechaCita(solicitud.cita_taquilla.fecha);
+      setBloqueCita(solicitud.cita_taquilla.bloque_horario);
+      setEditandoReprogramar(false);
+    }
+  }, [solicitud.cita_taquilla]);
 
   const codEstado = solicitud.estado_actual.codigo;
   const pasoActual = obtenerPasoActual(codEstado);
@@ -136,8 +168,8 @@ export function BackofficeExpedienteDetalle({
       return [
         {
           codigo: "EN_TAQUILLA",
-          etiqueta: "Confirmar recepción en taquilla",
-          tono: "bg-indigo-600 text-white hover:bg-indigo-700",
+          etiqueta: "Confirmar recepción directa en taquilla (sin cita)",
+          tono: "border border-indigo-300 bg-white text-indigo-700 hover:bg-indigo-50",
         },
         {
           codigo: "APROBADO",
@@ -493,14 +525,108 @@ export function BackofficeExpedienteDetalle({
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{guiaPasoTexto}</p>
 
               {solicitud.cita_taquilla && (
-                <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs text-[#0F294A]">
-                  <p className="font-bold">Cita presencial agendada</p>
-                  <p className="mt-0.5 text-[11px] text-slate-600">
-                    {solicitud.cita_taquilla.sede.nombre} · {solicitud.cita_taquilla.fecha} (
+                <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-3 text-xs text-[#0F294A]">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-bold">Cita presencial asignada al ciudadano</p>
+                    {codEstado === "CITA_AGENDADA" && sedesCita.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setEditandoReprogramar((v) => !v)}
+                        className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                      >
+                        {editandoReprogramar ? "Cancelar" : "Reprogramar"}
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-600">
+                    {solicitud.cita_taquilla.sede.nombre} · <strong>{solicitud.cita_taquilla.fecha}</strong> (
                     {solicitud.cita_taquilla.bloque_horario})
                   </p>
                 </div>
               )}
+
+              {/* Asignación de cita presencial por el funcionario (flujo core en Paso 2) */}
+              {!es100Digital &&
+                onAgendarCita &&
+                sedesCita.length > 0 &&
+                (codEstado === "PREVALIDADA_QR" ||
+                  codEstado === "PREVALIDADO_QR" ||
+                  (codEstado === "CITA_AGENDADA" && editandoReprogramar)) && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!sedeCitaId || !fechaCita) return;
+                      onAgendarCita({
+                        sede_id: sedeCitaId,
+                        fecha: fechaCita,
+                        bloque_horario: bloqueCita,
+                        observacion: notaCita.trim(),
+                      });
+                      setNotaCita("");
+                    }}
+                    className="mt-4 space-y-2.5 rounded-xl border border-blue-200 bg-blue-50/40 p-3.5"
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
+                      <Calendar className="h-3.5 w-3.5 text-[#2563EB]" />
+                      {solicitud.cita_taquilla
+                        ? "Reprogramar cita presencial"
+                        : "Asignar cita presencial al ciudadano"}
+                    </div>
+
+                    <CustomSelect
+                      searchable
+                      ariaLabel="Sede institucional"
+                      value={String(sedeCitaId)}
+                      onChange={setSedeCitaId}
+                      placeholder="Selecciona sede"
+                      options={sedesCita.map((s) => ({
+                        value: String(s.id),
+                        label: s.nombre,
+                        sublabel: `${s.direccion.municipio}, ${s.direccion.estado}`,
+                      }))}
+                    />
+
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <input
+                        type="date"
+                        required
+                        min={new Date().toISOString().split("T")[0]}
+                        max="2027-12-31"
+                        value={fechaCita}
+                        onChange={(e) => setFechaCita(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                      />
+                      <CustomSelect
+                        ariaLabel="Bloque horario"
+                        value={bloqueCita}
+                        onChange={setBloqueCita}
+                        placeholder="Horario"
+                        options={BLOQUES_HORARIOS.map((b) => ({ value: b, label: b }))}
+                      />
+                    </div>
+
+                    <input
+                      type="text"
+                      value={notaCita}
+                      onChange={(e) => setNotaCita(e.target.value)}
+                      placeholder="Instrucciones para la cita (ej. traer originales)..."
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={procesandoId === "CITA_AGENDADA" || !sedeCitaId || !fechaCita}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      {procesandoId === "CITA_AGENDADA" && (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      )}
+                      {solicitud.cita_taquilla
+                        ? "Guardar nueva fecha y notificar"
+                        : "Asignar cita y notificar al ciudadano"}
+                    </button>
+                  </form>
+                )}
 
               {acciones.length > 0 && (
                 <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">

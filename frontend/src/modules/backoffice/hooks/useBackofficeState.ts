@@ -5,8 +5,14 @@ import { SESION_EVENTO, hidratarSesion, obtenerUsuarioActual } from "@/core/api/
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import { obtenerTramites } from "@/modules/catalogo/services/catalogo.service";
 import type { TramiteResumen } from "@/modules/catalogo/types/catalogo.types";
+import {
+  obtenerDetalleTramite,
+  obtenerSedesInstitucion,
+} from "@/modules/motor-reglas/services/tramiteDetalle.service";
+import type { SedeInstitucion } from "@/modules/motor-reglas/types/reglas.types";
 import type { SolicitudTramite } from "@/modules/prevalidacion/types/expediente.types";
 import {
+  agendarCitaBackoffice,
   cambiarEstadoExpedienteBackoffice,
   listarSolicitudesBackoffice,
   listarTiposEntidad,
@@ -37,6 +43,7 @@ export function useBackofficeState() {
   const [notaEstado, setNotaEstado] = useState("");
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
   const [tramites, setTramites] = useState<TramiteResumen[]>([]);
+  const [sedesCita, setSedesCita] = useState<SedeInstitucion[]>([]);
 
   const esAdminGlobal = Boolean(
     usuario?.asignaciones?.some((a) => a.rol.codigo === "ADMIN_GLOBAL")
@@ -99,6 +106,25 @@ export function useBackofficeState() {
   }, [usuario?.uuid, filtroEstado, filtroTipoEntidad]);
 
   const activa = activaId ? solicitudes.find((s) => s.id === activaId) || null : null;
+
+  useEffect(() => {
+    if (!activa) {
+      setSedesCita([]);
+      return;
+    }
+    const esDigital = (activa.tramite_canal || "").toLowerCase().includes("100% digital");
+    if (
+      esDigital ||
+      !["PREVALIDADA_QR", "PREVALIDADO_QR", "CITA_AGENDADA"].includes(activa.estado_actual.codigo)
+    ) {
+      setSedesCita([]);
+      return;
+    }
+    obtenerDetalleTramite(activa.tramite_slug)
+      .then((det) => obtenerSedesInstitucion(det.institucion.id))
+      .then(setSedesCita)
+      .catch(() => setSedesCita([]));
+  }, [activa?.id, activa?.estado_actual.codigo, activa?.tramite_slug, activa?.tramite_canal]);
 
   const handleRevisarDoc = async (docId: string, estadoCodigo: "APROBADO" | "RECHAZADO") => {
     if (!activa) return;
@@ -169,6 +195,29 @@ export function useBackofficeState() {
     }
   };
 
+  const handleAgendarCitaBackoffice = async (payload: {
+    sede_id: string;
+    fecha: string;
+    bloque_horario: string;
+    observacion?: string;
+  }) => {
+    if (!activa) return;
+    setError(null);
+    setMensajeExito(null);
+    setProcesandoId("CITA_AGENDADA");
+    try {
+      const updated = await agendarCitaBackoffice(activa.id, payload);
+      setSolicitudes((prev) => prev.map((s) => (s.id === activa.id ? updated : s)));
+      setMensajeExito(
+        `Cita asignada y notificada al ciudadano (${payload.fecha} · ${payload.bloque_horario}).`
+      );
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo asignar la cita presencial.");
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
   const recargarTramites = async (msg: string) => {
     setError(null);
     setMensajeExito(msg);
@@ -229,10 +278,12 @@ export function useBackofficeState() {
     esInspector,
     esMaster,
     tramitesEditables,
+    sedesCita,
     cargarBandeja,
     handleRevisarDoc,
     handleCambiarEstado,
     handleVerificarPago,
+    handleAgendarCitaBackoffice,
     recargarTramites,
     recargarExpedienteActivo,
   };

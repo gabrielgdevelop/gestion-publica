@@ -290,7 +290,10 @@ export function MiPanelView() {
                           ...(Number(s.activa.tramite_monto_usd || 0) > 0
                             ? [{ id: "pago", etiqueta: "Pago Móvil", icono: CreditCard }]
                             : []),
-                          { id: "cita", etiqueta: "Cita", icono: Calendar },
+                          ...(!(s.activa.tramite_canal || "").toLowerCase().includes("100% digital") ||
+                          Boolean(s.activa.cita_taquilla)
+                            ? [{ id: "cita", etiqueta: "Cita", icono: Calendar }]
+                            : []),
                           {
                             id: "historial",
                             etiqueta: `Historial (${s.activa.historial_estados.length})`,
@@ -419,33 +422,9 @@ export function MiPanelView() {
                       />
                     ))}
 
-                  {subseccionTramite === "cita" &&
-                    (s.activa.cita_taquilla ||
-                    ["PREVALIDADA_QR", "CITA_AGENDADA"].includes(
-                      s.activa.estado_actual.codigo
-                    ) ? (
-                      <ExpedienteCitaCard
-                        solicitud={s.activa}
-                        sedes={s.sedes}
-                        sedeId={s.sedeId}
-                        fechaCita={s.fechaCita}
-                        bloqueHorario={s.bloqueHorario}
-                        agendando={s.agendando}
-                        onSedeChange={s.setSedeId}
-                        onFechaChange={s.setFechaCita}
-                        onBloqueChange={s.setBloqueHorario}
-                        onSubmit={s.handleAgendarCita}
-                      />
-                    ) : (
-                      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-                        <h3 className="text-sm font-bold text-[#0F294A]">
-                          Tu cita presencial
-                        </h3>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                          Podrás agendarla cuando tus recaudos hayan sido revisados y el trámite esté listo para pasar a taquilla.
-                        </p>
-                      </section>
-                    ))}
+                  {subseccionTramite === "cita" && (
+                    <ExpedienteCitaCard solicitud={s.activa} />
+                  )}
 
                   {subseccionTramite === "historial" && (
                     <ExpedienteHistorialCard solicitud={s.activa} />

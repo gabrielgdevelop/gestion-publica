@@ -140,3 +140,21 @@ export function verificarPagoMovilBackoffice(
     body: JSON.stringify({ aprobar, observacion }),
   });
 }
+
+export function agendarCitaBackoffice(
+  solicitudId: string,
+  payload: {
+    sede_id: string;
+    fecha: string;
+    bloque_horario: string;
+    observacion?: string;
+  }
+): Promise<SolicitudTramite> {
+  return apiAuthFetch<SolicitudTramite>(
+    `/tramites/backoffice/solicitudes/${solicitudId}/cita/`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}

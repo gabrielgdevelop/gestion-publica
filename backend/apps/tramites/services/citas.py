@@ -3,6 +3,7 @@ from datetime import date
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
+from apps.core.services.notification_dispatcher import enviar_notificacion
 from apps.instituciones.models import Sede
 from apps.tramites.models import (
     BloqueHorario,
@@ -42,12 +43,13 @@ def agendar_cita_taquilla(
     fecha_cita: date,
     bloque_horario: str,
     actor_perfil: Perfil,
+    observacion_extra: str = "",
 ) -> CitaTaquilla:
-    if solicitud.estado_actual.codigo not in ("PREVALIDADA_QR", "CITA_AGENDADA"):
+    if solicitud.estado_actual.codigo not in ("PREVALIDADA_QR", "PREVALIDADO_QR", "CITA_AGENDADA"):
         raise ValidationError(
             {
                 "detail": (
-                    "Solo puedes agendar cita cuando tu expediente esté pre-validado (PREVALIDADA_QR)."
+                    "Solo se puede asignar cita cuando el expediente está pre-validado (PREVALIDADA_QR) o con cita por reprogramar."
                 )
             }
         )
@@ -96,16 +98,19 @@ def agendar_cita_taquilla(
         )
         nota = f"Cita agendada en {sede.nombre} para el {fecha_cita} ({bloque_obj.etiqueta})."
 
+    nota_extra = (observacion_extra or "").strip()
+    nota_completa = f"{nota} {nota_extra}".strip() if nota_extra else nota
+
     solicitud.sede_asignada = sede
     solicitud.save(update_fields=["sede_asignada", "actualizado_en"])
 
-    if solicitud.estado_actual.codigo == "PREVALIDADA_QR":
+    if solicitud.estado_actual.codigo in ("PREVALIDADA_QR", "PREVALIDADO_QR"):
         transicionar_estado_solicitud(
             solicitud,
             "CITA_AGENDADA",
             actor_perfil,
             institucion=sede.institucion,
-            observacion=nota,
+            observacion=nota_completa,
         )
     else:
         HistorialEstadosSolicitud.objects.create(
@@ -114,7 +119,25 @@ def agendar_cita_taquilla(
             estado_nuevo=solicitud.estado_actual,
             actor_perfil=actor_perfil,
             institucion=sede.institucion,
-            observacion=nota,
+            observacion=nota_completa,
         )
+
+    if solicitud.solicitante_perfil.user.email:
+        try:
+            enviar_notificacion(
+                plantilla="cita_asignada",
+                destinatario=solicitud.solicitante_perfil.user.email,
+                titulo=f"Cita presencial asignada · {solicitud.codigo_expediente}",
+                cuerpo=(
+                    f"{sede.institucion.siglas} te asignó cita presencial en {sede.nombre} "
+                    f"el {fecha_cita} en el horario {bloque_obj.etiqueta}."
+                    + (f" Instrucciones: {nota_extra}" if nota_extra else "")
+                ),
+                codigo_destacado=solicitud.codigo_expediente,
+                expediente_codigo=solicitud.codigo_expediente,
+                institucion_origen_id=sede.institucion_id,
+            )
+        except Exception:
+            pass
 
     return cita

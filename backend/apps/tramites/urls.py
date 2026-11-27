@@ -5,6 +5,7 @@ from apps.tramites.views.backoffice_views import (
     get_backoffice_solicitudes,
     patch_backoffice_revisar_documento,
     patch_backoffice_versionar_tramite,
+    post_backoffice_agendar_cita,
     post_backoffice_cambiar_estado,
 )
 from apps.tramites.views.catalogo_views import (
@@ -72,6 +73,7 @@ urlpatterns = [
     path("backoffice/solicitudes/", get_backoffice_solicitudes),
     path("backoffice/solicitudes/<int:solicitud_id>/", get_backoffice_detalle_solicitud),
     path("backoffice/solicitudes/<int:solicitud_id>/estado/", post_backoffice_cambiar_estado),
+    path("backoffice/solicitudes/<int:solicitud_id>/cita/", post_backoffice_agendar_cita),
     path("backoffice/expedientes/<int:solicitud_id>/aprobar/", post_backoffice_aprobar_expediente),
     path("backoffice/expedientes/<int:solicitud_id>/solicitar-otp-ejecutivo/", post_solicitar_otp_ejecutivo),
     path("backoffice/expedientes/<int:solicitud_id>/autogestion-ejecutiva/", post_autogestion_ejecutiva),
