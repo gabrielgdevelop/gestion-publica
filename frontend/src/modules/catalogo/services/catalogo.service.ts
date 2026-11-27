@@ -28,7 +28,7 @@ const TRAMITES_RESPALDO: TramiteResumen[] = [
     id: "4",
     slug: "inscripcion-rif-primera-vez",
     titulo: "Inscripción de RIF por Primera Vez",
-    descripcionCorta: "Obtén tu Registro Único de Información Fiscal (RIF) con cálculo Módulo 11 y cruce SENIAT.",
+    descripcionCorta: "Obtén tu Registro Único de Información Fiscal (RIF) en línea con validación directa ante el SENIAT.",
     categoria: "Tributario",
     institucion: { id: "2", siglas: "SENIAT", nombre: "Servicio Nacional Integrado de Administración Aduanera y Tributaria" },
     tiempo_estimado: "Inmediato",

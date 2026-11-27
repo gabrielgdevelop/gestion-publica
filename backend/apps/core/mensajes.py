@@ -66,11 +66,11 @@ MENSAJES_INSTITUCIONALES: dict[str, dict[str, str]] = {
     },
     "MSG_INTEROP_TIMEOUT": {
         "codigo": "MSG_INTEROP_TIMEOUT",
-        "titulo": "Ente receptor temporalmente fuera de línea",
+        "titulo": "Institución receptora temporalmente no disponible",
         "mensaje": (
-            "Tu expediente fue aprobado y resguardado de forma íntegra en TrámitesVE. "
-            "El servidor del ente receptor no respondió en este instante; la sincronización "
-            "quedó encolada de forma segura (Outbox) con reintento automático e idempotente."
+            "Tu expediente fue aprobado y resguardado de forma segura en TrámitesVE. "
+            "La institución receptora presentó un inconveniente temporal de comunicación; "
+            "el envío quedó programado y se completará automáticamente sin que debas hacer nada."
         ),
         "accion_sugerida": "esperar-sincronizacion-outbox",
     },
@@ -78,28 +78,28 @@ MENSAJES_INSTITUCIONALES: dict[str, dict[str, str]] = {
         "codigo": "MSG_AUTOGESTION_PRESIDENTE",
         "titulo": "Autogestión ejecutiva auditada registrada",
         "mensaje": (
-            "La acción ejecutiva sobre el expediente propio fue ejecutada bajo protocolo "
-            "de doble factor OTP y justificación escrita. Se generó registro inmutable en "
-            "auditoría y notificación inmediata a la Inspectoría y al Ministro Master."
+            "La acción ejecutiva sobre el expediente propio fue completada con código de "
+            "verificación y justificación escrita. Quedó registrada en auditoría y se notificó "
+            "de inmediato a la Inspectoría y al Ministro Master."
         ),
         "accion_sugerida": "ver-auditoria",
     },
     "ERR_CICLO_DAG_DETECTADO": {
         "codigo": "ERR_CICLO_DAG_DETECTADO",
-        "titulo": "Dependencia circular prohibida en el grafo de trámites",
+        "titulo": "Dependencia circular no permitida entre trámites",
         "mensaje": (
-            "No es posible registrar esta dependencia porque introduciría un ciclo cerrado "
-            "en el Grafo Acíclico Dirigido (DAG) de prerrequisitos estatales."
+            "No es posible guardar este requisito porque crea una dependencia circular "
+            "(un trámite terminaría exigiéndose a sí mismo). Revisa el orden de requisitos previos."
         ),
         "accion_sugerida": "revisar-dependencias-dag",
     },
     "MSG_OCR_FALLIDO": {
         "codigo": "MSG_OCR_FALLIDO",
-        "titulo": "No se pudo verificar la imagen de la cédula",
+        "titulo": "No pudimos confirmar tu cédula en la foto",
         "mensaje": (
-            "La imagen cargada no permitió extraer con claridad el número de cédula o no "
-            "coincide con el documento ingresado. Sube una fotografía nítida, sin reflejos "
-            "y con buena iluminación."
+            "No pudimos leer con claridad el número de cédula en la imagen o no coincide con el "
+            "número que escribiste. Verifica que tu cédula esté bien escrita y sube una foto "
+            "enfocada, con buena luz y sin reflejos."
         ),
         "accion_sugerida": "reintentar-captura-cedula",
     },
@@ -115,10 +115,10 @@ MENSAJES_INSTITUCIONALES: dict[str, dict[str, str]] = {
     },
     "MSG_SIN_PERMISO_ENTE": {
         "codigo": "MSG_SIN_PERMISO_ENTE",
-        "titulo": "Acceso restringido por aislamiento multi-institucional",
+        "titulo": "Acceso no permitido para esta institución",
         "mensaje": (
-            "Tu credencial institucional no tiene jurisdicción sobre este ente ni sobre "
-            "el expediente solicitado. El intento ha quedado registrado en la bitácora."
+            "Tu perfil institucional no tiene permisos para gestionar trámites de este organismo. "
+            "Verifica la institución activa en tu cuenta."
         ),
         "accion_sugerida": "verificar-contexto-activo",
     },

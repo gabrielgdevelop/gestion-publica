@@ -205,7 +205,7 @@ def analizar_imagen_cedula(imagen_bytes: bytes, documento_esperado: str) -> dict
             "confianza": 0.0,
             "documento_detectado": "",
             "texto_extraido": "",
-            "motivo": "Archivo de imagen vacío o corrupto.",
+            "motivo": "La foto seleccionada está vacía o dañada. Toma otra fotografía de tu cédula e intenta de nuevo.",
         }
 
     img_raw = _decodificar_con_exif(imagen_bytes)
@@ -215,7 +215,7 @@ def analizar_imagen_cedula(imagen_bytes: bytes, documento_esperado: str) -> dict
             "confianza": 0.0,
             "documento_detectado": "",
             "texto_extraido": "",
-            "motivo": "No se pudo decodificar la imagen suministrada.",
+            "motivo": "No pudimos abrir la imagen seleccionada. Sube una foto en formato JPG, PNG o WebP.",
         }
 
     img_norm = _normalizar_resolucion(img_raw)
@@ -251,7 +251,7 @@ def analizar_imagen_cedula(imagen_bytes: bytes, documento_esperado: str) -> dict
                     "texto_extraido": texto.strip()[:300],
                     "rotacion_aplicada": angulo,
                     "estrategia": estrategia,
-                    "motivo": "Coincidencia exacta de número de cédula verificada localmente.",
+                    "motivo": "Tu número de cédula fue confirmado correctamente.",
                 }
 
     return {

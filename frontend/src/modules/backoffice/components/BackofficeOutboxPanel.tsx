@@ -44,7 +44,11 @@ export function BackofficeOutboxPanel({ onError }: BackofficeOutboxPanelProps) {
       const res = await listarEventosOutbox();
       setEventos(res.eventos || []);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "No se pudo consultar el Monitor Outbox.");
+      onError(
+        err instanceof Error
+          ? err.message
+          : "No pudimos cargar el estado de los envíos en este momento. Intenta nuevamente en unos segundos."
+      );
     } finally {
       setCargando(false);
     }
@@ -96,12 +100,12 @@ export function BackofficeOutboxPanel({ onError }: BackofficeOutboxPanelProps) {
           <div className="flex items-center gap-2">
             <Server className="h-4 w-4 text-[#2563EB]" />
             <h2 className="text-base font-bold text-[#0F294A]">
-              Monitor Outbox Transaccional (Interoperabilidad Estatal)
+              Sincronización con Entes Públicos
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Registro idempotente de eventos emitidos hacia las bases federadas. Si un ente entra en
-            contingencia, puedes reintentar la entrega garantizando cero pérdida de expedientes.
+            Registro de trámites y documentos enviados a cada institución. Si un organismo presenta
+            fallas temporales, puedes reintentar el envío de forma segura sin duplicar información.
           </p>
         </div>
 
@@ -134,15 +138,15 @@ export function BackofficeOutboxPanel({ onError }: BackofficeOutboxPanelProps) {
       {cargando ? (
         <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-16 text-sm text-slate-500">
           <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
-          Consultando cola de sincronización Outbox...
+          Consultando el estado de los envíos...
         </div>
       ) : eventos.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
           <p className="text-sm font-bold text-[#0F294A]">
-            No hay eventos Outbox registrados para tu institución
+            Aún no hay envíos registrados para tu institución
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Cuando se apruebe un expediente, su evento de sincronización aparecerá aquí.
+            Cuando se apruebe un expediente o documento, su registro de envío aparecerá aquí.
           </p>
         </div>
       ) : (
@@ -151,7 +155,7 @@ export function BackofficeOutboxPanel({ onError }: BackofficeOutboxPanelProps) {
             <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
               <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Evento / Idempotencia</th>
+                  <th className="px-4 py-3">Referencia de envío</th>
                   <th className="px-4 py-3">Ente Destino</th>
                   <th className="px-4 py-3">Estado</th>
                   <th className="px-4 py-3">Intentos</th>

@@ -138,12 +138,22 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
       headers,
     });
   } catch {
-    throw new ApiError("No hay conexión con el servidor.", 0);
+    throw new ApiError(
+      "No pudimos conectarnos con TrámitesVE en este momento. Verifica tu conexión a internet o intenta de nuevo en unos segundos.",
+      0
+    );
+  }
+
+  if (res.status === 413) {
+    throw new ApiError(
+      "El archivo seleccionado supera el tamaño máximo permitido (10 MB). Reduce su peso e intenta subirlo nuevamente.",
+      413
+    );
   }
 
   if (res.status === 429) {
     throw new ApiError(
-      "Demasiadas solicitudes. Espera unos segundos e intenta de nuevo.",
+      "Realizaste varios intentos seguidos. Por seguridad, espera unos segundos antes de intentar de nuevo.",
       429
     );
   }
@@ -156,13 +166,19 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
     if (!esEndpointAuthPublico && (res.status === 401 || errorData?.code === "token_not_valid")) {
       throw new ApiError(MENSAJE_SESION_EXPIRADA, 401, errorData);
     }
+    if (res.status >= 500) {
+      const msgServidor =
+        (typeof errorData.mensaje === "string" && errorData.mensaje) ||
+        "Ocurrió un inconveniente temporal en la plataforma. No es un error de tus datos; intenta nuevamente en unos momentos.";
+      throw new ApiError(msgServidor, res.status, errorData);
+    }
     const mensaje =
       (typeof errorData.mensaje === "string" && errorData.mensaje) ||
       (typeof errorData.detail === "string" && errorData.detail) ||
       (typeof errorData === "object" && errorData !== null
         ? Object.values(errorData).flat().filter((v) => typeof v === "string").join(" ")
         : "") ||
-      "Error al procesar la solicitud.";
+      "Revisa los datos ingresados e intenta nuevamente.";
     throw new ApiError(mensaje, res.status, errorData);
   }
 

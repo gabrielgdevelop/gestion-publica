@@ -118,7 +118,7 @@ export function RegistroPasoIdentidad({
       setOcrError(
         err instanceof Error
           ? err.message
-          : "La imagen de tu cédula no coincide con el número ingresado. Registro rechazado."
+          : "No pudimos confirmar tu cédula en la foto. Toma una imagen nítida, sin reflejos y verifica que el número escrito sea correcto."
       );
     } finally {
       inputEl.value = "";
@@ -135,7 +135,7 @@ export function RegistroPasoIdentidad({
           Identidad y documento
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Validamos tu número de cédula con verificación OCR local antes de emitir tu cuenta.
+          Verificamos la foto de tu cédula para confirmar tu identidad antes de crear tu cuenta.
         </p>
       </div>
 
@@ -243,7 +243,7 @@ export function RegistroPasoIdentidad({
           {verificandoOcr && (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D4ED8]" />
-              Verificando coincidencia con OpenCV + Tesseract...
+              Revisando la foto de tu cédula, espera unos segundos...
             </p>
           )}
           {ocrMensaje && (

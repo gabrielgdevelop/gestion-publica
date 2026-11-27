@@ -288,7 +288,7 @@ export function CuentaBovedaPanel() {
                       )}
                       <p className="flex items-center gap-1 font-mono text-[10px] text-slate-500">
                         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-600" />
-                        SHA-256: {item.sha256_hash.slice(0, 18).toUpperCase()}...
+                        Código de verificación: {item.sha256_hash.slice(0, 18).toUpperCase()}...
                       </p>
                       {item.fecha_vencimiento && (
                         <p className="flex items-center gap-1 text-amber-700">
