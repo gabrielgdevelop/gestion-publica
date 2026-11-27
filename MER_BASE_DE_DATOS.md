@@ -2,7 +2,7 @@
 
 > **Proyecto:** TrámitesVE — Ventanilla Única Digital de Interoperabilidad Estatal (Hackathon Venezuela Innova 2026 · MinCyT)  
 > **Motor:** PostgreSQL `16.16` (`postgres:16-alpine`, volumen persistente `pg_tramitesve_data`)  
-> **Alcance:** Esquema completo de `db_tramitesve` verificado en vivo contra `information_schema`: **71 tablas de negocio** en 8 esquemas, **120 `FOREIGN KEY`**, **71 `PRIMARY KEY`**, **62 `UNIQUE`**, **545 `CHECK`**. *(La BD de simulacro `db_entes_federados` opera aislada vía `gov-interop-ms` y no forma parte del núcleo transaccional).*
+> **Alcance:** Esquema completo de `db_tramitesve` verificado en vivo contra `information_schema`: **74 tablas de negocio** en 8 esquemas, **124 `FOREIGN KEY`**, **74 `PRIMARY KEY`**, **65 `UNIQUE`**, **566 `CHECK`**. *(La BD de simulacro `db_entes_federados` opera aislada vía `gov-interop-ms` y no forma parte del núcleo transaccional).*
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Dominio | Mejora Estructural Aplicada |
 | :--- | :--- |
-| **`identidad.perfiles` (3FN pura)** | Eliminada columna transitiva `tipo_persona` (se deduce por `tipo_documento.tipo_persona_id`); 4 campos de nombre consolidados en **2 columnas** (`denominacion_principal`, `denominacion_secundaria`); `sexo` normalizado con FK `sexo_id → identidad.sexos`; eliminada `ocr_confianza`. |
+| **`identidad.perfiles` (3FN pura + Cero nulos dispersos + Inmutabilidad)** | Eliminada columna transitiva `tipo_persona` (se deduce por `tipo_documento.tipo_persona_id`); 4 campos de nombre consolidados en **2 columnas** (`denominacion_principal`, `denominacion_secundaria`); `sexo` normalizado con FK `sexo_id → identidad.sexos`; eliminadas columnas opcionales/dispersas `rif` y `direccion_id` (extraídas a tablas pivote `N:M`: **`identidad.registros_fiscales` + `identidad.perfil_registros_fiscales`** y **`identidad.perfil_direcciones`**); `tipo_documento` + `numero_documento` y `registros_fiscales` son **canónicos e inmutables** (formato único sin prefijos repetidos ni guiones, protegidos por `CHECK` y `PermissionDenied`). |
 | **RBAC N:M real** | `identidad.roles_funcionario` y `identidad.permisos` en tablas separadas enlazadas por **`identidad.roles_permisos`** (`UNIQUE(rol_id, permiso_id)`). Cero booleanos de permisos en roles. |
 | **`catalogo.tipo_tramites` delgado (9 FKs)** | Eliminadas `costo_base` (redundante) y `tags_busqueda` (sin uso). Extraídas tablas fijas/semi-catálogo: `vigencias_tramite`, `tiempos_estimados`, `politicas_edad` (agrupa `edad_minima`, `requiere_mayoria_edad`, `permite_autorizacion_notariada`), `clasificaciones_tramite` (reemplaza `es_evento_vida`/`es_recuperacion`), `canales_atencion`, `tipos_cobro` y `monedas` (**100% fijado en USD**). |
 | **`expedientes.documentos_solicitud` dividida** | Eliminada la duplicación de 8 columnas con `versiones_documento` (`documento_uuid`, `archivo`, `nombre_original`, `tamano_bytes`, `sha256_hash`, `sello_hmac`, `algoritmo_hash`, `version_actual`). Ahora `versiones_documento` es la única dueña de archivos y hashes (con FK `algoritmo_hash_id → expedientes.algoritmos_hash`), y `documentos_solicitud` apunta con **`version_vigente_id`** a la versión activa. |
@@ -19,11 +19,11 @@
 | **`institucional.instituciones` limpia** | Eliminadas columnas muertas `endpoint_interop` y `color_acento`. |
 | **7 Tablas Históricas Append-Only** | Esquema `historial` inmutable (`PermissionDenied` en `UPDATE`/`DELETE`) con captura automática vía señales para `SolicitudTramite`, `DocumentoSolicitud`, `CitaTaquilla`, `OrdenPago`, `Perfil`, `AsignacionFuncionario` y `TipoTramite`. |
 
-### Resumen por Esquema (`db_tramitesve`: 71 tablas · 120 FKs)
+### Resumen por Esquema (`db_tramitesve`: 74 tablas · 124 FKs)
 
 | Esquema | Tablas | Tablas Fijas / Catálogo | Tablas Operativas / Históricas |
 | :--- | :---: | :--- | :--- |
-| `identidad` | **12** | `estados`, `municipios`, `parroquias`, `tipos_persona`, `sexos`, `tipos_documento_identidad`, `permisos`, `roles_funcionario` | `direcciones`, `perfiles`, `roles_permisos` (N:M), `asignaciones_funcionario` |
+| `identidad` | **15** | `estados`, `municipios`, `parroquias`, `tipos_persona`, `sexos`, `tipos_documento_identidad`, `permisos`, `roles_funcionario` | `direcciones`, `registros_fiscales`, `perfiles`, `perfil_registros_fiscales` (N:M), `perfil_direcciones` (N:M), `roles_permisos` (N:M), `asignaciones_funcionario` |
 | `institucional` | **3** | `tipos_entidad` | `instituciones`, `sedes` |
 | `catalogo` | **19** | `categorias_tramite`, `monedas`, `tipos_cobro`, `canales_atencion`, `vigencias_tramite`, `tiempos_estimados`, `politicas_edad`, `clasificaciones_tramite`, `tipos_dato_campo`, `tipos_dependencia`, `tipos_recaudo` | `tipo_tramites`, `campos_recaudo`, `requisitos`, `reglas_condicionales`, `opciones_regla`, `tramite_requisitos`, `conceptos_pago`, `cat_dependencias_grafo_dag` |
 | `expedientes` | **12** | `estados_solicitud`, `estados_documento`, `estados_cita`, `bloques_horario`, `algoritmos_hash` | `solicitudes_tramite`, `documentos_solicitud`, `versiones_documento`, `valores_campo_documento`, `citas_taquilla`, `mensajes_expediente`, `activos_juridicos_boveda` |
@@ -98,14 +98,35 @@ erDiagram
         int user_id FK,UK
         bigint tipo_documento_id FK,UK
         bigint sexo_id FK
-        bigint direccion_id FK
         varchar numero_documento UK
         varchar denominacion_principal
         varchar denominacion_secundaria
-        varchar rif
         date fecha_nacimiento
         boolean identidad_verificada_ocr
         varchar telefono
+    }
+
+    registros_fiscales {
+        bigint id PK
+        bigint tipo_documento_id FK,UK
+        varchar numero_rif UK
+        boolean verificado_seniat
+    }
+
+    perfil_registros_fiscales {
+        bigint id PK
+        bigint perfil_id FK,UK
+        bigint registro_fiscal_id FK,UK
+        boolean es_principal
+        boolean activo
+    }
+
+    perfil_direcciones {
+        bigint id PK
+        bigint perfil_id FK,UK
+        bigint direccion_id FK,UK
+        boolean es_principal
+        boolean activo
     }
 
     permisos {
@@ -164,12 +185,16 @@ erDiagram
 
     tipos_persona ||--o{ tipos_documento_identidad : "clasifica prefijos"
     tipos_documento_identidad ||--o{ perfiles : "define tipo persona"
+    tipos_documento_identidad ||--o{ registros_fiscales : "prefijo fiscal"
     sexos ||--o{ perfiles : "sexo legal"
     auth_user ||--|| perfiles : "extiende 1:1"
     estados ||--o{ municipios : "contiene"
     municipios ||--o{ parroquias : "contiene"
     parroquias ||--o{ direcciones : "ubica"
-    direcciones ||--o{ perfiles : "domicilio"
+    perfiles ||--o{ perfil_direcciones : "asocia N:M"
+    direcciones ||--o{ perfil_direcciones : "domicilio"
+    perfiles ||--o{ perfil_registros_fiscales : "asocia N:M"
+    registros_fiscales ||--o{ perfil_registros_fiscales : "RIF fiscal"
     direcciones ||--o{ sedes : "ubicacion fisica"
     tipos_entidad ||--o{ instituciones : "categoriza"
     instituciones ||--o{ sedes : "opera"

@@ -692,6 +692,40 @@ def test_t26_normalizacion_3fn_perfil_y_roles_permisos_nm():
     assert master_rol.es_ministro_master is True
     assert master_rol.puede_aprobar_docs is False
 
+    # 4. RIF y Dirección extraídos a tablas N:M con pivotes + inmutabilidad estricta
+    from apps.users.models import Direccion, Parroquia, PerfilDireccion, PerfilRegistroFiscal, RegistroFiscal
+
+    perfil_cols = {f.name for f in Perfil._meta.concrete_fields}
+    assert "rif" not in perfil_cols, "RIF no debe almacenarse como columna dispersa en identidad.perfiles"
+    assert "direccion" not in perfil_cols, "direccion_id no debe ser FK nullable en identidad.perfiles"
+
+    p_rif = Perfil.objects.get(user__email="ciudadano.con.rif@tramites.gob.ve")
+    assert p_rif.rif == "V-20111222-7"
+    assert PerfilRegistroFiscal.objects.filter(perfil=p_rif, activo=True).exists()
+
+    # Normalización canónica: cualquier variante ("v236453894", "322355463") se guarda como FK tipo_documento + 9 dígitos puros
+    reg_nuevo = p_rif.asignar_rif("v236453894", es_principal=False)
+    assert reg_nuevo is not None
+    assert reg_nuevo.tipo_documento.codigo == "V"
+    assert reg_nuevo.numero_rif == "236453894"
+    assert reg_nuevo.rif_formateado == "V-23645389-4"
+
+    # Valores inmutables: ni RegistroFiscal ni Perfil.numero_documento se pueden alterar
+    with pytest.raises(PermissionDenied):
+        reg_nuevo.numero_rif = "999999999"
+        reg_nuevo.save()
+
+    with pytest.raises(PermissionDenied):
+        p_rif.numero_documento = "99999999"
+        p_rif.save()
+
+    # Dirección asociada vía pivote N:M identidad.perfil_direcciones
+    parr = Parroquia.objects.first()
+    d = Direccion.objects.create(parroquia=parr, detalle="Av. Bolívar, Edif. Torre Sur")
+    p_rif.asignar_direccion(d, es_principal=True)
+    assert PerfilDireccion.objects.filter(perfil=p_rif, direccion=d, activo=True).exists()
+    assert p_rif.direccion_id == d.id
+
 
 @pytest.mark.medium
 @pytest.mark.django_db
