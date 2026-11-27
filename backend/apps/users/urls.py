@@ -24,7 +24,7 @@ from apps.users.views.recuperacion_views import (
     post_completar_recuperacion_cuenta,
     post_confirmar_recuperacion_clave,
     post_solicitar_recuperacion_clave,
-    post_verificar_cedula_recuperacion,
+    post_verificar_recuperacion_cuenta,
 )
 from apps.users.views.ubicacion_views import (
     get_estados,
@@ -42,7 +42,7 @@ urlpatterns = [
     path("recuperar-clave/solicitar/", post_solicitar_recuperacion_clave),
     path("recuperar-clave/confirmar/", post_confirmar_recuperacion_clave),
     path("recuperar-cuenta/buscar/", post_buscar_cuenta_recuperacion),
-    path("recuperar-cuenta/verificar-cedula/", post_verificar_cedula_recuperacion),
+    path("recuperar-cuenta/verificar/", post_verificar_recuperacion_cuenta),
     path("recuperar-cuenta/restablecer/", post_completar_recuperacion_cuenta),
     path("switch-context/", post_switch_context),
     path("verificar-cedula-ocr/", post_verificar_cedula_ocr),

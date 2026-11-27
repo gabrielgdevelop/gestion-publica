@@ -138,8 +138,9 @@ export function buscarCuentaRecuperacion(email: string): Promise<{
   existe: boolean;
   email: string;
   nombre_enmascarado: string;
-  tipo_documento: string;
-  documento_enmascarado: string;
+  tiene_telefono: boolean;
+  telefono_enmascarado: string | null;
+  metodo_sugerido: "telefono" | "ultima_clave";
   detail: string;
 }> {
   return apiFetch("/auth/recuperar-cuenta/buscar/", {
@@ -148,19 +149,21 @@ export function buscarCuentaRecuperacion(email: string): Promise<{
   });
 }
 
-export function verificarCedulaRecuperacion(
-  email: string,
-  numero_documento: string
-): Promise<{ ok: boolean; email: string; detail: string }> {
-  return apiFetch("/auth/recuperar-cuenta/verificar-cedula/", {
+export function verificarAccesoRecuperacion(payload: {
+  email: string;
+  metodo: "telefono" | "ultima_clave" | "otp_correo";
+  telefono?: string;
+  ultima_password?: string;
+}): Promise<{ ok: boolean; email: string; requiere_otp: boolean; detail: string }> {
+  return apiFetch("/auth/recuperar-cuenta/verificar/", {
     method: "POST",
-    body: JSON.stringify({ email, numero_documento }),
+    body: JSON.stringify(payload),
   });
 }
 
 export function completarRecuperacionCuenta(payload: {
   email: string;
-  codigo: string;
+  codigo?: string;
   nueva_password: string;
   confirmar_password: string;
 }): Promise<AuthResponse> {

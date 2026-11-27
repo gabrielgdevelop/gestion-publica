@@ -18,7 +18,7 @@ from apps.users.services.recuperacion import (
     completar_recuperacion_cuenta,
     confirmar_recuperacion_clave,
     solicitar_recuperacion_clave,
-    verificar_cedula_y_enviar_otp,
+    verificar_acceso_recuperacion,
 )
 
 
@@ -67,15 +67,22 @@ def post_buscar_cuenta_recuperacion(request: Request) -> Response:
 @authentication_classes([])
 @permission_classes([AllowAny])
 @throttle_classes([AuthBurstThrottle])
-def post_verificar_cedula_recuperacion(request: Request) -> Response:
+def post_verificar_recuperacion_cuenta(request: Request) -> Response:
     email = str(request.data.get("email") or "").strip()
-    numero_doc = str(request.data.get("numero_documento") or "").strip()
-    resultado = verificar_cedula_y_enviar_otp(email, numero_doc)
+    metodo = str(request.data.get("metodo") or "").strip().lower()
+    telefono = str(request.data.get("telefono") or "").strip()
+    ultima_password = str(request.data.get("ultima_password") or "")
+    resultado = verificar_acceso_recuperacion(
+        email=email,
+        metodo=metodo,
+        telefono=telefono,
+        ultima_password=ultima_password,
+    )
     registrar_auditoria(
         request,
-        "ACCOUNT_RECOVERY_CEDULA_VERIFICADA",
+        "ACCOUNT_RECOVERY_VERIFICADA",
         "User",
-        detalle={"email": resultado["email"]},
+        detalle={"email": resultado["email"], "metodo": metodo},
     )
     return Response(resultado)
 
