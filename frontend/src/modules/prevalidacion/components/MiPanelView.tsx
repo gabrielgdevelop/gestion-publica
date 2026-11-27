@@ -35,7 +35,9 @@ import { ExpedienteProgresoEstados } from "./ExpedienteProgresoEstados";
 import { PagoMovilCasheaCard } from "./PagoMovilCasheaCard";
 
 type SubseccionTramite = "documentos" | "qr" | "pago" | "cita" | "historial";
-type FiltroBandejaCiudadano = "en_curso" | "todos" | "finalizados";
+type FiltroBandejaCiudadano = "todos" | "sin_procesar" | "en_curso" | "finalizados";
+
+const ESTADOS_SIN_PROCESAR = new Set(["BORRADOR", "PENDIENTE_PAGO"]);
 
 const API_PUBLIC_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
@@ -67,7 +69,7 @@ export function MiPanelView() {
   const seccionParam = searchParams.get("seccion");
   const expedienteParam = searchParams.get("expediente");
   const [seccion, setSeccion] = useState<SeccionCuenta>("tramites");
-  const [filtroBandeja, setFiltroBandeja] = useState<FiltroBandejaCiudadano>("en_curso");
+  const [filtroBandeja, setFiltroBandeja] = useState<FiltroBandejaCiudadano>("todos");
   const [subseccionTramite, setSubseccionTramite] =
     useState<SubseccionTramite>("documentos");
   const [visorCapturaPago, setVisorCapturaPago] = useState<{
@@ -92,18 +94,38 @@ export function MiPanelView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seccionParam, expedienteParam]);
 
-  const totalEnCurso = useMemo(
-    () => s.solicitudes.filter((sol) => !sol.estado_actual.es_estado_final).length,
+  const totalSinProcesar = useMemo(
+    () =>
+      s.solicitudes.filter((sol) => ESTADOS_SIN_PROCESAR.has(sol.estado_actual.codigo)).length,
     [s.solicitudes]
   );
-  const totalFinalizados = s.solicitudes.length - totalEnCurso;
+  const totalEnCurso = useMemo(
+    () =>
+      s.solicitudes.filter(
+        (sol) =>
+          !sol.estado_actual.es_estado_final &&
+          !ESTADOS_SIN_PROCESAR.has(sol.estado_actual.codigo)
+      ).length,
+    [s.solicitudes]
+  );
+  const totalFinalizados = useMemo(
+    () => s.solicitudes.filter((sol) => sol.estado_actual.es_estado_final).length,
+    [s.solicitudes]
+  );
 
   const solicitudesVisibles = useMemo(() => {
     if (filtroBandeja === "todos") return s.solicitudes;
+    if (filtroBandeja === "sin_procesar") {
+      return s.solicitudes.filter((sol) => ESTADOS_SIN_PROCESAR.has(sol.estado_actual.codigo));
+    }
     if (filtroBandeja === "finalizados") {
       return s.solicitudes.filter((sol) => sol.estado_actual.es_estado_final);
     }
-    return s.solicitudes.filter((sol) => !sol.estado_actual.es_estado_final);
+    return s.solicitudes.filter(
+      (sol) =>
+        !sol.estado_actual.es_estado_final &&
+        !ESTADOS_SIN_PROCESAR.has(sol.estado_actual.codigo)
+    );
   }, [s.solicitudes, filtroBandeja]);
 
   if (!s.usuario && !s.cargando) {
@@ -256,10 +278,10 @@ export function MiPanelView() {
                       </div>
                     )}
 
-                    {/* Pestañas separadas para no mezclar QR y Documentos */}
+                    {/* Pestañas separadas y responsivas (sin scroll horizontal roto en móvil) */}
                     <nav
                       aria-label="Secciones del expediente"
-                      className="mt-5 flex gap-1.5 overflow-x-auto border-t border-slate-100 pt-4"
+                      className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 sm:flex sm:flex-wrap"
                     >
                       {(
                         [
@@ -281,14 +303,14 @@ export function MiPanelView() {
                           type="button"
                           aria-pressed={subseccionTramite === id}
                           onClick={() => setSubseccionTramite(id)}
-                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition sm:justify-start sm:rounded-full sm:px-4 sm:py-2 ${
                             subseccionTramite === id
                               ? "bg-[#0F294A] text-white shadow-2xs"
                               : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#0F294A]"
                           }`}
                         >
-                          <Icono className="h-3.5 w-3.5" />
-                          {etiqueta}
+                          <Icono className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{etiqueta}</span>
                         </button>
                       ))}
                     </nav>
@@ -482,12 +504,13 @@ export function MiPanelView() {
                     </div>
                   ) : (
                     <>
-                      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                           {(
                             [
-                              ["en_curso", `En curso (${totalEnCurso})`],
                               ["todos", `Todos (${s.solicitudes.length})`],
+                              ["sin_procesar", `Sin procesar (${totalSinProcesar})`],
+                              ["en_curso", `En curso (${totalEnCurso})`],
                               ["finalizados", `Finalizados (${totalFinalizados})`],
                             ] as const
                           ).map(([id, etiqueta]) => (
@@ -495,17 +518,17 @@ export function MiPanelView() {
                               key={id}
                               type="button"
                               onClick={() => setFiltroBandeja(id)}
-                              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                              className={`rounded-xl px-4 py-2.5 text-center text-sm font-semibold transition sm:rounded-full ${
                                 filtroBandeja === id
-                                  ? "bg-[#0F294A] text-white"
-                                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                  ? "bg-[#0F294A] text-white shadow-xs"
+                                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                               }`}
                             >
                               {etiqueta}
                             </button>
                           ))}
                         </div>
-                        <span className="text-xs text-slate-500">
+                        <span className="hidden text-xs text-slate-500 lg:inline">
                           Abre cualquier solicitud para gestionar sus documentos y QR.
                         </span>
                       </div>
@@ -602,7 +625,7 @@ export function MiPanelView() {
                                   </div>
 
                                   <div className="flex shrink-0 items-center">
-                                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F294A] px-4 py-2 text-xs font-semibold text-white transition group-hover:bg-[#2563EB]">
+                                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white transition group-hover:bg-[#2563EB] sm:w-auto sm:py-2 sm:text-xs">
                                       {sol.estado_actual.es_estado_final
                                         ? "Ver expediente"
                                         : "Gestionar"}

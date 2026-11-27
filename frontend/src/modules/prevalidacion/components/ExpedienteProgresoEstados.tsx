@@ -52,8 +52,32 @@ export function ExpedienteProgresoEstados({ solicitud }: ExpedienteProgresoEstad
   );
   const esRechazada = ["RECHAZADA", "RECHAZADO"].includes(solicitud.estado_actual.codigo);
 
+  const indiceActual = (() => {
+    if (esRechazada) return 0;
+    const idx = PASOS_ESTADO.findIndex(
+      (st) =>
+        solicitud.estado_actual.codigo === st.codigo ||
+        (st.codigo === "EN_REVISION_DOCS" && solicitud.estado_actual.codigo === "EN_REVISION") ||
+        (st.codigo === "PREVALIDADA_QR" && solicitud.estado_actual.codigo === "PREVALIDADO_QR") ||
+        (st.codigo === "FINALIZADA" &&
+          ["APROBADO", "APROBADA", "FINALIZADO", "FINALIZADA"].includes(
+            solicitud.estado_actual.codigo
+          ))
+    );
+    if (idx >= 0) return idx;
+    let ultimo = 0;
+    PASOS_ESTADO.forEach((st, i) => {
+      if (solicitud.estado_actual.orden >= st.orden) ultimo = i;
+    });
+    return ultimo;
+  })();
+
+  const porcentajeMovil = esRechazada
+    ? 100
+    : Math.round(((indiceActual + 1) / PASOS_ESTADO.length) * 100);
+
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-bold text-[#0F294A]">Estado actual de tu trámite</h2>
         <EstadoBadge
@@ -69,15 +93,33 @@ export function ExpedienteProgresoEstados({ solicitud }: ExpedienteProgresoEstad
         </p>
       )}
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-6">
+      {/* Vista móvil compacta: barra de progreso sin ocupar media pantalla */}
+      <div className="mt-3.5 sm:hidden">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-semibold text-[#0F294A]">
+            {esRechazada
+              ? "Trámite rechazado"
+              : `Etapa ${indiceActual + 1} de ${PASOS_ESTADO.length} · ${PASOS_ESTADO[indiceActual].etiqueta}`}
+          </span>
+          <span className="font-mono text-[11px] font-bold text-[#2563EB]">
+            {porcentajeMovil}%
+          </span>
+        </div>
+        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${
+              esRechazada ? "bg-rose-500" : "bg-[#2563EB]"
+            }`}
+            style={{ width: `${porcentajeMovil}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Vista desktop: 6 etapas en línea */}
+      <div className="mt-4 hidden gap-2 sm:grid sm:grid-cols-6">
         {PASOS_ESTADO.map((st, idx) => {
           const alcanzado = !esRechazada && solicitud.estado_actual.orden >= st.orden;
-          const esActual =
-            solicitud.estado_actual.codigo === st.codigo ||
-            (st.codigo === "EN_REVISION_DOCS" && solicitud.estado_actual.codigo === "EN_REVISION") ||
-            (st.codigo === "PREVALIDADA_QR" && solicitud.estado_actual.codigo === "PREVALIDADO_QR") ||
-            (st.codigo === "FINALIZADA" &&
-              ["APROBADO", "FINALIZADO", "FINALIZADA"].includes(solicitud.estado_actual.codigo));
+          const esActual = idx === indiceActual && !esRechazada;
 
           return (
             <div

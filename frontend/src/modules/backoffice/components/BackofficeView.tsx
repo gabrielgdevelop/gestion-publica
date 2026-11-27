@@ -23,7 +23,9 @@ import { BackofficeOutboxPanel } from "./BackofficeOutboxPanel";
 import { BackofficeSidebar, TEMA_BACKOFFICE } from "./BackofficeSidebar";
 import { BackofficeVersionadoPanel } from "./BackofficeVersionadoPanel";
 
-type SubFiltroBandeja = "pendientes" | "todas" | "cerradas";
+type SubFiltroBandeja = "todos" | "sin_procesar" | "en_curso" | "finalizados";
+
+const ESTADOS_SIN_PROCESAR_BO = new Set(["BORRADOR", "PENDIENTE_PAGO"]);
 
 function formatearFechaCorta(iso: string): string {
   try {
@@ -38,21 +40,42 @@ function formatearFechaCorta(iso: string): string {
 
 export function BackofficeView() {
   const s = useBackofficeState();
-  const [subFiltro, setSubFiltro] = useState<SubFiltroBandeja>("pendientes");
+  const [subFiltro, setSubFiltro] = useState<SubFiltroBandeja>("todos");
 
-  const solicitudesVisibles = useMemo(() => {
-    if (subFiltro === "todas") return s.solicitudes;
-    if (subFiltro === "cerradas") {
-      return s.solicitudes.filter((sol) => sol.estado_actual.es_estado_final);
-    }
-    return s.solicitudes.filter((sol) => !sol.estado_actual.es_estado_final);
-  }, [s.solicitudes, subFiltro]);
-
+  const totalSinProcesar = useMemo(
+    () =>
+      s.solicitudes.filter((sol) => ESTADOS_SIN_PROCESAR_BO.has(sol.estado_actual.codigo)).length,
+    [s.solicitudes]
+  );
+  const totalEnCurso = useMemo(
+    () =>
+      s.solicitudes.filter(
+        (sol) =>
+          !sol.estado_actual.es_estado_final &&
+          !ESTADOS_SIN_PROCESAR_BO.has(sol.estado_actual.codigo)
+      ).length,
+    [s.solicitudes]
+  );
   const totalPendientes = useMemo(
     () => s.solicitudes.filter((sol) => !sol.estado_actual.es_estado_final).length,
     [s.solicitudes]
   );
   const totalCerradas = s.solicitudes.length - totalPendientes;
+
+  const solicitudesVisibles = useMemo(() => {
+    if (subFiltro === "todos") return s.solicitudes;
+    if (subFiltro === "sin_procesar") {
+      return s.solicitudes.filter((sol) => ESTADOS_SIN_PROCESAR_BO.has(sol.estado_actual.codigo));
+    }
+    if (subFiltro === "finalizados") {
+      return s.solicitudes.filter((sol) => sol.estado_actual.es_estado_final);
+    }
+    return s.solicitudes.filter(
+      (sol) =>
+        !sol.estado_actual.es_estado_final &&
+        !ESTADOS_SIN_PROCESAR_BO.has(sol.estado_actual.codigo)
+    );
+  }, [s.solicitudes, subFiltro]);
 
   if (!s.usuario && !s.cargando) {
     return (
@@ -206,30 +229,31 @@ export function BackofficeView() {
                   onBuscar={s.cargarBandeja}
                 />
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                     {(
                       [
-                        ["pendientes", `Por atender (${totalPendientes})`],
-                        ["todas", `Todas (${s.solicitudes.length})`],
-                        ["cerradas", `Historial cerrado (${totalCerradas})`],
+                        ["todos", `Todos (${s.solicitudes.length})`],
+                        ["sin_procesar", `Sin procesar (${totalSinProcesar})`],
+                        ["en_curso", `En curso (${totalEnCurso})`],
+                        ["finalizados", `Finalizados (${totalCerradas})`],
                       ] as const
                     ).map(([id, etiqueta]) => (
                       <button
                         key={id}
                         type="button"
                         onClick={() => setSubFiltro(id)}
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        className={`rounded-xl px-4 py-2.5 text-center text-sm font-semibold transition sm:rounded-full ${
                           subFiltro === id
-                            ? "bg-[#0F294A] text-white"
-                            : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            ? "bg-[#0F294A] text-white shadow-xs"
+                            : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                         }`}
                       >
                         {etiqueta}
                       </button>
                     ))}
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="hidden text-xs text-slate-500 lg:inline">
                     Haz clic en una solicitud para abrir su espacio de atención.
                   </span>
                 </div>
@@ -245,8 +269,8 @@ export function BackofficeView() {
                       No hay solicitudes en esta vista
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {subFiltro === "pendientes" && s.solicitudes.length > 0
-                        ? "Todas las solicitudes actuales están cerradas. Revisa la pestaña «Historial cerrado»."
+                      {subFiltro !== "todos" && s.solicitudes.length > 0
+                        ? "Prueba cambiando el filtro superior para ver los demás expedientes."
                         : "Prueba ajustando tu búsqueda o los filtros de estado."}
                     </p>
                   </div>
@@ -314,7 +338,7 @@ export function BackofficeView() {
                             </div>
 
                             <div className="flex shrink-0 items-center">
-                              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F294A] px-4 py-2 text-xs font-semibold text-white transition group-hover:bg-[#2563EB]">
+                              <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white transition group-hover:bg-[#2563EB] sm:w-auto sm:py-2 sm:text-xs">
                                 {sol.estado_actual.es_estado_final
                                   ? "Ver expediente"
                                   : "Atender"}
