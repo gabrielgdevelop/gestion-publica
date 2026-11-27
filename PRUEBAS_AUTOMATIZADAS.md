@@ -2,7 +2,7 @@
 
 > **Archivo de suite maestra:** `backend/tests/test_tramitesve_master_suite.py`  
 > **Configuración Pytest:** `backend/pytest.ini`  
-> **Total de pruebas en la suite maestra:** **31 pruebas automatizadas (`T-01` a `T-31`)** clasificadas bajo el estándar **Small / Medium / Large** (*Software Engineering at Google*).
+> **Total de pruebas en la suite maestra:** **37 pruebas automatizadas (`T-01` a `T-37`)** clasificadas bajo el estándar **Small / Medium / Large** (*Software Engineering at Google*), incluyendo auditoría integral **E2E, caja blanca, caja negra, seguridad defensiva (IDOR, price tampering, anti-DoS 429, SQLi/XSS, Magic Bytes, HMAC anti-replay) y marco legal venezolano (doc. 72 págs.)**.
 
 ---
 
@@ -90,15 +90,31 @@ pnpm run build
 | **T-29** | `test_t29_bloqueo_logico_dag_cedula_partida_y_notas` | Bloqueo lógico real del grafo DAG: sin cédula verificada bloquea RIF y Partida SAREN (`409`); con cédula pero sin Partida bloquea Notas/Título MPPE (`409`, tanto en `/autoevaluar/` como en `/solicitudes/`); al resguardar Partida en Bóveda desbloquea Notas (`200`). | Garantiza el orden lógico `Cédula → Partida de Nacimiento → Notas Certificadas` y `Cédula → RIF` sin posibilidad de bypass por API. |
 | **T-30** | `test_t30_cita_mayor_un_anio_superior_y_registro_doc_en_ente_federado` | (1) Al aprobar un documento al 100% (`PARTIDA_NACIMIENTO`), se sincroniza vía Outbox hacia `db_entes_federados` (`saren.registros`) y queda consultable en `gov-interop-ms`. (2) Si un funcionario propone una cita `> 1 año`, exige motivo, queda `PENDIENTE_SUPERIOR`, bloquea autoaprobación (`403`) y el superior (`JEFE_SEDE_DIRECTOR`) aprueba o corrige la fecha dentro del Backoffice. | Confirma registro real en BD de entes federados y control jerárquico anti-retrasos mayores a 1 año. |
 | **T-31** | `test_t31_bounded_least_busy_wip_limit_backpressure_y_pull` | **Bounded Least-Busy con WIP Limit y Backpressure:** con tope `MAX_EXPEDIENTES_ABIERTOS_POR_FUNCIONARIO = 2`, asigna solo 2 expedientes al funcionario y retiene el 3.º (regular) y 4.º (Adulto Mayor) en la cola institucional (`funcionario_asignado=None`). Al cerrar el #1 (`FINALIZADA`), el Pull automático con `SKIP LOCKED` asigna primero al Adulto Mayor (#4). | Garantiza cero sobrecarga de funcionarios, cola de desborde sin secuestro de expedientes y prioridad real para Adulto Mayor al drenar cupos. |
+| **T-32** | `test_t32_seguridad_idor_price_tampering_y_self_booking` | **Caja Negra (IDOR + Price Tampering + Auto-cita):** Ciudadano B intenta leer expediente, PDF, documento y orden de pago de Ciudadano A (`403`); Ciudadano A intenta manipular `monto_usd: "0.01"` en un trámite de \$25 (el servidor cobra \$25.00 exactos); Ciudadano A intenta auto-agendar cita por API (`403`). | Confirma aislamiento total entre ciudadanos, cálculo arancelario 100% del lado servidor y bloqueo de bypass de citas. |
+| **T-33** | `test_t33_seguridad_archivos_magic_bytes_pdf_js_tamano_y_traversal` | **Seguridad de Archivos:** rechaza `.pdf` con Magic Bytes de ejecutable (`MZ`), PDF con `/JavaScript` activo y archivos `> 5 MB` (`400`); valida sanitización anti-Path Traversal Unix (`../../`) y Windows (`..\\..\\`). | Cero archivos falsificados, cero scripts activos en PDF, protección anti-DoS de disco y cero traversal. |
+| **T-34** | `test_t34_seguridad_jwt_revocado_hmac_replay_sqli_xss_y_open_redirect` | **Seguridad Cripto/Web:** reutilización de JWT tras logout (`401` vía blacklist Redis), `gov-interop-ms` sin HMAC (`401`), timestamp expirado `> 300s` (`401`) y firma adulterada (`403`); SQLi en buscador (`200` sin daño), XSS escapado en correos y bloqueo de `origin=javascript:` en QR. | Confirma revocación instantánea, anti-replay HMAC, parametrización ORM, escape HTML y anti-Open-Redirect. |
+| **T-35** | `test_t35_anti_dos_rate_limiting_auth_burst_429` | **Anti-DoS / Throttling:** ráfaga superior a `20 req/min` (`auth_burst`) contra `POST /api/v1/auth/login/`. | Dispara `429 Too Many Requests` frenando fuerza bruta y saturación. |
+| **T-36** | `test_t36_marco_legal_venezuela_doc_72_paginas` | **Marco Legal Venezuela (Doc. 72 págs.):** Módulo 11 oficial con Digitel (`J-30468971-3`) y SENIAT (`G-20000303-0`); SAREN Providencia 002 Art. 6 (PyME exonerada `\$0.00` vs C.A. `\$120.00`); SAIME Pasaporte vigencia 5 años (`< 12`) vs 10 años (`18+`) y alerta Centro Simón Bolívar en Habilitado 48h (`\$350`); Pago Móvil rechaza prefijo móvil no venezolano y fechas futuras (`400`). | Valida apego estricto al ordenamiento jurídico venezolano 2026. |
 
 ---
 
-### C. Pruebas Large — Resiliencia ante caos y rendimiento en Redis Edge
+### C. Pruebas Large — Resiliencia ante caos, QR ISO 18004 en Redis Edge y E2E Completo
 
 | ID | Función de prueba | Qué valida exactamente | Resultado esperado |
 |---|---|---|---|
 | **T-24** | `test_t24_chaos_outbox_resilience_and_idempotent_retry` | Tumba `SAREN` en `gov-interop-ms` (`/_chaos/toggle/SAREN`), aprueba expediente (queda `EventoOutbox` en `FALLIDO`), levanta `SAREN` y reintenta dos veces el mismo evento. | Primer reintento sincroniza (`ENVIADO`), segundo reintento retorna `idempotent_replay=True` con el mismo número de registro (cero duplicados). |
-| **T-25** | `test_t25_redis_qr_polimorfico_sub_50ms` | Consulta pública de verificación QR (`/api/verificar/<token>/`) servida desde caché `REDIS_EDGE`. | `200 OK`, `origen_consulta == "REDIS_EDGE"` y latencia medida estrictamente `< 50 ms`. |
+| **T-25** | `test_t25_redis_qr_polimorfico_sub_50ms` | (1) Consulta pública de verificación QR (`/api/verificar/<token>/`) servida desde caché `REDIS_EDGE` en `< 50 ms`. (2) Descarga `GET /api/v1/tramites/verificar/<token>/qr/?origin=https://tramites.gob.ve` y **decodifica el PNG real ISO/IEC 18004 con `cv2.QRCodeDetector().detectAndDecode()`**. | `200 OK`, `origen_consulta == "REDIS_EDGE"`, latencia `< 50 ms`, PNG válido y URL decodificada idéntica a `https://tramites.gob.ve/verificar/<token>`. |
+| **T-37** | `test_t37_e2e_ciclo_completo_y_caja_blanca_maquina_estados` | **E2E + Caja Blanca FSM:** ciclo completo `Iniciar → Subir PDF → Pago Móvil → Conciliación → Aprobación 100% docs → PREVALIDADA_QR → Cita → Taquilla → APROBADO → FINALIZADA`, verificando bloqueo de saltos ilegales (`BORRADOR → FINALIZADA`), inmutabilidad en estado final, invalidación automática de caché Redis QR (`FINALIZADA` visible al instante) y descarga del PDF oficial. | Todo el flujo de punta a punta cierra en `FINALIZADA` con PDF y QR sincronizados al instante y FSM blindada. |
+
+### Cómo probar el Código QR ISO/IEC 18004 manualmente y por automatización
+- **Prueba automatizada (`T-25`):**
+  ```bash
+  docker compose exec -T api-node-1 pytest -v tests/test_tramitesve_master_suite.py -k "t25"
+  ```
+- **Prueba manual con cámara móvil:**
+  1. Abre cualquier expediente en `/mi-panel` → pestaña **Comprobante QR** (o descarga el **PDF oficial**).
+  2. Apunta la cámara de cualquier teléfono iOS/Android al QR: abre al instante `<origen>/verificar/<qr_token_hash>`.
+  3. Verifica también el endpoint directo del PNG: `curl -I "http://localhost:8080/api/v1/tramites/verificar/<CODIGO_EXPEDIENTE>/qr/?origin=http://localhost:3000"` (`HTTP 200`, `Content-Type: image/png`).
 
 ---
 

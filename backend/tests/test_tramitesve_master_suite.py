@@ -1108,3 +1108,407 @@ def test_t31_bounded_least_busy_wip_limit_backpressure_y_pull(settings):
     assert s3_cola_regular.funcionario_asignado_id is None
 
 
+# ---------------------------------------------------------------------------
+# AUDITORÍA QA INTEGRAL: CAJA NEGRA, CAJA BLANCA, SEGURIDAD, RATE LIMIT,
+# LEYES DE VENEZUELA (DOC 72 PÁGS.) Y E2E COMPLETO (T-32 a T-37)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t32_seguridad_idor_price_tampering_y_self_booking():
+    """T-32 (Caja Negra): IDOR en expedientes/PDF/docs/pagos, manipulación de precio y auto-cita."""
+    c_a = _login_client("ciudadano.con.rif@tramites.gob.ve")
+    c_b = _login_client("ciudadano.sin.rif@tramites.gob.ve")
+
+    # Ciudadano A crea expediente SAREN ($25) y adjunta PDF válido
+    r_exp = c_a.post(
+        "/api/v1/tramites/solicitudes/iniciar/",
+        {"tramite_slug": "protocolizacion-titulo-universitario", "respuestas": {}},
+        format="json",
+    )
+    assert r_exp.status_code == 201
+    sol_id = r_exp.data["id"]
+
+    doc = DocumentoSolicitud.objects.filter(solicitud_id=sol_id).first()
+    pdf_ok = SimpleUploadedFile("titulo.pdf", b"%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF", content_type="application/pdf")
+    r_up = c_a.post(
+        f"/api/v1/tramites/solicitudes/{sol_id}/documentos/",
+        {"requisito_id": doc.requisito_id, "archivo": pdf_ok},
+        format="multipart",
+    )
+    assert r_up.status_code == 200
+
+    # 1. Price Tampering: Ciudadano A intenta forzar monto_usd = 0.01 -> servidor cobra $25.00 reales
+    r_ord = c_a.post(
+        "/api/v1/pagos/ordenes/",
+        {"solicitud_id": sol_id, "monto_usd": "0.01"},
+        format="json",
+    )
+    assert r_ord.status_code == 201
+    assert Decimal(r_ord.data["monto_usd"]) == Decimal("25.00")
+    cod_orden = r_ord.data["codigo_orden"]
+
+    # 2. IDOR: Ciudadano B NO puede leer expediente, PDF, documento ni orden de pago de Ciudadano A
+    assert c_b.get(f"/api/v1/tramites/solicitudes/{sol_id}/").status_code == 403
+    assert c_b.get(f"/api/v1/tramites/solicitudes/{sol_id}/comprobante-pdf/").status_code == 403
+    assert c_b.get(f"/api/v1/tramites/documentos/{doc.id}/descargar/").status_code == 403
+    assert c_b.get(f"/api/v1/pagos/ordenes/{cod_orden}/").status_code == 403
+    r_idor_pago = c_b.post(
+        f"/api/v1/pagos/ordenes/{cod_orden}/reportar-pago/",
+        {
+            "banco_emisor_codigo": "0102",
+            "telefono_emisor": "04141234567",
+            "cedula_titular": "V-28333444",
+            "numero_referencia": "99887766",
+            "fecha_pago": date.today().isoformat(),
+            "monto_reportado_bs": r_ord.data["monto_bs"],
+        },
+        format="json",
+    )
+    assert r_idor_pago.status_code == 403
+
+    # 3. Bloqueo de auto-agendamiento ciudadano (solo el organismo asigna citas)
+    r_self_cita = c_a.post(
+        f"/api/v1/tramites/solicitudes/{sol_id}/cita/",
+        {"sede_id": 1, "fecha": (date.today() + timedelta(days=5)).isoformat(), "bloque_horario": "09:00 - 10:00"},
+        format="json",
+    )
+    assert r_self_cita.status_code == 403
+
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t33_seguridad_archivos_magic_bytes_pdf_js_tamano_y_traversal():
+    """T-33 (Seguridad Archivos): Magic Bytes spoofing, PDF con /JavaScript, DoS >5MB y Path Traversal."""
+    from apps.core.services.validacion_archivos import sanitizar_nombre_archivo
+
+    c_a = _login_client("ciudadano.con.rif@tramites.gob.ve")
+    r_exp = c_a.post(
+        "/api/v1/tramites/solicitudes/iniciar/",
+        {"tramite_slug": "protocolizacion-titulo-universitario", "respuestas": {}},
+        format="json",
+    )
+    sol_id = r_exp.data["id"]
+    doc = DocumentoSolicitud.objects.filter(solicitud_id=sol_id).first()
+
+    # 1. Spoofing de Magic Bytes (EXE/texto disfrazado de .pdf) -> 400
+    fake_pdf = SimpleUploadedFile("falso.pdf", b"MZ\x90\x00ESTE_NO_ES_PDF", content_type="application/pdf")
+    r_fake = c_a.post(
+        f"/api/v1/tramites/solicitudes/{sol_id}/documentos/",
+        {"requisito_id": doc.requisito_id, "archivo": fake_pdf},
+        format="multipart",
+    )
+    assert r_fake.status_code == 400
+
+    # 2. PDF con payload activo /JavaScript -> 400
+    js_pdf = SimpleUploadedFile(
+        "malicioso.pdf",
+        b"%PDF-1.7\n1 0 obj << /S /JavaScript /JS (app.alert(1)) >> endobj\n%%EOF",
+        content_type="application/pdf",
+    )
+    r_js = c_a.post(
+        f"/api/v1/tramites/solicitudes/{sol_id}/documentos/",
+        {"requisito_id": doc.requisito_id, "archivo": js_pdf},
+        format="multipart",
+    )
+    assert r_js.status_code == 400
+
+    # 3. Archivo > 5MB (anti-DoS de almacenamiento) -> 400
+    huge_pdf = SimpleUploadedFile(
+        "gigante.pdf",
+        b"%PDF-1.4\n" + (b"A" * (6 * 1024 * 1024)),
+        content_type="application/pdf",
+    )
+    r_huge = c_a.post(
+        f"/api/v1/tramites/solicitudes/{sol_id}/documentos/",
+        {"requisito_id": doc.requisito_id, "archivo": huge_pdf},
+        format="multipart",
+    )
+    assert r_huge.status_code == 400
+
+    # 4. Path Traversal sanitizado estrictamente
+    assert sanitizar_nombre_archivo("../../etc/passwd.pdf") == "passwd.pdf"
+    assert ".." not in sanitizar_nombre_archivo("..\\..\\windows\\system32\\cmd.exe")
+
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t34_seguridad_jwt_revocado_hmac_replay_sqli_xss_y_open_redirect():
+    """T-34 (Seguridad Cripto/Web): JWT revocado en Redis, HMAC anti-replay >300s, SQLi, XSS y Open Redirect QR."""
+    import hashlib
+    import hmac
+    import httpx
+    import cv2
+    import numpy as np
+    from django.conf import settings
+    from apps.core.services.notification_dispatcher import _render_html
+
+    # 1. Logout revoca JTI en Redis: reutilizar el mismo access token devuelve 401
+    c = _login_client("ciudadano.con.rif@tramites.gob.ve")
+    assert c.get("/api/v1/auth/me/").status_code == 200
+    assert c.post("/api/v1/auth/logout/").status_code == 200
+    assert c.get("/api/v1/auth/me/").status_code == 401
+
+    # 2. gov-interop-ms rechaza peticiones sin HMAC (401), timestamp expirado >300s (401) y firma adulterada (403)
+    base = settings.GOV_INTEROP_BASE_URL
+    r_no_hdr = httpx.get(f"{base}/consulta", params={"ente": "SAIME", "documento": "V-20111222"}, timeout=5)
+    assert r_no_hdr.status_code == 401
+
+    ts_viejo = str(int(time.time()) - 400)
+    canonical = "ente=SAIME&documento=V-20111222&codigo_dea="
+    sig_vieja = hmac.new(
+        settings.GOV_INTEROP_HMAC_SECRET.encode("utf-8"),
+        f"{ts_viejo}.{canonical}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    r_replay = httpx.get(
+        f"{base}/consulta",
+        params={"ente": "SAIME", "documento": "V-20111222", "codigo_dea": ""},
+        headers={"X-TramitesVE-Timestamp": ts_viejo, "X-TramitesVE-Signature": sig_vieja},
+        timeout=5,
+    )
+    assert r_replay.status_code == 401
+
+    r_bad_sig = httpx.get(
+        f"{base}/consulta",
+        params={"ente": "SAIME", "documento": "V-20111222", "codigo_dea": ""},
+        headers={"X-TramitesVE-Timestamp": str(int(time.time())), "X-TramitesVE-Signature": "0" * 64},
+        timeout=5,
+    )
+    assert r_bad_sig.status_code == 403
+
+    # 3. SQLi en buscadores no rompe el ORM ni altera tablas
+    pub = APIClient()
+    r_sqli = pub.get("/api/v1/tramites/", {"q": "' OR '1'='1; DROP TABLE identidad.perfiles;--"})
+    assert r_sqli.status_code == 200
+    assert Perfil.objects.count() >= 19
+
+    # 4. XSS escapado en plantillas HTML de correos
+    html = _render_html("Aviso <script>alert(1)</script>", "Cuerpo <img src=x onerror=alert(1)>")
+    assert "<script>" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+
+    # 5. Open Redirect bloqueado en /qr/?origin=javascript:alert(1)
+    from apps.tramites.services.pdf_service import resolver_base_url_frontend
+
+    assert resolver_base_url_frontend("javascript:alert(1)") == "http://localhost:3000"
+    assert resolver_base_url_frontend("data:text/html,<script>1</script>") == "http://localhost:3000"
+
+    c2 = _login_client("ciudadano.con.rif@tramites.gob.ve")
+    r_exp = c2.post("/api/v1/tramites/solicitudes/iniciar/", {"tramite_slug": "renovacion-cedula-identidad"}, format="json")
+    token = r_exp.data["verification_token"]
+    r_qr_evil = pub.get(f"/api/v1/tramites/verificar/{token}/qr/?origin=javascript:alert(1)")
+    assert r_qr_evil.status_code == 200
+    img_cv = cv2.imdecode(np.frombuffer(r_qr_evil.content, dtype=np.uint8), cv2.IMREAD_COLOR)
+    decod, _, _ = cv2.QRCodeDetector().detectAndDecode(img_cv)
+    assert decod == f"http://localhost:3000/verificar/{token}"
+    assert "javascript:" not in decod.lower()
+
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t35_anti_dos_rate_limiting_auth_burst_429():
+    """T-35 (Anti-DoS / Throttling): ráfaga >20 req/min en /auth/login/ dispara HTTP 429."""
+    cache.clear()
+    pub = APIClient()
+    codigos = []
+    for _ in range(23):
+        r = pub.post(
+            "/api/v1/auth/login/",
+            {"email": "noexiste@tramites.gob.ve", "password": "BadPassword123!"},
+            format="json",
+        )
+        codigos.append(r.status_code)
+    assert 429 in codigos, f"Se esperaba bloqueo 429 por rate limiting, códigos recibidos: {codigos}"
+
+
+@pytest.mark.medium
+@pytest.mark.django_db
+def test_t36_marco_legal_venezuela_doc_72_paginas():
+    """T-36 (Leyes Venezuela · Doc 72 págs.): Módulo 11 Digitel/SENIAT, PYME Prov. 002, Pasaporte 5/10a + 48h CSB y Pago Móvil."""
+    # 1. Casos borde oficiales Módulo 11 del documento de 72 páginas
+    assert validar_rif("J-30468971-3") is True   # Digitel (suma 184, resto 8 -> 3)
+    assert validar_rif("G-20000303-0") is True   # SENIAT
+    assert validar_rif("J-30468971-9") is False  # Dígito verificador alterado
+
+    c_ciu = _login_client("ciudadano.con.rif@tramites.gob.ve")
+
+    # 2. SAREN Providencia 002, Art. 6: PyME exonerada ($0.00) vs C.A. ordinaria ($120.00)
+    r_pyme = c_ciu.post(
+        "/api/v1/tramites/constitucion-empresa-mercantil/autoevaluar/",
+        {"respuestas": {"tipo_empresa": "pyme"}},
+        format="json",
+    )
+    assert r_pyme.status_code == 200
+    assert Decimal(r_pyme.data["total_usd"]) == Decimal("0.00")
+
+    r_ca = c_ciu.post(
+        "/api/v1/tramites/constitucion-empresa-mercantil/autoevaluar/",
+        {"respuestas": {"tipo_empresa": "ca"}},
+        format="json",
+    )
+    assert r_ca.status_code == 200
+    assert Decimal(r_ca.data["total_usd"]) == Decimal("120.00")
+
+    # 3. SAIME Pasaporte: vigencia 5 años (<12) vs 10 años (18+) y aviso exclusivo Centro Simón Bolívar en 48h
+    r_p_menor = c_ciu.post(
+        "/api/v1/tramites/emision-pasaporte-ordinario/autoevaluar/",
+        {"respuestas": {"rango_edad": "0_2", "modalidad": "ordinaria"}},
+        format="json",
+    )
+    assert r_p_menor.status_code == 200
+    assert r_p_menor.data["vigencia_pasaporte_anios"] == 5
+    assert Decimal(r_p_menor.data["total_usd"]) == Decimal("108.00")
+
+    r_p_48h = c_ciu.post(
+        "/api/v1/tramites/emision-pasaporte-ordinario/autoevaluar/",
+        {"respuestas": {"rango_edad": "18_mas", "modalidad": "habilitada_48h"}},
+        format="json",
+    )
+    assert r_p_48h.status_code == 200
+    assert r_p_48h.data["vigencia_pasaporte_anios"] == 10
+    assert Decimal(r_p_48h.data["total_usd"]) == Decimal("350.00")
+    assert any(a.get("codigo") == "INFO_PASAPORTE_48H_CSB" for a in r_p_48h.data["alertas"])
+
+    # 4. Pago Móvil Sección 5.6: rechaza prefijo de teléfono no venezolano y fecha futura
+    s_id = c_ciu.post(
+        "/api/v1/tramites/solicitudes/iniciar/",
+        {"tramite_slug": "protocolizacion-titulo-universitario"},
+        format="json",
+    ).data["id"]
+    o_cod = c_ciu.post("/api/v1/pagos/ordenes/", {"solicitud_id": s_id}, format="json").data["codigo_orden"]
+
+    r_tel_bad = c_ciu.post(
+        f"/api/v1/pagos/ordenes/{o_cod}/reportar-pago/",
+        {
+            "banco_emisor_codigo": "0102",
+            "telefono_emisor": "09991234567",
+            "cedula_titular": "V-20111222",
+            "numero_referencia": "12345678",
+            "fecha_pago": date.today().isoformat(),
+            "monto_reportado_bs": "23108.75",
+        },
+        format="json",
+    )
+    assert r_tel_bad.status_code == 400
+
+    r_fecha_fut = c_ciu.post(
+        f"/api/v1/pagos/ordenes/{o_cod}/reportar-pago/",
+        {
+            "banco_emisor_codigo": "0102",
+            "telefono_emisor": "04141234567",
+            "cedula_titular": "V-20111222",
+            "numero_referencia": "12345679",
+            "fecha_pago": (date.today() + timedelta(days=5)).isoformat(),
+            "monto_reportado_bs": "23108.75",
+        },
+        format="json",
+    )
+    assert r_fecha_fut.status_code == 400
+
+
+@pytest.mark.large
+@pytest.mark.django_db
+def test_t37_e2e_ciclo_completo_y_caja_blanca_maquina_estados():
+    """T-37 (E2E + Caja Blanca FSM): ciclo completo Ciudadano -> Pago -> Backoffice -> Cita -> Finalizada + saltos ilegales."""
+    from apps.instituciones.models import Sede
+    from apps.tramites.services.maquina_estados import transicionar_estado_solicitud
+    from rest_framework.exceptions import ValidationError as DRFValidationError
+
+    c_ciu = _login_client("ciudadano.con.rif@tramites.gob.ve")
+    c_jefe = _login_client("jefe.saren@tramites.gob.ve")
+    func_jefe = Perfil.objects.get(user__email="jefe.saren@tramites.gob.ve")
+
+    # 1. Iniciar expediente SAREN
+    r_exp = c_ciu.post(
+        "/api/v1/tramites/solicitudes/iniciar/",
+        {"tramite_slug": "protocolizacion-titulo-universitario", "respuestas": {}},
+        format="json",
+    )
+    assert r_exp.status_code == 201
+    sol_id = r_exp.data["id"]
+    token = r_exp.data["verification_token"]
+
+    # Caja blanca FSM: no se puede saltar de BORRADOR directo a FINALIZADA
+    sol_obj = SolicitudTramite.objects.select_related("estado_actual", "tipo_tramite__institucion").get(pk=sol_id)
+    with pytest.raises(DRFValidationError):
+        transicionar_estado_solicitud(sol_obj, "FINALIZADA", func_jefe, institucion=sol_obj.tipo_tramite.institucion)
+
+    # 2. Subir todos los recaudos pendientes -> pasa a EN_REVISION_DOCS
+    for doc in DocumentoSolicitud.objects.filter(solicitud_id=sol_id, estado__codigo="PENDIENTE"):
+        pdf = SimpleUploadedFile(f"doc_{doc.id}.pdf", b"%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF", content_type="application/pdf")
+        r_up = c_ciu.post(
+            f"/api/v1/tramites/solicitudes/{sol_id}/documentos/",
+            {"requisito_id": doc.requisito_id, "archivo": pdf},
+            format="multipart",
+        )
+        assert r_up.status_code == 200
+
+    # 3. Pago Móvil -> REPORTADA -> Funcionario verifica -> CONCILIADA
+    r_ord = c_ciu.post("/api/v1/pagos/ordenes/", {"solicitud_id": sol_id}, format="json")
+    assert r_ord.status_code == 201
+    r_rep = c_ciu.post(
+        f"/api/v1/pagos/ordenes/{r_ord.data['codigo_orden']}/reportar-pago/",
+        {
+            "banco_emisor_codigo": "0134",
+            "telefono_emisor": "04125551234",
+            "cedula_titular": "V-20111222",
+            "numero_referencia": "44556677",
+            "fecha_pago": date.today().isoformat(),
+            "monto_reportado_bs": r_ord.data["monto_bs"],
+        },
+        format="json",
+    )
+    assert r_rep.status_code == 200
+    assert c_jefe.post(
+        f"/api/v1/pagos/ordenes/{r_ord.data['codigo_orden']}/verificar/",
+        {"aprobar": True},
+        format="json",
+    ).status_code == 200
+
+    # 4. Funcionario aprueba 100% documentos -> auto-promueve a PREVALIDADA_QR
+    for doc in DocumentoSolicitud.objects.filter(solicitud_id=sol_id).exclude(estado__codigo__in=["APROBADO", "EXONERADO_INTEROPERABILIDAD"]):
+        r_rev = c_jefe.patch(
+            f"/api/v1/tramites/backoffice/documentos/{doc.id}/revisar/",
+            {"estado_codigo": "APROBADO", "observacion": "Conforme E2E"},
+            format="json",
+        )
+        assert r_rev.status_code == 200
+
+    # 5. Funcionario asigna cita -> CITA_AGENDADA -> EN_TAQUILLA -> APROBADO -> FINALIZADA
+    sede = Sede.objects.filter(institucion__siglas="SAREN", activa=True).first()
+    r_cita = c_jefe.post(
+        f"/api/v1/tramites/backoffice/solicitudes/{sol_id}/cita/",
+        {"sede_id": sede.id, "fecha": (date.today() + timedelta(days=3)).isoformat(), "bloque_horario": "09:00 - 10:00"},
+        format="json",
+    )
+    assert r_cita.status_code == 200
+    assert r_cita.data["estado_actual"]["codigo"] == "CITA_AGENDADA"
+
+    for est_sig in ("EN_TAQUILLA", "APROBADO", "FINALIZADA"):
+        r_st = c_jefe.post(
+            f"/api/v1/tramites/backoffice/solicitudes/{sol_id}/estado/",
+            {"estado_codigo": est_sig, "observacion": f"Paso E2E {est_sig}"},
+            format="json",
+        )
+        assert r_st.status_code == 200, r_st.data
+
+    # 6. Estado final es inmutable (no se puede reabrir ni mutar)
+    r_mut = c_jefe.post(
+        f"/api/v1/tramites/backoffice/solicitudes/{sol_id}/estado/",
+        {"estado_codigo": "RECHAZADA", "observacion": "Intento ilegal"},
+        format="json",
+    )
+    assert r_mut.status_code == 400
+
+    # 7. PDF oficial y QR verificable operativos al final del ciclo
+    r_pdf = c_ciu.get(f"/api/v1/tramites/solicitudes/{sol_id}/comprobante-pdf/")
+    assert r_pdf.status_code == 200
+    assert r_pdf.content.startswith(b"%PDF")
+
+    r_pub = APIClient().get(f"/api/v1/tramites/verificar/{token}/")
+    assert r_pub.status_code == 200
+    assert r_pub.data["estado_codigo"] == "FINALIZADA"
+
+
+
