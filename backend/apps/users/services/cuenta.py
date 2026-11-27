@@ -8,6 +8,7 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from datetime import date
+from django.core.exceptions import ValidationError as DjangoValidationError
 from apps.users.models import Perfil, Sexo
 from .correo_otp import enviar_correo_otp
 
@@ -52,10 +53,14 @@ def actualizar_datos_perfil(user: User, perfil: Perfil, datos: dict[str, Any]) -
     if "telefono" in datos:
         perfil.telefono = datos["telefono"].strip()
 
-    if "rif" in datos:
-        perfil.rif = (datos["rif"] or "").strip().upper()
-
     perfil.save()
+
+    if "rif" in datos:
+        try:
+            perfil.asignar_rif(datos["rif"] or "", es_principal=True)
+        except DjangoValidationError as exc:
+            raise ValidationError({"detail": exc.messages[0] if exc.messages else str(exc)}) from exc
+
     return perfil
 
 

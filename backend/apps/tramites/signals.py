@@ -14,7 +14,12 @@ from apps.tramites.models import (
     HistorialTipoTramites,
     TipoTramite,
 )
-from apps.users.models import AsignacionFuncionario, Perfil
+from apps.users.models import (
+    AsignacionFuncionario,
+    Perfil,
+    PerfilDireccion,
+    PerfilRegistroFiscal,
+)
 
 
 @receiver(pre_save, sender=DocumentoSolicitud)
@@ -110,9 +115,7 @@ def _capturar_previo_perfil(sender, instance: Perfil, **kwargs):
             "numero_documento",
             "denominacion_principal",
             "denominacion_secundaria",
-            "rif",
             "telefono",
-            "direccion_id",
             "identidad_verificada_ocr",
         ).first()
         instance._prev_perfil = prev
@@ -128,9 +131,7 @@ def _registrar_historial_perfil(sender, instance: Perfil, created: bool, **kwarg
         "numero_documento": instance.numero_documento,
         "denominacion_principal": instance.denominacion_principal,
         "denominacion_secundaria": instance.denominacion_secundaria,
-        "rif": instance.rif,
         "telefono": instance.telefono,
-        "direccion_id": instance.direccion_id,
         "identidad_verificada_ocr": instance.identidad_verificada_ocr,
     }
     if created or prev != actual:
@@ -146,6 +147,40 @@ def _registrar_historial_perfil(sender, instance: Perfil, created: bool, **kwarg
             identidad_verificada_ocr=instance.identidad_verificada_ocr,
             motivo_cambio="CREACION" if created else "ACTUALIZACION",
         )
+
+
+@receiver(post_save, sender=PerfilRegistroFiscal)
+def _registrar_historial_perfil_rif(sender, instance: PerfilRegistroFiscal, created: bool, **kwargs):
+    perfil = instance.perfil
+    HistorialPerfiles.objects.create(
+        perfil=perfil,
+        tipo_documento_id=perfil.tipo_documento_id,
+        numero_documento=perfil.numero_documento,
+        denominacion_principal=perfil.denominacion_principal,
+        denominacion_secundaria=perfil.denominacion_secundaria,
+        rif=perfil.rif,
+        telefono=perfil.telefono,
+        direccion_id=perfil.direccion_id,
+        identidad_verificada_ocr=perfil.identidad_verificada_ocr,
+        motivo_cambio="ASIGNACION_RIF" if created else "ACTUALIZACION_RIF",
+    )
+
+
+@receiver(post_save, sender=PerfilDireccion)
+def _registrar_historial_perfil_direccion(sender, instance: PerfilDireccion, created: bool, **kwargs):
+    perfil = instance.perfil
+    HistorialPerfiles.objects.create(
+        perfil=perfil,
+        tipo_documento_id=perfil.tipo_documento_id,
+        numero_documento=perfil.numero_documento,
+        denominacion_principal=perfil.denominacion_principal,
+        denominacion_secundaria=perfil.denominacion_secundaria,
+        rif=perfil.rif,
+        telefono=perfil.telefono,
+        direccion_id=perfil.direccion_id,
+        identidad_verificada_ocr=perfil.identidad_verificada_ocr,
+        motivo_cambio="ASIGNACION_DIRECCION" if created else "ACTUALIZACION_DIRECCION",
+    )
 
 
 @receiver(pre_save, sender=AsignacionFuncionario)

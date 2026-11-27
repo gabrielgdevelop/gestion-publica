@@ -9,7 +9,16 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from datetime import date
-from apps.users.models import Direccion, Parroquia, Perfil, Sexo, TipoDocumentoIdentidad
+from django.core.exceptions import ValidationError as DjangoValidationError
+from apps.users.models import (
+    Direccion,
+    Parroquia,
+    Perfil,
+    Sexo,
+    TipoDocumentoIdentidad,
+    normalizar_numero_documento,
+    parsear_rif_canonico,
+)
 from apps.users.selectors.usuario_selectors import existe_correo, existe_documento
 from .correo_otp import enviar_correo_otp
 from .sesion import construir_payload_sesion
@@ -42,14 +51,12 @@ def obtener_o_crear_direccion(dir_data: dict[str, Any]) -> Direccion:
 @transaction.atomic
 def actualizar_direccion_perfil(perfil: Perfil, dir_data: dict[str, Any]) -> Perfil:
     direccion = obtener_o_crear_direccion(dir_data)
-    perfil.direccion = direccion
-    perfil.save(update_fields=["direccion", "actualizado_en"])
+    perfil.asignar_direccion(direccion, es_principal=True)
     return perfil
 
 
 def iniciar_registro_otp(datos: dict[str, Any]) -> str:
     email = datos["email"].strip().lower()
-    numero_doc = datos["numero_documento"].strip()
     tipo_persona = datos["tipo_persona"]
 
     if existe_correo(email):
@@ -61,6 +68,8 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
         )
     except TipoDocumentoIdentidad.DoesNotExist:
         raise ValidationError({"detail": "Tipo de documento inválido."})
+
+    numero_doc = normalizar_numero_documento(datos["numero_documento"], tipo_doc.codigo)
 
     if tipo_doc.tipo_persona.codigo != tipo_persona:
         raise ValidationError(
@@ -94,7 +103,14 @@ def iniciar_registro_otp(datos: dict[str, Any]) -> str:
         raise ValidationError({"detail": "La fecha de nacimiento no puede ser futura."})
 
     sexo_cod = (datos.get("sexo") or "").strip().upper()
-    rif_limpio = (datos.get("rif") or "").strip().upper()
+    rif_entrada = (datos.get("rif") or "").strip().upper()
+    rif_limpio = ""
+    if rif_entrada:
+        try:
+            letra_rif, num9_rif = parsear_rif_canonico(rif_entrada, codigo_tipo_default=tipo_doc.codigo)
+            rif_limpio = f"{letra_rif}-{num9_rif[:8]}-{num9_rif[8]}"
+        except DjangoValidationError as exc:
+            raise ValidationError({"detail": exc.messages[0] if exc.messages else str(exc)}) from exc
 
     cache.set(
         f"reg_otp:{email}",
@@ -175,11 +191,13 @@ def confirmar_registro_otp(email: str, codigo: str) -> dict[str, Any]:
             denominacion_secundaria=denom_s,
             fecha_nacimiento=fecha_nac,
             sexo=sexo_obj,
-            rif=pendiente.get("rif", ""),
             identidad_verificada_ocr=bool(pendiente.get("identidad_verificada_ocr", False)),
-            direccion=direccion,
             telefono=pendiente.get("telefono", ""),
         )
+        if pendiente.get("rif"):
+            perfil.asignar_rif(pendiente["rif"], es_principal=True)
+        if direccion:
+            perfil.asignar_direccion(direccion, es_principal=True)
 
     cache.delete(f"reg_otp:{email}")
     return construir_payload_sesion(user, perfil)

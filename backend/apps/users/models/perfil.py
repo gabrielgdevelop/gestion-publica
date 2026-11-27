@@ -1,25 +1,34 @@
 from datetime import date
 from django.conf import settings
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models
+from django.db.models import Q
 from apps.core.models import TimeStampedModel
 from .catalogos_identidad import Sexo
 from .direccion import Direccion
+from .registro_fiscal import (
+    PerfilDireccion,
+    PerfilRegistroFiscal,
+    RegistroFiscal,
+    normalizar_numero_documento,
+    parsear_rif_canonico,
+)
 from .tipo_documento import TipoDocumentoIdentidad
 
 
 class Perfil(TimeStampedModel):
-    """Perfil normalizado en 3FN.
+    """Perfil normalizado en 3FN estricta (cero columnas opcionales/dispersas como RIF o dirección).
 
     - El tipo de persona se deriva estrictamente de `tipo_documento.tipo_persona` (cero dependencia transitiva).
-    - `denominacion_principal` / `denominacion_secundaria` unifican nombres/apellidos (Natural)
-      y razón social/firma personal (Organización) en exactamente 2 columnas.
+    - `tipo_documento` + `numero_documento` son valores canónicos e INMUTABLES una vez creados.
+    - Los RIFs se asocian mediante `identidad.registros_fiscales` + pivote `identidad.perfil_registros_fiscales` (N:M).
+    - Las direcciones se asocian mediante `identidad.direcciones` + pivote `identidad.perfil_direcciones` (N:M).
     """
 
     class TipoPersonaCodigo:
         NATURAL = "NATURAL"
         ORGANIZACION = "ORGANIZACION"
 
-    # Compatibilidad con referencias existentes Perfil.TipoPersona.*
     TipoPersona = TipoPersonaCodigo
 
     user = models.OneToOneField(
@@ -35,7 +44,6 @@ class Perfil(TimeStampedModel):
     numero_documento = models.CharField(max_length=20)
     denominacion_principal = models.CharField(max_length=150)
     denominacion_secundaria = models.CharField(max_length=150, blank=True, default="")
-    rif = models.CharField(max_length=20, blank=True, default="")
     fecha_nacimiento = models.DateField(null=True, blank=True)
     sexo = models.ForeignKey(
         Sexo,
@@ -45,14 +53,19 @@ class Perfil(TimeStampedModel):
         related_name="perfiles",
     )
     identidad_verificada_ocr = models.BooleanField(default=False)
-    direccion = models.ForeignKey(
-        Direccion,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="perfiles",
-    )
     telefono = models.CharField(max_length=30, blank=True, default="")
+    registros_fiscales = models.ManyToManyField(
+        RegistroFiscal,
+        through=PerfilRegistroFiscal,
+        related_name="perfiles",
+        blank=True,
+    )
+    direcciones = models.ManyToManyField(
+        Direccion,
+        through=PerfilDireccion,
+        related_name="perfiles",
+        blank=True,
+    )
 
     class Meta:
         db_table = '"identidad"."perfiles"'
@@ -60,9 +73,148 @@ class Perfil(TimeStampedModel):
             models.UniqueConstraint(
                 fields=["tipo_documento", "numero_documento"],
                 name="unique_documento_perfil",
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(numero_documento__regex=r"^[A-Z0-9]{5,20}$"),
+                name="chk_perfil_numero_doc_canonico",
+            ),
         ]
 
+    def save(self, *args, **kwargs):
+        if self.pk and not self._state.adding:
+            prev = (
+                Perfil.all_objects.filter(pk=self.pk)
+                .values("tipo_documento_id", "numero_documento")
+                .first()
+            )
+            if prev and (
+                prev["tipo_documento_id"] != self.tipo_documento_id
+                or prev["numero_documento"] != self.numero_documento
+            ):
+                raise PermissionDenied(
+                    "El documento de identidad (tipo_documento y numero_documento) es inmutable."
+                )
+        else:
+            cod_tipo = ""
+            if self.tipo_documento_id:
+                cod_tipo = (
+                    self.tipo_documento.codigo
+                    if hasattr(self, "tipo_documento") and self.tipo_documento
+                    else TipoDocumentoIdentidad.objects.filter(pk=self.tipo_documento_id)
+                    .values_list("codigo", flat=True)
+                    .first()
+                    or ""
+                )
+            limpio = normalizar_numero_documento(self.numero_documento, cod_tipo)
+            if not limpio or len(limpio) < 5:
+                raise ValidationError(
+                    "El número de documento debe almacenarse en formato canónico sin prefijos ni guiones."
+                )
+            self.numero_documento = limpio
+        return super().save(*args, **kwargs)
+
+    # ── Propiedades y helpers N:M para RIF y Dirección ──────────────────────
+    @property
+    def registro_fiscal_principal(self) -> RegistroFiscal | None:
+        if not self.pk:
+            return None
+        vinculo = (
+            self.perfiles_registros_fiscales.filter(activo=True)
+            .select_related("registro_fiscal__tipo_documento")
+            .order_by("-es_principal", "-creado_en")
+            .first()
+        )
+        return vinculo.registro_fiscal if vinculo else None
+
+    @property
+    def rif(self) -> str:
+        rf = self.registro_fiscal_principal
+        return rf.rif_formateado if rf else ""
+
+    @property
+    def direccion(self) -> Direccion | None:
+        if not self.pk:
+            return None
+        vinculo = (
+            self.perfiles_direcciones.filter(activo=True)
+            .select_related("direccion__parroquia__municipio__estado")
+            .order_by("-es_principal", "-creado_en")
+            .first()
+        )
+        return vinculo.direccion if vinculo else None
+
+    @property
+    def direccion_id(self) -> int | None:
+        d = self.direccion
+        return d.id if d else None
+
+    def asignar_rif(
+        self,
+        valor_rif: str,
+        *,
+        es_principal: bool = True,
+        verificado_seniat: bool = False,
+    ) -> RegistroFiscal | None:
+        """Asocia un RIF normalizado al perfil mediante la tabla pivote N:M `perfil_registros_fiscales`."""
+        limpio = (valor_rif or "").strip()
+        if not limpio:
+            self.perfiles_registros_fiscales.filter(activo=True, es_principal=True).update(
+                activo=False, es_principal=False
+            )
+            return None
+
+        cod_default = self.tipo_documento.codigo if self.tipo_documento_id else None
+        letra, numero_9 = parsear_rif_canonico(limpio, codigo_tipo_default=cod_default)
+        tipo_doc_rif = TipoDocumentoIdentidad.objects.filter(codigo=letra).first()
+        if not tipo_doc_rif:
+            raise ValidationError(f"No existe tipo de documento registrado para el prefijo '{letra}'.")
+
+        registro, _ = RegistroFiscal.objects.get_or_create(
+            tipo_documento=tipo_doc_rif,
+            numero_rif=numero_9,
+            defaults={"verificado_seniat": verificado_seniat},
+        )
+        if verificado_seniat and not registro.verificado_seniat:
+            registro.verificado_seniat = True
+            registro.save(update_fields=["verificado_seniat", "actualizado_en"])
+
+        if es_principal:
+            self.perfiles_registros_fiscales.filter(es_principal=True).exclude(
+                registro_fiscal=registro
+            ).update(es_principal=False)
+
+        vinculo, created = PerfilRegistroFiscal.all_objects.get_or_create(
+            perfil=self,
+            registro_fiscal=registro,
+            defaults={"es_principal": es_principal, "activo": True},
+        )
+        if not created:
+            vinculo.eliminado_en = None
+            vinculo.activo = True
+            vinculo.es_principal = es_principal
+            vinculo.save(update_fields=["eliminado_en", "activo", "es_principal", "actualizado_en"])
+        return registro
+
+    def asignar_direccion(self, direccion: Direccion, *, es_principal: bool = True) -> PerfilDireccion:
+        """Asocia una dirección al perfil mediante la tabla pivote N:M `perfil_direcciones`."""
+        if es_principal:
+            self.perfiles_direcciones.filter(es_principal=True).exclude(
+                direccion=direccion
+            ).update(es_principal=False)
+
+        vinculo, created = PerfilDireccion.all_objects.get_or_create(
+            perfil=self,
+            direccion=direccion,
+            defaults={"es_principal": es_principal, "activo": True},
+        )
+        if not created:
+            vinculo.eliminado_en = None
+            vinculo.activo = True
+            vinculo.es_principal = es_principal
+            vinculo.save(update_fields=["eliminado_en", "activo", "es_principal", "actualizado_en"])
+        return vinculo
+
+    # ── Propiedades derivadas ────────────────────────────────────────────────
     @property
     def tipo_persona(self) -> str:
         return self.tipo_documento.tipo_persona.codigo

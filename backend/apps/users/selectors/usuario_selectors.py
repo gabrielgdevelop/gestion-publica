@@ -1,6 +1,12 @@
 from django.contrib.auth.models import User
 from django.db.models import QuerySet
-from apps.users.models import AsignacionFuncionario, Perfil, RolFuncionario, TipoDocumentoIdentidad
+from apps.users.models import (
+    AsignacionFuncionario,
+    Perfil,
+    RolFuncionario,
+    TipoDocumentoIdentidad,
+    normalizar_numero_documento,
+)
 
 
 def listar_tipos_documento_activos(tipo_persona: str | None = None) -> QuerySet[TipoDocumentoIdentidad]:
@@ -31,9 +37,10 @@ def existe_correo(email: str) -> bool:
 
 
 def existe_documento(tipo_doc: TipoDocumentoIdentidad, numero_doc: str) -> bool:
+    numero_limpio = normalizar_numero_documento(numero_doc, tipo_doc.codigo)
     return Perfil.objects.filter(
         tipo_documento=tipo_doc,
-        numero_documento=numero_doc,
+        numero_documento=numero_limpio,
     ).exists()
 
 
@@ -43,7 +50,10 @@ def obtener_usuario_por_correo(email: str) -> User | None:
         .select_related(
             "perfil__tipo_documento__tipo_persona",
             "perfil__sexo",
-            "perfil__direccion__parroquia__municipio__estado",
+        )
+        .prefetch_related(
+            "perfil__perfiles_direcciones__direccion__parroquia__municipio__estado",
+            "perfil__perfiles_registros_fiscales__registro_fiscal__tipo_documento",
         )
         .first()
     )
@@ -55,7 +65,10 @@ def obtener_perfil_por_user(user: User) -> Perfil | None:
         .select_related(
             "tipo_documento__tipo_persona",
             "sexo",
-            "direccion__parroquia__municipio__estado",
+        )
+        .prefetch_related(
+            "perfiles_direcciones__direccion__parroquia__municipio__estado",
+            "perfiles_registros_fiscales__registro_fiscal__tipo_documento",
         )
         .first()
     )

@@ -6,7 +6,10 @@ from apps.users.models import (
     Municipio,
     Parroquia,
     Perfil,
+    PerfilDireccion,
+    PerfilRegistroFiscal,
     Permiso,
+    RegistroFiscal,
     RolFuncionario,
     RolPermiso,
     Sexo,
@@ -62,6 +65,25 @@ class PerfilAdmin(admin.ModelAdmin):
     list_display = ("documento_formateado", "nombre_mostrar", "tipo_persona", "telefono")
     list_filter = ("tipo_documento__tipo_persona", "tipo_documento")
     search_fields = ("numero_documento", "denominacion_principal", "denominacion_secundaria")
+
+
+@admin.register(RegistroFiscal)
+class RegistroFiscalAdmin(admin.ModelAdmin):
+    list_display = ("rif_formateado", "tipo_documento", "numero_rif", "verificado_seniat")
+    list_filter = ("tipo_documento", "verificado_seniat")
+    search_fields = ("numero_rif",)
+
+
+@admin.register(PerfilRegistroFiscal)
+class PerfilRegistroFiscalAdmin(admin.ModelAdmin):
+    list_display = ("perfil", "registro_fiscal", "es_principal", "activo")
+    list_filter = ("es_principal", "activo")
+
+
+@admin.register(PerfilDireccion)
+class PerfilDireccionAdmin(admin.ModelAdmin):
+    list_display = ("perfil", "direccion", "es_principal", "activo")
+    list_filter = ("es_principal", "activo")
 
 
 @admin.register(Permiso)

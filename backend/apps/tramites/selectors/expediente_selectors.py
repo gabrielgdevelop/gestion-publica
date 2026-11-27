@@ -9,7 +9,6 @@ def _base_solicitud_qs() -> QuerySet[SolicitudTramite]:
     return SolicitudTramite.objects.select_related(
         "solicitante_perfil__tipo_documento__tipo_persona",
         "solicitante_perfil__sexo",
-        "solicitante_perfil__direccion__parroquia__municipio__estado",
         "tipo_tramite__institucion__tipo_entidad",
         "tipo_tramite__categoria",
         "tipo_tramite__tipo_cobro",

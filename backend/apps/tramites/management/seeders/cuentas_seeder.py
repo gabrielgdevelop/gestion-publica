@@ -60,11 +60,12 @@ def seed_cuentas_oficiales(
                 "denominacion_secundaria": ape,
                 "fecha_nacimiento": fnac,
                 "sexo": sexos.get(sexo_cod),
-                "rif": rif,
                 "identidad_verificada_ocr": True,
                 "telefono": "04141234567",
             },
         )
+        if rif:
+            perfil.asignar_rif(rif, es_principal=True, verificado_seniat=True)
         perfiles[email] = perfil
 
         if asig:
