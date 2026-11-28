@@ -7,7 +7,9 @@ from django.core.cache import cache
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.users.models import Perfil
+from datetime import date
+from django.core.exceptions import ValidationError as DjangoValidationError
+from apps.users.models import Perfil, Sexo
 from .correo_otp import enviar_correo_otp
 
 
@@ -23,6 +25,23 @@ def actualizar_datos_perfil(user: User, perfil: Perfil, datos: dict[str, Any]) -
         user.first_name = nombres[:150]
         user.last_name = apellidos[:150]
         user.save(update_fields=["first_name", "last_name"])
+
+        if "fecha_nacimiento" in datos:
+            fecha_nac = datos["fecha_nacimiento"]
+            if fecha_nac and fecha_nac > date.today():
+                raise ValidationError({"detail": "La fecha de nacimiento no puede ser futura."})
+            perfil.fecha_nacimiento = fecha_nac
+
+        if "sexo" in datos:
+            sexo_cod = (datos["sexo"] or "").strip().upper()
+            if sexo_cod in ("M", "F"):
+                sexo_obj, _ = Sexo.objects.get_or_create(
+                    codigo=sexo_cod,
+                    defaults={"nombre": "Masculino" if sexo_cod == "M" else "Femenino"},
+                )
+                perfil.sexo = sexo_obj
+            elif sexo_cod == "":
+                perfil.sexo = None
     else:
         org = datos.get("nombre_organizacion", perfil.nombre_organizacion).strip()
         firma = datos.get("firma_personal", perfil.firma_personal).strip()
@@ -35,6 +54,13 @@ def actualizar_datos_perfil(user: User, perfil: Perfil, datos: dict[str, Any]) -
         perfil.telefono = datos["telefono"].strip()
 
     perfil.save()
+
+    if "rif" in datos:
+        try:
+            perfil.asignar_rif(datos["rif"] or "", es_principal=True)
+        except DjangoValidationError as exc:
+            raise ValidationError({"detail": exc.messages[0] if exc.messages else str(exc)}) from exc
+
     return perfil
 
 

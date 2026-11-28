@@ -1,8 +1,8 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 
 
-class EstadoSolicitud(TimeStampedUUIDModel):
+class EstadoSolicitud(TimeStampedModel):
     codigo = models.CharField(max_length=40, unique=True)
     nombre = models.CharField(max_length=100)
     color_ui = models.CharField(max_length=30, default="slate")
@@ -17,7 +17,7 @@ class EstadoSolicitud(TimeStampedUUIDModel):
         return f"{self.orden}. {self.codigo} ({self.nombre})"
 
 
-class EstadoDocumento(TimeStampedUUIDModel):
+class EstadoDocumento(TimeStampedModel):
     codigo = models.CharField(max_length=40, unique=True)
     nombre = models.CharField(max_length=100)
 

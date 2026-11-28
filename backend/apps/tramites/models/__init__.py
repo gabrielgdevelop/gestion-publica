@@ -1,24 +1,68 @@
+from .boveda import ActivoJuridicoBoveda, VersionDocumento
+from .catalogos_fijos import (
+    AlgoritmoHash,
+    BloqueHorario,
+    CanalAtencion,
+    ClasificacionTramite,
+    EstadoCita,
+    PoliticaEdad,
+    ResultadoVerificacion,
+    SeveridadAlerta,
+    TiempoEstimado,
+    TipoAlerta,
+    TipoCertificado,
+    TipoCobro,
+    TipoDatoCampo,
+    TipoDependencia,
+    TipoVerificacion,
+    VigenciaTramite,
+)
 from .categoria import CategoriaTramite
 from .estado import EstadoDocumento, EstadoSolicitud
 from .expediente import (
+    AlertaAnticorrupcion,
     CitaTaquilla,
     DocumentoSolicitud,
     HistorialEstadosSolicitud,
+    MensajeExpediente,
     SolicitudTramite,
     ValorCampoDocumento,
 )
-# from .inmueble import Inmueble  # [FASE 2] Comentado temporalmente en modelo base SAIME/SAREN/SENIAT
+from .historial import (
+    HistorialAsignacionesFuncionario,
+    HistorialEstadosCita,
+    HistorialEstadosDocumento,
+    HistorialPerfiles,
+    HistorialTipoTramites,
+)
 from .recaudo import CampoRecaudo, Requisito, TipoRecaudo
 from .regla import ConceptoPago, OpcionRegla, ReglaCondicional, TramiteRequisito
-from .tramite import TipoTramite
-from .verificacion import VerificacionRegistro
+from .tramite import DependenciaTramiteDAG, TipoTramite
+from .verificacion import CertificadoEmitido, VerificacionRegistro
 
 __all__ = [
+    "TipoCobro",
+    "CanalAtencion",
+    "VigenciaTramite",
+    "TiempoEstimado",
+    "PoliticaEdad",
+    "ClasificacionTramite",
+    "TipoDatoCampo",
+    "TipoDependencia",
+    "EstadoCita",
+    "BloqueHorario",
+    "AlgoritmoHash",
+    "TipoVerificacion",
+    "ResultadoVerificacion",
+    "TipoCertificado",
+    "TipoAlerta",
+    "SeveridadAlerta",
     "CategoriaTramite",
     "TipoRecaudo",
     "CampoRecaudo",
     "Requisito",
     "TipoTramite",
+    "DependenciaTramiteDAG",
     "ReglaCondicional",
     "OpcionRegla",
     "TramiteRequisito",
@@ -27,8 +71,18 @@ __all__ = [
     "EstadoDocumento",
     "SolicitudTramite",
     "DocumentoSolicitud",
+    "VersionDocumento",
+    "ActivoJuridicoBoveda",
     "ValorCampoDocumento",
     "HistorialEstadosSolicitud",
+    "HistorialEstadosDocumento",
+    "HistorialEstadosCita",
+    "HistorialPerfiles",
+    "HistorialAsignacionesFuncionario",
+    "HistorialTipoTramites",
+    "MensajeExpediente",
+    "AlertaAnticorrupcion",
     "CitaTaquilla",
     "VerificacionRegistro",
+    "CertificadoEmitido",
 ]

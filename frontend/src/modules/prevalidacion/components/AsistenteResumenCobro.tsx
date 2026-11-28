@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Receipt } from "lucide-react";
+import { apiFetch } from "@/core/api/apiClient";
 import type { ConceptoPago } from "@/modules/motor-reglas/types/reglas.types";
 
 interface AsistenteResumenCobroProps {
@@ -19,15 +21,33 @@ export function AsistenteResumenCobro({
   conceptos,
   costoBaseTexto,
 }: AsistenteResumenCobroProps) {
+  const [tasaBcv, setTasaBcv] = useState<number>(924.35);
+
+  useEffect(() => {
+    let activo = true;
+    apiFetch<{ tasa_bcv_oficial: string }>("/pagos/bancos/")
+      .then((res) => {
+        if (!activo) return;
+        const parsed = Number.parseFloat(res.tasa_bcv_oficial);
+        if (!Number.isNaN(parsed) && parsed > 0) setTasaBcv(parsed);
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, []);
+
   const totalesPorMoneda = conceptos.reduce<Record<string, number>>((acc, item) => {
     const montoNum = Number.parseFloat(item.monto);
     if (Number.isNaN(montoNum)) return acc;
-    const moneda = item.moneda || "VES";
+    const moneda = item.moneda || "USD";
     acc[moneda] = (acc[moneda] || 0) + (item.es_exoneracion ? 0 : montoNum);
     return acc;
   }, {});
 
   const monedas = Object.entries(totalesPorMoneda);
+  const totalUsd = totalesPorMoneda["USD"] || 0;
+  const totalBs = totalUsd * tasaBcv;
   const esGratuito =
     conceptos.length > 0 && monedas.every(([, total]) => total <= 0);
 
@@ -41,7 +61,8 @@ export function AsistenteResumenCobro({
           <div>
             <h2 className="text-base font-bold text-[#0F294A]">Resumen de cobro y aranceles</h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Desglose informativo correspondiente a la modalidad que elegiste.
+              Conversión oficial a Bolívares según Tasa BCV del día:{" "}
+              <strong className="font-mono text-[#0F294A]">Bs. {formatearMonto(tasaBcv)} / USD</strong>
             </p>
           </div>
         </div>
@@ -67,37 +88,51 @@ export function AsistenteResumenCobro({
                   className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm"
                 >
                   <span className="min-w-0 text-slate-700">{c.nombre}</span>
-                  <span
-                    className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums ${
-                      c.es_exoneracion ? "text-emerald-600" : "text-[#0F294A]"
-                    }`}
-                  >
-                    {c.es_exoneracion ? "Exonerado" : textoMonto}
-                  </span>
+                  <div className="shrink-0 text-right">
+                    <span
+                      className={`block whitespace-nowrap font-mono text-sm font-semibold tabular-nums ${
+                        c.es_exoneracion ? "text-emerald-600" : "text-[#0F294A]"
+                      }`}
+                    >
+                      {c.es_exoneracion ? "Exonerado" : textoMonto}
+                    </span>
+                    {!c.es_exoneracion && c.moneda === "USD" && montoNum > 0 && (
+                      <span className="block font-mono text-[11px] text-slate-500">
+                        Bs. {formatearMonto(montoNum * tasaBcv)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
 
           {monedas.length > 0 && (
-            <div className="flex items-center justify-between gap-4 border-t border-slate-200 bg-white px-4 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 bg-white px-4 py-3.5">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                Total estimado
+                Total estimado (BCV)
               </span>
               <div className="flex flex-wrap items-center justify-end gap-3">
                 {esGratuito ? (
                   <span className="whitespace-nowrap font-mono text-base font-bold text-emerald-600">
-                    0,00 VES
+                    Bs. 0,00
                   </span>
                 ) : (
-                  monedas.map(([moneda, total]) => (
-                    <span
-                      key={moneda}
-                      className="whitespace-nowrap font-mono text-base font-bold tabular-nums text-[#0F294A]"
-                    >
-                      {formatearMonto(total)} {moneda}
-                    </span>
-                  ))
+                  <>
+                    {monedas.map(([moneda, total]) => (
+                      <span
+                        key={moneda}
+                        className="whitespace-nowrap font-mono text-base font-bold tabular-nums text-[#0F294A]"
+                      >
+                        {formatearMonto(total)} {moneda}
+                      </span>
+                    ))}
+                    {totalUsd > 0 && (
+                      <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-mono text-sm font-bold text-[#1D4ED8]">
+                        Bs. {formatearMonto(totalBs)}
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
             </div>

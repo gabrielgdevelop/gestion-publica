@@ -1,22 +1,26 @@
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+const API_BASE_URL =
+  typeof window === "undefined"
+    ? process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://nginx-lb/api/v1"
+    : process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 export const SESION_EVENTO = "tramitesve:sesion-cambiada";
 
 const MENSAJE_SESION_EXPIRADA =
   "Tu sesión venció. Inicia sesión nuevamente para continuar.";
 
-// Estado en memoria únicamente (cero localStorage / sessionStorage; la fuente de verdad es Django vía cookie HttpOnly)
 let usuarioEnMemoria: UsuarioSesion | null = null;
 let sesionVerificada = false;
 let promesaHidratacion: Promise<UsuarioSesion | null> | null = null;
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  data?: Record<string, unknown>;
+  constructor(message: string, status: number, data?: Record<string, unknown>) {
     super(message);
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -95,12 +99,24 @@ export async function cerrarSesionServidor(): Promise<void> {
       credentials: "include",
     });
   } catch {
-    // Si el servidor no responde igual limpiamos estado en memoria
+    // Limpia estado en memoria aunque el servidor no responda
   } finally {
     usuarioEnMemoria = null;
     sesionVerificada = true;
     notificarCambioSesion();
   }
+}
+
+export async function cambiarContextoSesion(targetScope: string): Promise<UsuarioSesion> {
+  const data = await apiAuthFetch<{ usuario: UsuarioSesion; active_scope: string }>(
+    "/auth/switch-context/",
+    {
+      method: "POST",
+      body: JSON.stringify({ target_scope: targetScope }),
+    }
+  );
+  establecerUsuarioSesion(data.usuario);
+  return data.usuario;
 }
 
 export async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
@@ -122,28 +138,48 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
       headers,
     });
   } catch {
-    throw new ApiError("No hay conexión con el servidor.", 0);
+    throw new ApiError(
+      "No pudimos conectarnos con TrámitesVE en este momento. Verifica tu conexión a internet o intenta de nuevo en unos segundos.",
+      0
+    );
+  }
+
+  if (res.status === 413) {
+    throw new ApiError(
+      "El archivo seleccionado supera el tamaño máximo permitido (10 MB). Reduce su peso e intenta subirlo nuevamente.",
+      413
+    );
   }
 
   if (res.status === 429) {
     throw new ApiError(
-      "Demasiadas solicitudes. Espera unos segundos e intenta de nuevo.",
+      "Realizaste varios intentos seguidos. Por seguridad, espera unos segundos antes de intentar de nuevo.",
       429
     );
   }
 
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    if (res.status === 401 || errorData?.code === "token_not_valid") {
-      throw new ApiError(MENSAJE_SESION_EXPIRADA, 401);
+    const errorData = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    const esEndpointAuthPublico =
+      endpoint.startsWith("/auth/login") ||
+      endpoint.startsWith("/auth/registro");
+    if (!esEndpointAuthPublico && (res.status === 401 || errorData?.code === "token_not_valid")) {
+      throw new ApiError(MENSAJE_SESION_EXPIRADA, 401, errorData);
+    }
+    if (res.status >= 500) {
+      const msgServidor =
+        (typeof errorData.mensaje === "string" && errorData.mensaje) ||
+        "Ocurrió un inconveniente temporal en la plataforma. No es un error de tus datos; intenta nuevamente en unos momentos.";
+      throw new ApiError(msgServidor, res.status, errorData);
     }
     const mensaje =
-      errorData.detail ||
+      (typeof errorData.mensaje === "string" && errorData.mensaje) ||
+      (typeof errorData.detail === "string" && errorData.detail) ||
       (typeof errorData === "object" && errorData !== null
-        ? Object.values(errorData).flat().join(" ")
+        ? Object.values(errorData).flat().filter((v) => typeof v === "string").join(" ")
         : "") ||
-      "Error al procesar la solicitud.";
-    throw new ApiError(mensaje, res.status);
+      "Revisa los datos ingresados e intenta nuevamente.";
+    throw new ApiError(mensaje, res.status, errorData);
   }
 
   return res.json();

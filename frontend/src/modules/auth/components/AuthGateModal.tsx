@@ -1,9 +1,12 @@
 "use client";
 
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, X } from "lucide-react";
+import { useLockBodyScroll } from "@/core/hooks/useLockBodyScroll";
 import { useAuthModalState } from "../hooks/useAuthModalState";
 import type { UsuarioSesion } from "../types/auth.types";
 import { LoginForm } from "./LoginForm";
+import { RecuperarClaveForm } from "./RecuperarClaveForm";
+import { RecuperarCuentaForm } from "./RecuperarCuentaForm";
 import { RegistroPasoCredenciales } from "./RegistroPasoCredenciales";
 import { RegistroPasoIdentidad } from "./RegistroPasoIdentidad";
 import { RegistroPasoOtp } from "./RegistroPasoOtp";
@@ -16,12 +19,13 @@ interface AuthGateModalProps {
 
 export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModalProps) {
   const s = useAuthModalState(abierto, onAutenticado);
+  useLockBodyScroll(abierto);
 
   if (!abierto) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-xs sm:p-4">
-      <div className="animate-modal-enter relative max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-8">
+    <div className="fixed inset-0 z-50 flex touch-none overscroll-none items-center justify-center bg-slate-950/50 p-3 backdrop-blur-xs sm:p-4">
+      <div className="animate-modal-enter relative max-h-[90dvh] w-full max-w-md touch-pan-y overflow-y-auto overscroll-contain rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-2xl sm:p-8">
         <button
           type="button"
           onClick={onCerrar}
@@ -35,6 +39,13 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
           <div className="mb-5 flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-600">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{s.error}</span>
+          </div>
+        )}
+
+        {s.mensajeExitoLogin && s.modo === "login" && (
+          <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{s.mensajeExitoLogin}</span>
           </div>
         )}
 
@@ -89,6 +100,7 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
                 onApellidosChange={s.setApellidos}
                 onNombreOrganizacionChange={s.setNombreOrganizacion}
                 onFirmaPersonalChange={s.setFirmaPersonal}
+                onOcrVerificadoChange={s.setOcrVerificado}
                 onVolver={() => s.setPaso(1)}
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -112,6 +124,27 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
               />
             )}
           </>
+        ) : s.modo === "recuperar_clave" ? (
+          <RecuperarClaveForm
+            emailInicial={s.emailLogin}
+            onError={s.setError}
+            onVolverLogin={(emailRec, msgExito) => {
+              s.setError(null);
+              if (emailRec) s.setEmailLogin(emailRec);
+              if (msgExito) s.setMensajeExitoLogin(msgExito);
+              s.setModo("login");
+            }}
+          />
+        ) : s.modo === "recuperar_cuenta" ? (
+          <RecuperarCuentaForm
+            emailInicial={s.emailLogin}
+            onError={s.setError}
+            onVolverLogin={() => {
+              s.setError(null);
+              s.setModo("login");
+            }}
+            onAutenticado={onAutenticado}
+          />
         ) : (
           <LoginForm
             email={s.emailLogin}
@@ -122,6 +155,16 @@ export function AuthGateModal({ abierto, onCerrar, onAutenticado }: AuthGateModa
             onPasswordChange={s.setPasswordLogin}
             onToggleVerPassword={() => s.setVerPassword((v) => !v)}
             onSubmit={s.handleLogin}
+            onRecuperarClave={() => {
+              s.setError(null);
+              s.setMensajeExitoLogin(null);
+              s.setModo("recuperar_clave");
+            }}
+            onRecuperarCuenta={() => {
+              s.setError(null);
+              s.setMensajeExitoLogin(null);
+              s.setModo("recuperar_cuenta");
+            }}
           />
         )}
 

@@ -1,8 +1,8 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 
 
-class TipoEntidad(TimeStampedUUIDModel):
+class TipoEntidad(TimeStampedModel):
     codigo = models.CharField(max_length=40, unique=True)
     nombre = models.CharField(max_length=120)
     descripcion = models.TextField(blank=True, default="")

@@ -36,7 +36,7 @@ def evaluar_aranceles_aplicables(
     respuestas: dict[str, str],
 ) -> list[dict[str, Any]]:
     aranceles: list[dict[str, Any]] = []
-    for concepto in tramite.conceptos_pago.select_related("opcion_activadora__regla").all():
+    for concepto in tramite.conceptos_pago.select_related("opcion_activadora__regla", "moneda").all():
         if _opcion_aplica(concepto.opcion_activadora, respuestas):
             aranceles.append(
                 {
@@ -44,7 +44,7 @@ def evaluar_aranceles_aplicables(
                     "codigo": concepto.codigo,
                     "nombre": concepto.nombre,
                     "monto": str(concepto.monto),
-                    "moneda": concepto.moneda,
+                    "moneda": concepto.moneda.codigo,
                     "es_exoneracion": concepto.es_exoneracion,
                 }
             )

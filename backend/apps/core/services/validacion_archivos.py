@@ -40,9 +40,10 @@ def verificar_sello_hmac_sha3(contexto: str, digest_hex: str, sello_esperado: st
 
 
 def sanitizar_nombre_archivo(nombre: str) -> str:
-    base = os.path.basename(nombre or "documento")
+    normalizado = (nombre or "documento").replace("\\", "/")
+    base = os.path.basename(normalizado)
     limpio = re.sub(r"[^A-Za-z0-9._-]", "_", base)
-    limpio = limpio.lstrip(".") or "documento"
+    limpio = re.sub(r"\.{2,}", ".", limpio).lstrip(".") or "documento"
     return limpio[:180]
 
 

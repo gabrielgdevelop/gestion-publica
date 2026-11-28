@@ -1,9 +1,9 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 from .ubicacion import Parroquia
 
 
-class Direccion(TimeStampedUUIDModel):
+class Direccion(TimeStampedModel):
     parroquia = models.ForeignKey(
         Parroquia,
         on_delete=models.PROTECT,

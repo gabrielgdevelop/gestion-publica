@@ -1,99 +1,198 @@
 # ============================================================================
-# TrámitesVE · Orquestación de capa aplicativa (Stateless) + Redis Caché
-# ============================================================================
-# Por defecto se contenerizan `backend`, `frontend` y `redis` (caché efímera,
-# throttling distribuido entre réplicas y revocación inmediata de JWTs).
-# PostgreSQL permanece externo para balanceo, iptables, pg_hba y réplicas.
-#
-# - Uso estándar (PostgreSQL externo + Redis):
-#     docker compose up --build
-# - Uso opcional con BD local efímera (solo para pruebas sin servidor PG):
-#     docker compose --profile local-db up --build
+# TrámitesVE · Topología Stateless Alta Disponibilidad (1 PC)
+# - nginx-lb (least_conn + failover pasivo en :8080)
+# - api-node-1 + api-node-2 (Django + Gunicorn + OpenCV/Tesseract + /app/vault)
+# - redis-edge (QR <50ms, OTP, rate-limit, blacklist JWT)
+# - gov-interop-ms (FastAPI conectado exclusivamente a db_entes_federados)
+# - pg-db (PostgreSQL 16 con 2 BD aisladas: db_tramitesve + db_entes_federados)
+# - mailpit (bandeja SMTP verificable en http://127.0.0.1:8025)
+# - frontend (Next.js App Router en :3000)
 # ============================================================================
 
+x-api-common: &api-common
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  depends_on:
+    pg-db:
+      condition: service_healthy
+    redis-edge:
+      condition: service_healthy
+    gov-interop-ms:
+      condition: service_healthy
+    mailpit:
+      condition: service_started
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ./plataforma_vault:/app/vault:rw
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health/"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 15s
+
 services:
-  redis:
+  pg-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hackathon}
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pg_tramitesve_data:/var/lib/postgresql/data
+      - ./docker/init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+      - ./backend/sql/create_schemas.sql:/docker-entrypoint-initdb.d/sql/create_schemas.sql:ro
+      - ./gov-interop-ms/sql/init_entes_federados.sql:/docker-entrypoint-initdb.d/sql/init_entes_federados.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d db_tramitesve"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-edge:
     image: redis:7-alpine
     restart: unless-stopped
     command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    ports:
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
 
-  backend:
+  mailpit:
+    image: axllent/mailpit:v1.30.6
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  gov-interop-ms:
     build:
-      context: ./backend
+      context: ./gov-interop-ms
       dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
-      redis:
+      pg-db:
         condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
+      ENTES_DB_NAME: ${ENTES_DB_NAME:-db_entes_federados}
+      ENTES_DB_USER: ${ENTES_DB_USER:-postgres}
+      ENTES_DB_PASSWORD: ${ENTES_DB_PASSWORD:-hackathon}
+      ENTES_DB_HOST: ${DOCKER_ENTES_DB_HOST:-pg-db}
+      ENTES_DB_PORT: ${ENTES_DB_PORT:-5432}
+      GOV_INTEROP_HMAC_SECRET: ${GOV_INTEROP_HMAC_SECRET:-tramitesve-interop-hmac-secret-2026}
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api-node-1:
+    <<: *api-common
+    environment:
+      NODE_NAME: api-node-1
       DEBUG: ${DEBUG:-True}
       SECRET_KEY: ${SECRET_KEY:-cambia-esta-clave-secreta-en-produccion}
       DOCUMENT_HMAC_KEY: ${DOCUMENT_HMAC_KEY:-cambia-esta-clave-hmac-documental-2026}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
-      DB_NAME: ${DB_NAME:-hackathon}
+      QR_HMAC_SECRET: ${QR_HMAC_SECRET:-cambia-esta-clave-qr-hmac-2026}
+      GOV_INTEROP_HMAC_SECRET: ${GOV_INTEROP_HMAC_SECRET:-tramitesve-interop-hmac-secret-2026}
+      GOV_INTEROP_BASE_URL: http://gov-interop-ms:8090
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,nginx-lb,api-node-1,api-node-2,backend}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080}
+      DB_NAME: ${DOCKER_DB_NAME:-db_tramitesve}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-hackathon}
-      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_HOST: ${DOCKER_DB_HOST:-pg-db}
       DB_PORT: ${DB_PORT:-5432}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/1}
-      RUN_SEED: ${RUN_SEED:-true}
-      EMAIL_HOST: ${EMAIL_HOST:-smtp.gmail.com}
-      EMAIL_PORT: ${EMAIL_PORT:-587}
-      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-True}
+      REDIS_URL: redis://redis-edge:6379/1
+      VAULT_ROOT: /app/vault
+      EMAIL_HOST: ${EMAIL_HOST:-mailpit}
+      EMAIL_PORT: ${EMAIL_PORT:-1025}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-False}
       EMAIL_USE_SSL: ${EMAIL_USE_SSL:-False}
       EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
       EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
-      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-no-reply@tramites.gob.ve}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-notificaciones@tramites.gob.ve}
+      RUN_MIGRATIONS: "true"
+      RUN_SEED: ${RUN_SEED:-true}
+
+  api-node-2:
+    <<: *api-common
+    depends_on:
+      pg-db:
+        condition: service_healthy
+      api-node-1:
+        condition: service_healthy
+      redis-edge:
+        condition: service_healthy
+      gov-interop-ms:
+        condition: service_healthy
+    environment:
+      NODE_NAME: api-node-2
+      DEBUG: ${DEBUG:-True}
+      SECRET_KEY: ${SECRET_KEY:-cambia-esta-clave-secreta-en-produccion}
+      DOCUMENT_HMAC_KEY: ${DOCUMENT_HMAC_KEY:-cambia-esta-clave-hmac-documental-2026}
+      QR_HMAC_SECRET: ${QR_HMAC_SECRET:-cambia-esta-clave-qr-hmac-2026}
+      GOV_INTEROP_HMAC_SECRET: ${GOV_INTEROP_HMAC_SECRET:-tramitesve-interop-hmac-secret-2026}
+      GOV_INTEROP_BASE_URL: http://gov-interop-ms:8090
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,nginx-lb,api-node-1,api-node-2,backend}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080}
+      DB_NAME: ${DOCKER_DB_NAME:-db_tramitesve}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-hackathon}
+      DB_HOST: ${DOCKER_DB_HOST:-pg-db}
+      DB_PORT: ${DB_PORT:-5432}
+      REDIS_URL: redis://redis-edge:6379/1
+      VAULT_ROOT: /app/vault
+      EMAIL_HOST: ${EMAIL_HOST:-mailpit}
+      EMAIL_PORT: ${EMAIL_PORT:-1025}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-False}
+      EMAIL_USE_SSL: ${EMAIL_USE_SSL:-False}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-notificaciones@tramites.gob.ve}
+      RUN_MIGRATIONS: "false"
+      RUN_SEED: "false"
+
+  nginx-lb:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      api-node-1:
+        condition: service_healthy
+      api-node-2:
+        condition: service_healthy
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "8080:80"
     volumes:
-      - media_vault:/app/media
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api/v1}
     restart: unless-stopped
     depends_on:
-      - backend
+      - nginx-lb
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api/v1}
+      INTERNAL_API_URL: http://nginx-lb/api/v1
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
 
-  # Servicios opcionales (NO se levantan por defecto; solo con --profile)
-  db:
-    profiles: ["local-db"]
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_NAME:-tramitesve}
-      POSTGRES_USER: ${POSTGRES_USER:-tramitesve_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-tramitesve_pass_2026}
-    ports:
-      - "${DB_EXTERNAL_PORT:-5433}:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./backend/sql/create_schemas.sql:/docker-entrypoint-initdb.d/01_create_schemas.sql:ro
-
-  mailpit:
-    profiles: ["dev-mail"]
-    image: axllent/mailpit:latest
-    restart: unless-stopped
-    ports:
-      - "8025:8025"
-      - "1025:1025"
-
 volumes:
-  postgres_data:
-  media_vault:
+  pg_tramitesve_data:

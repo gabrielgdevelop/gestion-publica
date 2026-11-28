@@ -7,26 +7,33 @@ from apps.users.models import AsignacionFuncionario, Perfil
 
 def _base_solicitud_qs() -> QuerySet[SolicitudTramite]:
     return SolicitudTramite.objects.select_related(
-        "solicitante_perfil__tipo_documento",
-        "solicitante_perfil__direccion__parroquia__municipio__estado",
+        "solicitante_perfil__tipo_documento__tipo_persona",
+        "solicitante_perfil__sexo",
         "tipo_tramite__institucion__tipo_entidad",
         "tipo_tramite__categoria",
+        "tipo_tramite__tipo_cobro",
+        "tipo_tramite__canal",
         "estado_actual",
         "sede_asignada__direccion__parroquia__municipio__estado",
+        "cita_taquilla__estado_cita",
+        "cita_taquilla__bloque_horario",
         "cita_taquilla__sede__direccion__parroquia__municipio__estado",
-        "cita_taquilla__atendido_por_perfil",
+        "cita_taquilla__atendido_por_perfil__tipo_documento__tipo_persona",
     ).prefetch_related(
         "documentos__requisito__tipo_recaudo",
         "documentos__requisito__institucion_emisora",
         "documentos__estado",
-        "documentos__revisado_por_perfil",
+        "documentos__version_vigente__algoritmo_hash",
+        "documentos__revisado_por_perfil__tipo_documento__tipo_persona",
         "historial_estados__estado_anterior",
         "historial_estados__estado_nuevo",
-        "historial_estados__actor_perfil",
+        "historial_estados__actor_perfil__tipo_documento__tipo_persona",
         "historial_estados__institucion",
+        "verificaciones__tipo_verificacion",
+        "verificaciones__resultado",
         "verificaciones__institucion_verificadora",
-        "verificaciones__verificado_por_perfil",
-        "documentos__valores_campos__campo",
+        "verificaciones__verificado_por_perfil__tipo_documento__tipo_persona",
+        "documentos__valores_campos__campo__tipo_dato",
     )
 
 
@@ -50,10 +57,10 @@ def obtener_asignaciones_funcionario(user: User) -> QuerySet[AsignacionFuncionar
     perfil = getattr(user, "perfil", None)
     if not perfil:
         return AsignacionFuncionario.objects.none()
-    return AsignacionFuncionario.objects.filter(perfil=perfil, activo=True).select_related(
-        "institucion__tipo_entidad",
-        "sede",
-        "rol",
+    return (
+        AsignacionFuncionario.objects.filter(perfil=perfil, activo=True)
+        .select_related("institucion__tipo_entidad", "sede", "rol")
+        .prefetch_related("rol__permisos")
     )
 
 
@@ -90,8 +97,7 @@ def listar_solicitudes_backoffice(
         qs = qs.filter(
             Q(codigo_expediente__icontains=busqueda)
             | Q(solicitante_perfil__numero_documento__icontains=busqueda)
-            | Q(solicitante_perfil__nombres__icontains=busqueda)
-            | Q(solicitante_perfil__apellidos__icontains=busqueda)
-            | Q(solicitante_perfil__nombre_organizacion__icontains=busqueda)
+            | Q(solicitante_perfil__denominacion_principal__icontains=busqueda)
+            | Q(solicitante_perfil__denominacion_secundaria__icontains=busqueda)
         )
     return qs

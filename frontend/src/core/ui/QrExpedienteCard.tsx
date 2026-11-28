@@ -2,54 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, CircleAlert, Copy, ExternalLink, ShieldCheck, X } from "lucide-react";
+import {
+  Check,
+  CircleAlert,
+  Copy,
+  ExternalLink,
+  FileDown,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+
+const API_PUBLIC_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 interface QrExpedienteCardProps {
   codigoExpediente: string;
   qrTokenHash: string;
   tramiteTitulo: string;
   institucionSiglas: string;
-}
-
-function generarMatrizQr(semilla: string, size = 21): boolean[][] {
-  const matriz: boolean[][] = Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => false)
-  );
-
-  const dibujarFinder = (r0: number, c0: number) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const borde = r === 0 || r === 6 || c === 0 || c === 6;
-        const centro = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        matriz[r0 + r][c0 + c] = borde || centro;
-      }
-    }
-  };
-
-  dibujarFinder(0, 0);
-  dibujarFinder(0, size - 7);
-  dibujarFinder(size - 7, 0);
-
-  let hash = 2166136261;
-  for (let i = 0; i < semilla.length; i++) {
-    hash ^= semilla.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const enFinder =
-        (r < 8 && c < 8) ||
-        (r < 8 && c >= size - 8) ||
-        (r >= size - 8 && c < 8);
-      if (enFinder) continue;
-
-      hash ^= (r * 31 + c * 17) & 0xff;
-      hash = Math.imul(hash, 16777619);
-      matriz[r][c] = (hash >>> 0) % 2 === 0;
-    }
-  }
-  return matriz;
 }
 
 export function QrExpedienteCard({
@@ -60,11 +30,27 @@ export function QrExpedienteCard({
 }: QrExpedienteCardProps) {
   const [copiado, setCopiado] = useState(false);
   const [mostrarInfo, setMostrarInfo] = useState(false);
+  const [originActual, setOriginActual] = useState("");
   const botonInfoRef = useRef<HTMLButtonElement>(null);
   const cerrarInfoRef = useRef<HTMLButtonElement>(null);
   const dialogoInfoRef = useRef<HTMLElement>(null);
-  const matriz = generarMatrizQr(qrTokenHash || codigoExpediente);
-  const rutaVerificacion = `/verificar/${encodeURIComponent(codigoExpediente)}`;
+
+  const identificadorQr = qrTokenHash || codigoExpediente;
+  const rutaVerificacion = `/verificar/${encodeURIComponent(identificadorQr)}`;
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOriginActual(window.location.origin);
+    }
+  }, []);
+
+  const originQuery = originActual ? `?origin=${encodeURIComponent(originActual)}` : "";
+  const qrImagenUrl = `${API_PUBLIC_URL}/tramites/verificar/${encodeURIComponent(
+    identificadorQr
+  )}/qr/${originQuery}`;
+  const pdfOficialUrl = `${API_PUBLIC_URL}/tramites/verificar/${encodeURIComponent(
+    identificadorQr
+  )}/pdf/${originQuery}`;
 
   useEffect(() => {
     if (!mostrarInfo) return;
@@ -110,85 +96,87 @@ export function QrExpedienteCard({
   };
 
   return (
-    <div className="relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-      <button
-        ref={botonInfoRef}
-        type="button"
-        onClick={() => setMostrarInfo(true)}
-        aria-label="Ver información del código QR"
-        aria-haspopup="dialog"
-        className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-blue-50 hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-      >
-        <CircleAlert className="h-4 w-4" />
-      </button>
-      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-        <div className="shrink-0 rounded-xl border border-slate-200 bg-white p-3">
-          <svg
-            viewBox={`0 0 ${matriz.length} ${matriz.length}`}
-            className="h-32 w-32 text-[#0F294A]"
-            role="img"
-            aria-label={`Código QR del expediente ${codigoExpediente}`}
-          >
-            {matriz.map((fila, r) =>
-              fila.map((activo, c) =>
-                activo ? (
-                  <rect
-                    key={`${r}-${c}`}
-                    x={c}
-                    y={r}
-                    width={1}
-                    height={1}
-                    fill="currentColor"
-                  />
-                ) : null
-              )
-            )}
-          </svg>
+    <div className="relative flex w-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <div className="flex w-full justify-end">
+        <button
+          ref={botonInfoRef}
+          type="button"
+          onClick={() => setMostrarInfo(true)}
+          aria-label="Ver información del código QR"
+          aria-haspopup="dialog"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-blue-50 hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+        >
+          <CircleAlert className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="flex w-full justify-center">
+        <div className="shrink-0 rounded-xl border border-slate-200 bg-white p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={qrImagenUrl}
+            alt={`Código QR verificable del expediente ${codigoExpediente}`}
+            width={192}
+            height={192}
+            className="h-44 w-44 sm:h-48 sm:w-48 [image-rendering:pixelated]"
+          />
+        </div>
+      </div>
+
+      <div className="mt-4 w-full min-w-0 text-center">
+        <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold leading-snug text-emerald-700 sm:text-[11px]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+          <span>Comprobante Digital Verificable</span>
         </div>
 
-        <div className="flex-1 pt-1 text-center sm:pr-5 sm:text-left">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Comprobante Digital Verificable
-          </div>
+        <p
+          className="mt-2 whitespace-nowrap font-mono text-xs font-bold tracking-tight text-[#0F294A] sm:text-sm"
+          title={codigoExpediente}
+        >
+          {codigoExpediente}
+        </p>
+        <p className="mt-1 break-words text-xs font-medium leading-relaxed text-slate-600">
+          {institucionSiglas} · {tramiteTitulo}
+        </p>
+        <p className="mt-1 break-words font-mono text-[10px] leading-relaxed text-slate-400">
+          Código único de respaldo:{" "}
+          <span className="break-all">{qrTokenHash.slice(0, 16).toUpperCase()}</span>
+        </p>
+      </div>
 
-          <p className="mt-2 font-mono text-lg font-bold tracking-tight text-[#0F294A]">
-            {codigoExpediente}
-          </p>
-          <p className="text-xs font-medium text-slate-600">
-            {institucionSiglas} · {tramiteTitulo}
-          </p>
-          <p className="mt-1 font-mono text-[10px] text-slate-400 break-all">
-            Código único de respaldo: {qrTokenHash.slice(0, 16).toUpperCase()}
-          </p>
-
-          <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-            <Link
-              href={rutaVerificacion}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Vista de taquilla
-            </Link>
-            <button
-              type="button"
-              onClick={handleCopiar}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              {copiado ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  Enlace copiado
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  Copiar enlace QR
-                </>
-              )}
-            </button>
-          </div>
-        </div>
+      <div className="mt-4 flex w-full min-w-0 flex-col gap-2">
+        <Link
+          href={rutaVerificacion}
+          className="inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-3 py-2 text-center text-xs font-semibold leading-snug text-white transition hover:bg-slate-800"
+        >
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+          <span className="break-words">Vista de taquilla</span>
+        </Link>
+        <a
+          href={pdfOficialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-center text-xs font-semibold leading-snug text-[#1D4ED8] transition hover:bg-blue-100"
+        >
+          <FileDown className="h-3.5 w-3.5 shrink-0" />
+          <span className="break-words">Descargar PDF oficial</span>
+        </a>
+        <button
+          type="button"
+          onClick={handleCopiar}
+          className="inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-xs font-semibold leading-snug text-slate-700 transition hover:bg-slate-50"
+        >
+          {copiado ? (
+            <>
+              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              <span className="break-words">Enlace copiado</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5 shrink-0" />
+              <span className="break-words">Copiar enlace QR</span>
+            </>
+          )}
+        </button>
       </div>
 
       {mostrarInfo && (

@@ -67,3 +67,112 @@ export function versionarTramiteBackoffice(
 export function listarTiposEntidad(): Promise<TipoEntidadCatalogo[]> {
   return apiFetch<TipoEntidadCatalogo[]>("/instituciones/tipos-entidad/");
 }
+
+export interface EventoOutboxItem {
+  id: number;
+  idempotency_key: string;
+  ente_destino: string;
+  tipo_evento: string;
+  estado: "PENDIENTE" | "ENVIADO" | "FALLIDO" | string;
+  intentos: number;
+  ultimo_error: string;
+  respuesta_ente: Record<string, unknown> | null;
+  enviado_en: string | null;
+  creado_en: string;
+}
+
+export function listarEventosOutbox(): Promise<{ eventos: EventoOutboxItem[] }> {
+  return apiAuthFetch<{ eventos: EventoOutboxItem[] }>("/tramites/backoffice/outbox/");
+}
+
+export function reintentarEventoOutbox(eventoId: number): Promise<{
+  id: number;
+  estado: string;
+  intentos: number;
+  respuesta_ente: Record<string, unknown> | null;
+  ultimo_error: string;
+}> {
+  return apiAuthFetch(`/tramites/backoffice/outbox/${eventoId}/reintentar/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function solicitarOtpEjecutivo(
+  solicitudId: string
+): Promise<{ ok: boolean; detail: string }> {
+  return apiAuthFetch(`/tramites/backoffice/expedientes/${solicitudId}/solicitar-otp-ejecutivo/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function ejecutarAutogestionEjecutiva(
+  solicitudId: string,
+  otp_codigo: string,
+  justificacion: string
+): Promise<{
+  ok?: boolean;
+  codigo_expediente?: string;
+  estado?: string;
+  alerta_anticorrupcion_id?: number;
+  detail?: string;
+}> {
+  return apiAuthFetch(`/tramites/backoffice/expedientes/${solicitudId}/autogestion-ejecutiva/`, {
+    method: "POST",
+    body: JSON.stringify({ otp_codigo, justificacion }),
+  });
+}
+
+export function verificarPagoMovilBackoffice(
+  codigoOrden: string,
+  aprobar: boolean,
+  observacion = ""
+): Promise<{
+  ok: boolean;
+  estado: string;
+  codigo_orden: string;
+  conciliado: boolean;
+  mensaje?: string;
+}> {
+  return apiAuthFetch(`/pagos/ordenes/${encodeURIComponent(codigoOrden)}/verificar/`, {
+    method: "POST",
+    body: JSON.stringify({ aprobar, observacion }),
+  });
+}
+
+export function agendarCitaBackoffice(
+  solicitudId: string,
+  payload: {
+    sede_id: string;
+    fecha: string;
+    bloque_horario: string;
+    observacion?: string;
+  }
+): Promise<SolicitudTramite> {
+  return apiAuthFetch<SolicitudTramite>(
+    `/tramites/backoffice/solicitudes/${solicitudId}/cita/`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function autorizarCitaSuperiorBackoffice(
+  solicitudId: string,
+  payload: {
+    aprobar: boolean;
+    nueva_fecha?: string;
+    nuevo_bloque_horario?: string;
+    observacion?: string;
+  }
+): Promise<SolicitudTramite> {
+  return apiAuthFetch<SolicitudTramite>(
+    `/tramites/backoffice/solicitudes/${solicitudId}/cita/autorizar/`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}

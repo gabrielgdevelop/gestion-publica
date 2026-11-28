@@ -10,23 +10,47 @@ from apps.tramites.models import (
 from apps.users.models import Perfil
 
 TRANSICIONES_VALIDAS: dict[str, set[str]] = {
-    "BORRADOR": {"EN_REVISION_DOCS", "PREVALIDADA_QR", "RECHAZADA"},
-    "EN_REVISION_DOCS": {"OBSERVADA", "PREVALIDADA_QR", "RECHAZADA"},
-    "OBSERVADA": {"EN_REVISION_DOCS", "PREVALIDADA_QR", "RECHAZADA"},
-    "PREVALIDADA_QR": {"CITA_AGENDADA", "EN_TAQUILLA", "OBSERVADA", "RECHAZADA"},
-    "CITA_AGENDADA": {"EN_TAQUILLA", "PREVALIDADA_QR", "RECHAZADA"},
-    "EN_TAQUILLA": {"APROBADA", "OBSERVADA", "RECHAZADA"},
-    "APROBADA": {"FINALIZADA"},
+    "BORRADOR": {"PENDIENTE_PAGO", "EN_REVISION", "EN_REVISION_DOCS", "PREVALIDADA_QR", "PREVALIDADO_QR", "RECHAZADA", "RECHAZADO"},
+    "PENDIENTE_PAGO": {"EN_REVISION", "EN_REVISION_DOCS", "RECHAZADA", "RECHAZADO"},
+    "EN_REVISION": {"OBSERVADA", "SUBSANACION_REQUERIDA", "PREVALIDADA_QR", "PREVALIDADO_QR", "APROBADO", "APROBADA", "RECHAZADA", "RECHAZADO"},
+    "EN_REVISION_DOCS": {"OBSERVADA", "SUBSANACION_REQUERIDA", "PREVALIDADA_QR", "PREVALIDADO_QR", "APROBADO", "APROBADA", "RECHAZADA", "RECHAZADO"},
+    "OBSERVADA": {"EN_REVISION", "EN_REVISION_DOCS", "PREVALIDADA_QR", "PREVALIDADO_QR", "RECHAZADA", "RECHAZADO"},
+    "SUBSANACION_REQUERIDA": {"EN_REVISION", "EN_REVISION_DOCS", "PREVALIDADA_QR", "PREVALIDADO_QR", "RECHAZADA", "RECHAZADO"},
+    "PREVALIDADA_QR": {"CITA_AGENDADA", "EN_TAQUILLA", "OBSERVADA", "APROBADO", "APROBADA", "RECHAZADA", "RECHAZADO"},
+    "PREVALIDADO_QR": {"CITA_AGENDADA", "EN_TAQUILLA", "OBSERVADA", "APROBADO", "APROBADA", "RECHAZADA", "RECHAZADO"},
+    "CITA_AGENDADA": {"EN_TAQUILLA", "PREVALIDADA_QR", "APROBADO", "APROBADA", "RECHAZADA", "RECHAZADO"},
+    "EN_TAQUILLA": {"APROBADO", "APROBADA", "OBSERVADA", "RECHAZADA", "RECHAZADO"},
+    "APROBADO": {"FINALIZADO", "FINALIZADA"},
+    "APROBADA": {"FINALIZADO", "FINALIZADA"},
     "RECHAZADA": set(),
+    "RECHAZADO": set(),
     "FINALIZADA": set(),
+    "FINALIZADO": set(),
+}
+
+
+ALIAS_ESTADOS: dict[str, tuple[str, ...]] = {
+    "APROBADA": ("APROBADO", "APROBADA"),
+    "APROBADO": ("APROBADO", "APROBADA"),
+    "FINALIZADA": ("FINALIZADA", "FINALIZADO"),
+    "FINALIZADO": ("FINALIZADA", "FINALIZADO"),
+    "RECHAZADA": ("RECHAZADA", "RECHAZADO"),
+    "RECHAZADO": ("RECHAZADA", "RECHAZADO"),
+    "PREVALIDADA_QR": ("PREVALIDADA_QR", "PREVALIDADO_QR"),
+    "PREVALIDADO_QR": ("PREVALIDADA_QR", "PREVALIDADO_QR"),
+    "EN_REVISION": ("EN_REVISION", "EN_REVISION_DOCS"),
+    "EN_REVISION_DOCS": ("EN_REVISION_DOCS", "EN_REVISION"),
 }
 
 
 def obtener_estado_solicitud(codigo: str) -> EstadoSolicitud:
-    try:
-        return EstadoSolicitud.objects.get(codigo=codigo)
-    except EstadoSolicitud.DoesNotExist:
-        raise ValidationError({"detail": f"Estado de solicitud '{codigo}' no configurado en el catálogo."})
+    cod_norm = (codigo or "").strip().upper()
+    candidatos = ALIAS_ESTADOS.get(cod_norm, (cod_norm,))
+    for cand in candidatos:
+        est = EstadoSolicitud.objects.filter(codigo=cand).first()
+        if est:
+            return est
+    raise ValidationError({"detail": f"Estado de solicitud '{codigo}' no configurado en el catálogo."})
 
 
 @transaction.atomic
@@ -58,8 +82,16 @@ def transicionar_estado_solicitud(
         )
 
     estado_nuevo = obtener_estado_solicitud(codigo_estado_nuevo)
+    from apps.tramites.services.qr_service import firmar_qr_hmac, invalidar_cache_qr
+
     solicitud.estado_actual = estado_nuevo
-    solicitud.save(update_fields=["estado_actual", "actualizado_en"])
+    solicitud.qr_sello_hmac = firmar_qr_hmac(
+        solicitud.codigo_expediente,
+        solicitud.qr_token_hash,
+        estado_nuevo.codigo,
+    )
+    solicitud.save(update_fields=["estado_actual", "qr_sello_hmac", "actualizado_en"])
+    invalidar_cache_qr(solicitud.qr_token_hash)
 
     HistorialEstadosSolicitud.objects.create(
         solicitud=solicitud,
@@ -69,4 +101,13 @@ def transicionar_estado_solicitud(
         institucion=institucion,
         observacion=observacion,
     )
+
+    if estado_nuevo.es_estado_final:
+        from apps.tramites.services.gobernanza_service import drenar_cola_desborde_institucional
+
+        drenar_cola_desborde_institucional(
+            solicitud.tipo_tramite.institucion_id,
+            funcionario_perfil=solicitud.funcionario_asignado,
+        )
+
     return solicitud

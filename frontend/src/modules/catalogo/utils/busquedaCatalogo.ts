@@ -7,7 +7,17 @@ export const CATEGORIAS: ("Todas" | CategoriaTramite)[] = [
   "Registros",
 ];
 
-export const ENTES_BASE = ["Todos", "SAIME", "SAREN", "SENIAT"] as const;
+export const ENTES_BASE = [
+  "Todos",
+  "SAIME",
+  "SENIAT",
+  "SAREN",
+  "INTT",
+  "SUNAVI_CAT",
+  "SAPI",
+  "RNC_MUN",
+  "MPPE_CDCE",
+] as const;
 
 export type EnteFiltro = (typeof ENTES_BASE)[number];
 
@@ -17,27 +27,39 @@ export interface SugerenciaRapida {
 }
 
 export const SUGERENCIAS_RAPIDAS: SugerenciaRapida[] = [
-  { etiqueta: "Renovar cédula", slug: "renovacion-cedula" },
-  { etiqueta: "Pasaporte SAIME", slug: "pasaporte-ordinario-saime" },
-  { etiqueta: "Actualizar RIF", slug: "actualizacion-rif" },
-  { etiqueta: "Solvencia SENIAT", slug: "solvencia-fiscal-seniat" },
-  { etiqueta: "Título SAREN", slug: "registro-titulo-universitario" },
-  { etiqueta: "Acta Mercantil", slug: "registro-acta-constitutiva-saren" },
+  { etiqueta: "Renovar cédula", slug: "renovacion-cedula-identidad" },
+  { etiqueta: "Pasaporte SAIME", slug: "emision-pasaporte-ordinario" },
+  { etiqueta: "Inscripción RIF", slug: "inscripcion-rif-primera-vez" },
+  { etiqueta: "Licencia 3er Grado", slug: "licencia-conducir-3er-grado" },
+  { etiqueta: "Título SAREN", slug: "protocolizacion-titulo-universitario" },
+  { etiqueta: "Título Bachiller (DEA)", slug: "copia-certificada-titulo-cdce" },
 ];
 
 const INTENCIONES_POR_SLUG: Record<string, string> = {
-  "renovacion-cedula":
+  "renovacion-cedula-identidad":
     "cedula identidad renovar renovacion extravio extraviada perdi perdida robo robada deterioro vencida vencio duplicado saime",
-  "pasaporte-ordinario-saime":
-    "pasaporte emision ordinario express expreso habilitacion viaje viajar prorroga nino menor saime",
-  "actualizacion-rif":
-    "rif registro informacion fiscal actualizar inscripcion renovar seniat natural juridico empresa comprobante",
-  "solvencia-fiscal-seniat":
-    "solvencia fiscal tributaria islr declaracion impuestos constancia certificado seniat",
-  "registro-titulo-universitario":
+  "emision-pasaporte-ordinario":
+    "pasaporte emision ordinario express expreso habilitacion 48h viaje viajar prorroga nino menor saime",
+  "anulacion-pasaporte-saime":
+    "anular anulacion pasaporte extraviado robado perdido serial saime",
+  "inscripcion-rif-primera-vez":
+    "rif registro informacion fiscal primera vez inscripcion seniat natural comprobante",
+  "recuperacion-actualizacion-rif":
+    "rif actualizar recuperar renovar domicilio seniat comprobante",
+  "protocolizacion-titulo-universitario":
     "titulo universitario universidad grado profesional protocolizar protocolizacion registro principal saren",
-  "registro-acta-constitutiva-saren":
+  "constitucion-empresa-mercantil":
     "acta constitutiva empresa compania mercantil constituir firma personal pyme emprendimiento saren",
+  "licencia-conducir-3er-grado":
+    "licencia conducir carro vehiculo juvenil 16 17 3er grado intt transporte",
+  "solvencia-catastro-municipal":
+    "catastro inmueble vivienda solvencia derecho frente sunavi propiedad",
+  "registro-marca-comercial":
+    "marca logo sapi propiedad intelectual patente comercial",
+  "inscripcion-registro-contratistas":
+    "rnc contratistas licitacion empresa estado",
+  "copia-certificada-titulo-cdce":
+    "titulo bachiller notas certificadas plantel cerrado dea zona educativa mppe cdce",
 };
 
 const CONECTORES = new Set([
@@ -63,8 +85,8 @@ const CONECTORES = new Set([
   "hacer",
 ]);
 
-function normalizar(texto: string): string {
-  return texto
+function normalizar(texto: string | undefined | null): string {
+  return String(texto || "")
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

@@ -48,7 +48,7 @@ export function AsistentePasoValidacion({
             onClick={onContinuar}
             className="inline-flex items-center gap-2 rounded-xl bg-[#0F294A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
-            Continuar a carga de recaudos y QR
+            Continuar a recaudos y pago
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

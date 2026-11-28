@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" role="img" aria-label="Sello Institucional de la República Bolivariana de Venezuela">
+  <g fill="none" stroke="#0F294A" stroke-width="5">
+    <path d="M40 35 H200 V135 C200 190 120 232 120 232 C120 232 40 190 40 135 Z" fill="#0F294A" fill-opacity="0.06"/>
+    <line x1="120" y1="35" x2="120" y2="125"/>
+    <line x1="40" y1="125" x2="200" y2="125"/>
+    <circle cx="120" cy="172" r="26" stroke-dasharray="6 4"/>
+  </g>
+  <text x="120" y="252" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0F294A" letter-spacing="1.5">REPÚBLICA BOLIVARIANA DE VENEZUELA</text>
+</svg>

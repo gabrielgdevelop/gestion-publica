@@ -74,6 +74,9 @@ export function actualizarMiPerfil(payload: {
   nombre_organizacion?: string;
   firma_personal?: string;
   telefono?: string;
+  fecha_nacimiento?: string | null;
+  sexo?: "M" | "F" | "";
+  rif?: string;
 }): Promise<{ usuario: UsuarioSesion }> {
   return apiAuthFetch<{ usuario: UsuarioSesion }>("/auth/mi-perfil/", {
     method: "PATCH",
@@ -106,6 +109,66 @@ export function cambiarPasswordCuenta(payload: {
 }): Promise<{ detail: string }> {
   return apiAuthFetch<{ detail: string }>("/auth/seguridad/password/", {
     method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function solicitarRecuperacionClave(
+  email: string
+): Promise<{ ok: boolean; email: string; nombre_enmascarado: string; detail: string }> {
+  return apiFetch("/auth/recuperar-clave/solicitar/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function confirmarRecuperacionClave(payload: {
+  email: string;
+  codigo: string;
+  nueva_password: string;
+  confirmar_password: string;
+}): Promise<{ ok: boolean; detail: string }> {
+  return apiFetch("/auth/recuperar-clave/confirmar/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function buscarCuentaRecuperacion(email: string): Promise<{
+  existe: boolean;
+  email: string;
+  nombre_enmascarado: string;
+  tiene_telefono: boolean;
+  telefono_enmascarado: string | null;
+  metodo_sugerido: "telefono" | "ultima_clave";
+  detail: string;
+}> {
+  return apiFetch("/auth/recuperar-cuenta/buscar/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function verificarAccesoRecuperacion(payload: {
+  email: string;
+  metodo: "telefono" | "ultima_clave" | "otp_correo";
+  telefono?: string;
+  ultima_password?: string;
+}): Promise<{ ok: boolean; email: string; requiere_otp: boolean; detail: string }> {
+  return apiFetch("/auth/recuperar-cuenta/verificar/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function completarRecuperacionCuenta(payload: {
+  email: string;
+  codigo?: string;
+  nueva_password: string;
+  confirmar_password: string;
+}): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/auth/recuperar-cuenta/restablecer/", {
+    method: "POST",
     body: JSON.stringify(payload),
   });
 }

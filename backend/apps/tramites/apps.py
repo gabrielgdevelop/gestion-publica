@@ -4,3 +4,6 @@ from django.apps import AppConfig
 class TramitesConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.tramites"
+
+    def ready(self):
+        import apps.tramites.signals  # noqa: F401

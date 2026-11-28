@@ -8,25 +8,39 @@ def construir_html_otp(
     codigo: str,
     nombre: str = "",
     para_cambio_correo: bool = False,
+    motivo: str | None = None,
 ) -> str:
+    tipo = motivo or ("cambio_correo" if para_cambio_correo else "registro")
     saludo = f"Hola, {escape(nombre)}" if nombre.strip() else "Hola"
     codigo_espaciado = " ".join(escape(codigo))
-    titulo = (
-        "confirma el nuevo correo de tu cuenta"
-        if para_cambio_correo
-        else "confirma tu correo electrónico"
-    )
-    descripcion = (
-        "Ingresa este código de un solo uso para confirmar que tienes acceso al nuevo correo de tu cuenta TrámitesVE:"
-        if para_cambio_correo
-        else "Ingresa el siguiente código de un solo uso para activar tu cuenta y gestionar tus trámites en línea con SAIME, SAREN y SENIAT:"
-    )
-    aviso = (
-        "Si no solicitaste cambiar el correo, ignora este mensaje. Tu correo actual no cambiará sin este código."
-        if para_cambio_correo
-        else "Si no solicitaste crear una cuenta en TrámitesVE, puedes ignorar este mensaje."
-    )
-    asunto = "Confirmación de correo electrónico" if para_cambio_correo else "Verificación de cuenta"
+
+    config_motivo = {
+        "registro": (
+            "Verificación de cuenta",
+            "confirma tu correo electrónico",
+            "Ingresa el siguiente código de un solo uso para activar tu cuenta y gestionar tus trámites en línea en TrámitesVE:",
+            "Si no solicitaste crear una cuenta en TrámitesVE, puedes ignorar este mensaje.",
+        ),
+        "cambio_correo": (
+            "Confirmación de correo electrónico",
+            "confirma el nuevo correo de tu cuenta",
+            "Ingresa este código de un solo uso para confirmar que tienes acceso al nuevo correo de tu cuenta TrámitesVE:",
+            "Si no solicitaste cambiar el correo, ignora este mensaje. Tu correo actual no cambiará sin este código.",
+        ),
+        "recuperar_clave": (
+            "Recuperación de contraseña",
+            "restablece tu contraseña",
+            "Recibimos una solicitud para cambiar la contraseña de tu cuenta TrámitesVE. Ingresa este código de un solo uso para continuar:",
+            "Si no solicitaste restablecer tu contraseña, ignora este mensaje. Tu clave actual seguirá intacta.",
+        ),
+        "recuperar_cuenta": (
+            "Recuperación de acceso a cuenta",
+            "confirma tu identidad y recupera tu cuenta",
+            "Tu documento de identidad fue verificado correctamente. Ingresa este código de un solo uso para establecer una nueva contraseña y entrar a tu cuenta TrámitesVE:",
+            "Si no iniciaste esta recuperación de cuenta, ignora este correo y protege tu contraseña.",
+        ),
+    }
+    asunto, titulo, descripcion, aviso = config_motivo.get(tipo, config_motivo["registro"])
     return f"""<!DOCTYPE html>
 <html lang="es">
   <head>
@@ -115,18 +129,29 @@ def enviar_correo_otp(
     codigo: str,
     nombre: str = "",
     para_cambio_correo: bool = False,
+    motivo: str | None = None,
 ) -> None:
+    tipo = motivo or ("cambio_correo" if para_cambio_correo else "registro")
     saludo = f"Hola, {nombre}" if nombre.strip() else "Hola"
-    proposito = (
-        "Tu código para confirmar el nuevo correo de tu cuenta TrámitesVE"
-        if para_cambio_correo
-        else "Tu código de verificación para TrámitesVE"
-    )
-    instrucciones = (
-        "Si no solicitaste cambiar el correo, ignora este mensaje. Tu correo actual no cambiará sin este código."
-        if para_cambio_correo
-        else "Si no solicitaste crear una cuenta, ignora este mensaje."
-    )
+    propositos = {
+        "registro": (
+            "Tu código de verificación para TrámitesVE",
+            "Si no solicitaste crear una cuenta, ignora este mensaje.",
+        ),
+        "cambio_correo": (
+            "Tu código para confirmar el nuevo correo de tu cuenta TrámitesVE",
+            "Si no solicitaste cambiar el correo, ignora este mensaje. Tu correo actual no cambiará sin este código.",
+        ),
+        "recuperar_clave": (
+            "Tu código para restablecer tu contraseña en TrámitesVE",
+            "Si no solicitaste restablecer tu contraseña, ignora este mensaje.",
+        ),
+        "recuperar_cuenta": (
+            "Tu código para recuperar el acceso a tu cuenta TrámitesVE",
+            "Si no iniciaste esta recuperación de cuenta, ignora este mensaje.",
+        ),
+    }
+    proposito, instrucciones = propositos.get(tipo, propositos["registro"])
     texto_plano = (
         f"{saludo},\n\n"
         f"{proposito}: {codigo}\n"
@@ -140,6 +165,7 @@ def enviar_correo_otp(
             codigo,
             nombre=nombre,
             para_cambio_correo=para_cambio_correo,
+            motivo=tipo,
         ),
         from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@tramites.gob.ve"),
         recipient_list=[email],

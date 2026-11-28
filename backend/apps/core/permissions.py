@@ -8,10 +8,10 @@ def _asignaciones_activas(user):
     perfil = getattr(user, "perfil", None)
     if not perfil or not hasattr(perfil, "asignaciones_funcionario"):
         return None
-    return perfil.asignaciones_funcionario.filter(activo=True).select_related(
-        "rol",
-        "institucion__tipo_entidad",
-        "sede",
+    return (
+        perfil.asignaciones_funcionario.filter(activo=True)
+        .select_related("rol", "institucion__tipo_entidad", "sede")
+        .prefetch_related("rol__permisos")
     )
 
 
@@ -36,7 +36,7 @@ class PuedeAprobarDocumentos(BasePermission):
         if request.user.is_superuser:
             return True
         qs = _asignaciones_activas(request.user)
-        return bool(qs and qs.filter(rol__puede_aprobar_docs=True).exists())
+        return bool(qs and qs.filter(rol__permisos__codigo="APROBAR_DOCS").exists())
 
 
 class PuedeEmitirResolucion(BasePermission):
@@ -48,7 +48,7 @@ class PuedeEmitirResolucion(BasePermission):
         if request.user.is_superuser:
             return True
         qs = _asignaciones_activas(request.user)
-        return bool(qs and qs.filter(rol__puede_emitir_resolucion=True).exists())
+        return bool(qs and qs.filter(rol__permisos__codigo="EMITIR_RESOLUCION").exists())
 
 
 class PuedeVersionarTramites(BasePermission):
@@ -60,4 +60,4 @@ class PuedeVersionarTramites(BasePermission):
         if request.user.is_superuser:
             return True
         qs = _asignaciones_activas(request.user)
-        return bool(qs and qs.filter(rol__puede_versionar_tramites=True).exists())
+        return bool(qs and qs.filter(rol__permisos__codigo="VERSIONAR_TRAMITES").exists())

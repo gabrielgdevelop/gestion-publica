@@ -49,22 +49,35 @@ export interface AsignacionFuncionario {
     puede_aprobar_docs: boolean;
     puede_emitir_resolucion: boolean;
     puede_versionar_tramites: boolean;
+    puede_autogestion_ejecutiva?: boolean;
+    solo_lectura_auditoria?: boolean;
+    es_ministro_master?: boolean;
   };
 }
 
 export interface UsuarioSesion {
+  id?: number;
   uuid: string;
   email: string;
   tipo_persona: TipoPersona;
   rol_contexto?: RolContexto;
+  active_scope?: string;
   nombre_mostrar: string;
   nombres: string;
   apellidos: string;
   nombre_organizacion: string;
   firma_personal: string;
   telefono?: string;
+  rif?: string;
+  fecha_nacimiento?: string | null;
+  sexo?: "M" | "F" | "" | null;
+  edad?: number | null;
+  rango_edad_legal?: string;
+  es_adulto_mayor?: boolean;
+  identidad_verificada_ocr?: boolean;
   tipo_documento: TipoDocumento;
   numero_documento: string;
+  documento_formateado?: string;
   direccion: DireccionUsuario | null;
   es_funcionario?: boolean;
   asignaciones?: AsignacionFuncionario[];
@@ -72,6 +85,7 @@ export interface UsuarioSesion {
 
 export interface AuthResponse {
   usuario: UsuarioSesion;
+  access?: string;
 }
 
 export interface IniciarRegistroPayload {
@@ -85,6 +99,10 @@ export interface IniciarRegistroPayload {
   apellidos?: string;
   nombre_organizacion?: string;
   firma_personal?: string;
+  fecha_nacimiento?: string | null;
+  sexo?: "M" | "F" | "";
+  rif?: string;
+  identidad_verificada_ocr?: boolean;
   direccion?: {
     parroquia_id: string;
     detalle: string;

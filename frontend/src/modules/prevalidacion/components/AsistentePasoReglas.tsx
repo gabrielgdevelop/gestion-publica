@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, CheckCircle2, ClipboardList, FileText, Loader2 } from "lucide-react";
-import { UbicacionPerfilForm } from "@/modules/auth/components/UbicacionPerfilForm";
 import type { UsuarioSesion } from "@/modules/auth/types/auth.types";
 import type {
   EvaluacionCasoResponse,
@@ -17,6 +16,7 @@ interface AsistentePasoReglasProps {
   evaluando: boolean;
   pedirUbicacion: boolean;
   procesando: boolean;
+  bloqueado?: boolean;
   onCambiarRespuesta: (clave: string, valor: string) => void;
   onUbicacionGuardada: (actualizado: UsuarioSesion) => void;
   onIniciarExpediente: () => void;
@@ -30,6 +30,7 @@ export function AsistentePasoReglas({
   evaluando,
   pedirUbicacion,
   procesando,
+  bloqueado = false,
   onCambiarRespuesta,
   onUbicacionGuardada,
   onIniciarExpediente,
@@ -143,23 +144,17 @@ export function AsistentePasoReglas({
         costoBaseTexto={tramite.costo_base}
       />
 
-      {pedirUbicacion && usuario && !usuario.direccion && (
-        <UbicacionPerfilForm
-          titulo="Registra tu ubicación"
-          descripcion="Este trámite requiere conocer tu ubicación para asignarte atención y sede cercana."
-          onGuardado={onUbicacionGuardada}
-        />
-      )}
-
       {/* Acción principal */}
       <div className="flex justify-end pt-1">
         <button
           type="button"
           onClick={onIniciarExpediente}
-          disabled={procesando}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-7 py-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(37,99,235,0.28)] transition hover:bg-blue-700 active:scale-[0.99] disabled:opacity-60 sm:w-auto"
+          disabled={procesando || bloqueado}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-7 py-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(37,99,235,0.28)] transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none sm:w-auto"
         >
-          {procesando ? (
+          {bloqueado ? (
+            "Completa el requisito previo obligatorio para continuar"
+          ) : procesando ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
               Creando expediente y validando con el ente...

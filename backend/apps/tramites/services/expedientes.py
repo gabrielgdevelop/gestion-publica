@@ -34,9 +34,13 @@ def obtener_estado_documento(codigo: str) -> EstadoDocumento:
         raise ValidationError({"detail": f"Estado de documento '{codigo}' no configurado."})
 
 
-def _generar_codigo_expediente(tramite: TipoTramite) -> str:
-    prefijo = tramite.institucion.siglas[:6].upper()
-    return f"EXP-2026-{prefijo}-{secrets.token_hex(3).upper()}"
+def _generar_codigo_expediente(tramite: TipoTramite, perfil: Perfil | None = None) -> str:
+    from apps.tramites.services.gobernanza_service import generar_codigo_expediente_tve
+
+    cod_estado = "DC"
+    if perfil and perfil.direccion:
+        cod_estado = perfil.direccion.parroquia.municipio.estado.codigo_estado or "DC"
+    return generar_codigo_expediente_tve(tramite.institucion.siglas, cod_estado)
 
 
 def _generar_qr_token_hash(codigo_expediente: str, perfil: Perfil) -> str:
@@ -149,24 +153,39 @@ def adjuntar_documento_solicitud(
         contexto_firma=contexto_firma,
     )
 
+    from apps.tramites.models import AlgoritmoHash, VersionDocumento
+
     estado_cargado = obtener_estado_documento("CARGADO")
     fecha_vencimiento = None
     if fecha_emision and doc.requisito.tipo_recaudo.vigencia_dias:
         fecha_vencimiento = fecha_emision + timedelta(days=doc.requisito.tipo_recaudo.vigencia_dias)
 
-    doc.archivo = archivo
-    doc.nombre_original = sanitizar_nombre_archivo(archivo.name)
-    doc.tamano_bytes = archivo.size
-    doc.sha256_hash = digest_blake2b
-    doc.sello_hmac = sello_hmac
-    doc.algoritmo_hash = "BLAKE2b-256+HMAC-SHA3"
+    algoritmo, _ = AlgoritmoHash.objects.get_or_create(
+        codigo="BLAKE2B_HMAC_SHA3",
+        defaults={"nombre": "BLAKE2b-256+HMAC-SHA3"},
+    )
+    nueva_v = (doc.version_actual or 0) + 1
+    version = VersionDocumento.objects.create(
+        documento=doc,
+        numero_version=nueva_v,
+        archivo=archivo,
+        nombre_original=sanitizar_nombre_archivo(archivo.name),
+        tamano_bytes=archivo.size,
+        sha256_hash=digest_blake2b,
+        sello_hmac=sello_hmac,
+        algoritmo_hash=algoritmo,
+        subido_por_perfil=actor_perfil,
+        observacion=f"Carga digital v{nueva_v}.",
+    )
+
+    doc.version_vigente = version
     doc.estado = estado_cargado
     doc.fecha_emision_doc = fecha_emision
     doc.fecha_vencimiento_doc = fecha_vencimiento
     doc.observacion_revision = ""
     doc.save()
 
-    if solicitud.estado_actual.codigo in ("BORRADOR", "OBSERVADA"):
+    if solicitud.estado_actual.codigo in ("BORRADOR", "OBSERVADA", "SUBSANACION_REQUERIDA"):
         if _todos_los_documentos_listos_para_revision(solicitud):
             transicionar_estado_solicitud(
                 solicitud,
@@ -175,13 +194,24 @@ def adjuntar_documento_solicitud(
                 institucion=solicitud.tipo_tramite.institucion,
                 observacion="Todos los recaudos requeridos han sido consignados y enviados a revisión.",
             )
+            from apps.tramites.services.notificaciones_tramite import notificar_tramite_en_proceso
+
+            notificar_tramite_en_proceso(solicitud)
 
     return doc
 
 
 def evaluar_promocion_prevalidada(solicitud: SolicitudTramite, actor_perfil: Perfil) -> None:
     if (
-        solicitud.estado_actual.codigo in ("BORRADOR", "EN_REVISION_DOCS", "OBSERVADA")
+        solicitud.estado_actual.codigo
+        in (
+            "BORRADOR",
+            "PENDIENTE_PAGO",
+            "EN_REVISION",
+            "EN_REVISION_DOCS",
+            "OBSERVADA",
+            "SUBSANACION_REQUERIDA",
+        )
         and _todos_los_documentos_prevalidados(solicitud)
     ):
         transicionar_estado_solicitud(

@@ -1,9 +1,10 @@
 from django.db import models
-from apps.core.models import TimeStampedUUIDModel
+from apps.core.models import TimeStampedModel
 from apps.instituciones.models import Institucion
+from .catalogos_fijos import TipoDatoCampo
 
 
-class TipoRecaudo(TimeStampedUUIDModel):
+class TipoRecaudo(TimeStampedModel):
     codigo = models.CharField(max_length=40, unique=True)
     nombre = models.CharField(max_length=120)
     vigencia_dias = models.PositiveIntegerField(null=True, blank=True)
@@ -17,14 +18,14 @@ class TipoRecaudo(TimeStampedUUIDModel):
         return f"{self.codigo} · {self.nombre}"
 
 
-class CampoRecaudo(TimeStampedUUIDModel):
-    """Atributos dinámicos normalizados por tipo de recaudo (evita crear tablas por institución o documento)."""
+class CampoRecaudo(TimeStampedModel):
+    class TipoDatoCodigo:
+        TEXTO = "TEXTO"
+        CODIGO = "CODIGO"
+        NUMERO = "NUMERO"
+        FECHA = "FECHA"
 
-    class TipoDato(models.TextChoices):
-        TEXTO = "TEXTO", "Texto"
-        CODIGO = "CODIGO", "Código / Registro"
-        NUMERO = "NUMERO", "Número"
-        FECHA = "FECHA", "Fecha"
+    TipoDato = TipoDatoCodigo
 
     tipo_recaudo = models.ForeignKey(
         TipoRecaudo,
@@ -33,7 +34,11 @@ class CampoRecaudo(TimeStampedUUIDModel):
     )
     clave = models.SlugField(max_length=50)
     etiqueta = models.CharField(max_length=120)
-    tipo_dato = models.CharField(max_length=20, choices=TipoDato.choices, default=TipoDato.TEXTO)
+    tipo_dato = models.ForeignKey(
+        TipoDatoCampo,
+        on_delete=models.PROTECT,
+        related_name="campos_recaudo",
+    )
     requerido = models.BooleanField(default=False)
     regex_validacion = models.CharField(max_length=120, blank=True, default="")
     orden = models.PositiveSmallIntegerField(default=1)
@@ -52,7 +57,7 @@ class CampoRecaudo(TimeStampedUUIDModel):
         return f"{self.tipo_recaudo.codigo}.{self.clave}"
 
 
-class Requisito(TimeStampedUUIDModel):
+class Requisito(TimeStampedModel):
     tipo_recaudo = models.ForeignKey(
         TipoRecaudo,
         on_delete=models.PROTECT,
